@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\Attempt;
+use App\Models\Question;
+use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Concerns\Export;
+use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
+use Maatwebsite\Excel\Concerns\WithTitle;
+
+class ResultsExport implements Export, WithMultipleSheets
+{
+    public function sheets(): array
+    {
+        $done = Attempt::with(['participant', 'items.question.theme', 'items.question.options', 'items.answers'])
+            ->where('status', Attempt::DONE)->orderBy('started_at')->get();
+
+        $r1 = [['Nom', 'Prénom', 'Date', 'Heure', 'Tentative', 'Score (/20)', 'Pourcentage (%)', 'Statut', 'Durée (min)', 'Mode de soumission']];
+        $r2 = [['Nom', 'Prénom', 'Tentative', 'Date', 'N°', 'ID question', 'Thème', 'Type', 'Énoncé', 'Réponse donnée', 'Bonne réponse', 'Résultat']];
+
+        // Nom/prénom sont saisis par les candidats : neutralise l'injection de formules Excel (= + - @).
+        $safe = fn (string $s) => preg_match('/^[=+\-@\t\r]/', $s) ? "'".$s : $s;
+
+        foreach ($done as $a) {
+            $p = $a->participant;
+            $p->nom = $safe($p->nom);
+            $p->prenom = $safe($p->prenom);
+            $r1[] = [$p->nom, $p->prenom, $a->started_at->format('d/m/Y'), $a->started_at->format('H:i'), $a->number, $a->score, $a->pct,
+                $a->admis ? 'Admis' : 'Non admis', round($a->duration_sec / 60, 1), $a->modeLabel()];
+
+            foreach ($a->items as $it) {
+                $opts = $it->question->options;
+                $given = $it->answers->pluck('question_option_id')->all();
+                $r2[] = [$p->nom, $p->prenom, $a->number, $a->started_at->format('d/m/Y'), $it->position + 1, $it->question->code,
+                    $it->question->theme->name, Question::TYPE_LABELS[$it->question->type] ?? '', $it->question->text,
+                    $opts->whereIn('id', $given)->pluck('label')->implode(' ; ') ?: 'Sans réponse',
+                    $opts->where('is_correct', true)->pluck('label')->implode(' ; '), $it->is_correct ? 'Correct' : 'Incorrect'];
+            }
+        }
+
+        $stats = DB::table('attempt_questions as aq')->join('attempts as a', 'a.id', '=', 'aq.attempt_id')->where('a.status', Attempt::DONE)
+            ->groupBy('aq.question_id')->selectRaw('aq.question_id, count(*) as n, sum(case when aq.is_correct = 1 then 1 else 0 end) as ok')
+            ->get()->keyBy('question_id');
+
+        $r3 = [['ID', 'Thème', 'Type', 'Énoncé', 'Active', 'Présentations', 'Bonnes réponses', 'Erreurs', 'Taux de réussite (%)', "Taux d'échec (%)"]];
+        foreach (Question::with('theme')->orderBy('code')->get() as $q) {
+            $s = $stats->get($q->id);
+            $n = $s->n ?? 0; $ok = (int) ($s->ok ?? 0);
+            $r3[] = [$q->code, $q->theme->name, Question::TYPE_LABELS[$q->type], $q->text, $q->is_active ? 'Oui' : 'Non', $n, $ok, $n - $ok,
+                $n ? round($ok / $n * 100) : '', $n ? round(($n - $ok) / $n * 100) : ''];
+        }
+
+        return [new ArraySheet('Résultats', $r1), new ArraySheet('Détail', $r2), new ArraySheet('Statistiques par question', $r3)];
+    }
+}
+
+class ArraySheet implements FromArray, ShouldAutoSize, WithTitle
+{
+    public function __construct(private string $title, private array $rows)
+    {
+    }
+
+    public function array(): array
+    {
+        return $this->rows;
+    }
+
+    public function title(): string
+    {
+        return $this->title;
+    }
+}
+

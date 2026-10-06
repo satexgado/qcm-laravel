@@ -1,0 +1,133 @@
+{
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-400-normal.woff": {
+    "file": "assets/public-sans-latin-400-normal-SBbinRkI.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-400-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-400-normal.woff2": {
+    "file": "assets/public-sans-latin-400-normal-8Rpg0ruU.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-500-normal.woff": {
+    "file": "assets/public-sans-latin-500-normal-vCxiVFAq.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-500-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-500-normal.woff2": {
+    "file": "assets/public-sans-latin-500-normal-NlrCPXnF.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-500-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff": {
+    "file": "assets/public-sans-latin-600-normal-BR59oU-I.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2": {
+    "file": "assets/public-sans-latin-600-normal-Fru-LXNs.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-700-normal.woff": {
+    "file": "assets/public-sans-latin-700-normal-Dm-oTPSL.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-700-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-700-normal.woff2": {
+    "file": "assets/public-sans-latin-700-normal-BqJmxWdE.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-700-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-800-normal.woff": {
+    "file": "assets/public-sans-latin-800-normal-qgH1Oyzx.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-800-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-800-normal.woff2": {
+    "file": "assets/public-sans-latin-800-normal-Cymo4W0O.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-800-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-400-normal.woff": {
+    "file": "assets/public-sans-latin-ext-400-normal-B02wwOdZ.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-400-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-400-normal.woff2": {
+    "file": "assets/public-sans-latin-ext-400-normal-mk90oQqJ.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-400-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-500-normal.woff": {
+    "file": "assets/public-sans-latin-ext-500-normal-BHCCp-na.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-500-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-500-normal.woff2": {
+    "file": "assets/public-sans-latin-ext-500-normal-DC-z7ASZ.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-500-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-600-normal.woff": {
+    "file": "assets/public-sans-latin-ext-600-normal-DfkbVac2.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-600-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-600-normal.woff2": {
+    "file": "assets/public-sans-latin-ext-600-normal-DchWdWJ_.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-600-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-700-normal.woff": {
+    "file": "assets/public-sans-latin-ext-700-normal-jWHjnMgZ.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-700-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-700-normal.woff2": {
+    "file": "assets/public-sans-latin-ext-700-normal-CgolUQuG.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-700-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-800-normal.woff": {
+    "file": "assets/public-sans-latin-ext-800-normal-COj-CKlZ.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-800-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-800-normal.woff2": {
+    "file": "assets/public-sans-latin-ext-800-normal-BFRSyk9K.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-latin-ext-800-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-400-normal.woff": {
+    "file": "assets/public-sans-vietnamese-400-normal-BO1meqcx.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-400-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-400-normal.woff2": {
+    "file": "assets/public-sans-vietnamese-400-normal-TxZB8OSn.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-400-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-500-normal.woff": {
+    "file": "assets/public-sans-vietnamese-500-normal-CXYe29CY.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-500-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-500-normal.woff2": {
+    "file": "assets/public-sans-vietnamese-500-normal-DjztbcKe.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-500-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-600-normal.woff": {
+    "file": "assets/public-sans-vietnamese-600-normal-CcnAzmUX.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-600-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-600-normal.woff2": {
+    "file": "assets/public-sans-vietnamese-600-normal-P4BtCUdw.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-600-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-700-normal.woff": {
+    "file": "assets/public-sans-vietnamese-700-normal-Dq5VrXjD.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-700-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-700-normal.woff2": {
+    "file": "assets/public-sans-vietnamese-700-normal-D97ShjGS.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-700-normal.woff2"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-800-normal.woff": {
+    "file": "assets/public-sans-vietnamese-800-normal-BFk1Z7Fw.woff",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-800-normal.woff"
+  },
+  "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-800-normal.woff2": {
+    "file": "assets/public-sans-vietnamese-800-normal-BUvYaYg7.woff2",
+    "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-800-normal.woff2"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app--zd98G7W.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DTVZh_rW.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}

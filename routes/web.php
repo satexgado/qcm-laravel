@@ -1,0 +1,49 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\AttemptController;
+use App\Http\Controllers\ParticipantController;
+use Illuminate\Support\Facades\Route;
+
+// ---- Candidat ----
+Route::get('/', [ParticipantController::class, 'home'])->name('home');
+Route::post('/start', [ParticipantController::class, 'start'])->name('start');
+
+Route::prefix('attempt/{token}')->name('attempt.')->group(function () {
+    Route::get('/', [AttemptController::class, 'show'])->name('show');
+    Route::put('answers', [AttemptController::class, 'answers'])->name('answers');
+    Route::put('flag', [AttemptController::class, 'flag'])->name('flag');
+    Route::put('position', [AttemptController::class, 'position'])->name('position');
+    Route::post('submit', [AttemptController::class, 'submit'])->name('submit');
+    Route::get('result', [AttemptController::class, 'result'])->name('result');
+    Route::get('pdf', [AttemptController::class, 'pdf'])->name('pdf');
+});
+
+// ---- Espace formateur ----
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('login', [Admin\AuthController::class, 'show'])->name('login');
+    Route::post('login', [Admin\AuthController::class, 'login'])->name('login.submit');
+
+    Route::middleware('auth')->group(function () {
+        Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
+        Route::redirect('/', '/admin/results');
+
+        Route::get('results', [Admin\ResultsController::class, 'index'])->name('results');
+        Route::get('results/{attempt}', [Admin\ResultsController::class, 'show'])->name('results.show');
+        Route::get('results/{attempt}/pdf', [Admin\ResultsController::class, 'pdf'])->name('results.pdf');
+        Route::post('participants/{participant}/authorize', [Admin\ResultsController::class, 'authorizeRetry'])->name('participants.authorize');
+
+        Route::get('stats', [Admin\StatsController::class, 'index'])->name('stats');
+
+        Route::get('bank', [Admin\BankController::class, 'index'])->name('bank');
+        Route::post('bank/bulk', [Admin\BankController::class, 'bulk'])->name('bank.bulk');
+        Route::post('bank/{question}/toggle', [Admin\BankController::class, 'toggle'])->name('bank.toggle');
+
+        Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings');
+        Route::post('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
+        Route::post('settings/logo', [Admin\SettingsController::class, 'logo'])->name('settings.logo');
+        Route::delete('settings/logo', [Admin\SettingsController::class, 'removeLogo'])->name('settings.logo.remove');
+
+        Route::get('export.xlsx', [Admin\ExportController::class, 'xlsx'])->name('export');
+    });
+});

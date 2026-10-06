@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Attempt extends Model
+{
+    public const OPEN = 'en_cours';
+    public const DONE = 'termine';
+
+    protected $fillable = [
+        'token', 'participant_id', 'number', 'started_at', 'deadline_at', 'ended_at', 'status', 'submit_mode',
+        'limit_min', 'current_index', 'duration_sec', 'score', 'total', 'pct', 'threshold', 'admis',
+    ];
+
+    protected $casts = [
+        'started_at' => 'datetime',
+        'deadline_at' => 'datetime',
+        'ended_at' => 'datetime',
+        'admis' => 'boolean',
+    ];
+
+    public function participant(): BelongsTo
+    {
+        return $this->belongsTo(Participant::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(AttemptQuestion::class)->orderBy('position');
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->status === self::OPEN;
+    }
+
+    public function isDone(): bool
+    {
+        return $this->status === self::DONE;
+    }
+
+    public function isExpired(): bool
+    {
+        return now()->greaterThanOrEqualTo($this->deadline_at);
+    }
+
+    public function modeLabel(): string
+    {
+        return $this->submit_mode === 'auto' ? 'Automatique (fin du temps)' : 'Manuelle';
+    }
+}

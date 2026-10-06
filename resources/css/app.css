@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+@import '@fontsource/public-sans/400.css';
+@import '@fontsource/public-sans/500.css';
+@import '@fontsource/public-sans/600.css';
+@import '@fontsource/public-sans/700.css';
+@import '@fontsource/public-sans/800.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@theme {
+    --font-sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --color-page: #f3f5f9;
+    --color-ink: #0f1b33;
+    --color-muted: #475569;
+    --color-line: #dde3ee;
+    --color-navy: #0b2a5b;
+    --color-brand: #123b7a;
+    --color-brand-soft: #e8eef8;
+    --color-ok: #157347;
+    --color-ok-soft: #e7f4ec;
+    --color-ok-ink: #0e5a37;
+    --color-bad: #b42318;
+    --color-bad-soft: #fdecea;
+    --color-bad-ink: #8e1b12;
+    --color-warn: #d97706;
+    --color-warn-soft: #fef3e2;
+    --color-warn-ink: #7a3e00;
+}
+
+@layer base {
+    html, body { background: var(--color-page); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+    :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+    a { color: var(--color-brand); }
+    [x-cloak] { display: none !important; }
+}
+
+@utility card { @apply rounded-2xl border border-line bg-white shadow-[0_12px_32px_rgba(15,27,51,0.08)]; }
+@utility label { @apply text-[15px] font-semibold; }
+@utility input { @apply h-[52px] w-full rounded-[10px] border-[1.5px] border-[#7d8ba5] bg-white px-3.5 text-[17px] text-ink; }
+@utility input-sm { @apply h-[46px] w-full rounded-[10px] border-[1.5px] border-[#7d8ba5] bg-white px-3 text-base text-ink; }
+@utility field-err { @apply text-sm font-semibold text-bad; }
+@utility btn { @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl px-4 text-[15px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45; }
+@utility btn-primary { @apply btn bg-brand text-white hover:bg-navy; }
+@utility btn-ok { @apply btn bg-[#157347] text-white hover:bg-ok-ink; }
+@utility btn-bad { @apply btn bg-bad text-white hover:bg-bad-ink; }
+@utility btn-outline { @apply btn border-2 border-brand bg-white text-brand hover:bg-brand-soft; }
+@utility btn-sm { @apply min-h-[36px]! rounded-lg! px-2.5! text-[13px]!; }
+@utility chip { @apply inline-block rounded-md bg-brand-soft px-2 py-0.5 text-xs font-bold text-navy; }
+@utility badge-ok { @apply rounded-full bg-ok-soft px-2.5 py-1 text-[13px] font-extrabold text-ok-ink; }
+@utility badge-bad { @apply rounded-full bg-bad-soft px-2.5 py-1 text-[13px] font-extrabold text-bad-ink; }
+@utility badge-open { @apply rounded-full bg-brand-soft px-2.5 py-1 text-[13px] font-extrabold text-navy; }
+@utility panel { @apply rounded-[14px] border border-line bg-white p-4; }
