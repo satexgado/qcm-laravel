@@ -21,6 +21,12 @@
             @error('duration_min')<div role="alert" class="field-err">{{ $message }}</div>@enderror
         </div>
         <div class="flex flex-col gap-1.5">
+            <label for="s-nq" class="label">Nombre de questions par tentative</label>
+            <input id="s-nq" name="questions_count" type="number" min="1" max="{{ max(1, $activeCount) }}" required value="{{ old('questions_count', $questionsCount) }}" class="input">
+            <div class="text-[13px] text-muted">{{ $activeCount }} question(s) active(s) dans la banque.</div>
+            @error('questions_count')<div role="alert" class="field-err">{{ $message }}</div>@enderror
+        </div>
+        <div class="flex flex-col gap-1.5">
             <label for="s-code" class="label">Code d'accès des candidats</label>
             <input id="s-code" name="access_code" autocomplete="off" placeholder="{{ $hasCode ? 'Laisser vide pour conserver le code actuel' : 'Aucun code défini : saisissez-en un' }}" class="input">
             @error('access_code')<div role="alert" class="field-err">{{ $message }}</div>@enderror

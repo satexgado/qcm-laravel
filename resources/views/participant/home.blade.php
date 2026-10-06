@@ -14,7 +14,7 @@
                 <h1 class="text-[28px] font-extrabold leading-tight">{{ \App\Models\Setting::get('title') }}</h1>
             </div>
             <div class="flex flex-wrap gap-2 text-sm font-semibold">
-                <span class="rounded-full bg-white/10 px-3 py-[7px]">{{ config('qcm.questions_per_attempt') }} questions</span>
+                <span class="rounded-full bg-white/10 px-3 py-[7px]">{{ \App\Models\Setting::questionsCount() }} questions</span>
                 <span class="rounded-full bg-white/10 px-3 py-[7px]">Durée : {{ $durationLabel }}</span>
                 <span class="rounded-full bg-white/10 px-3 py-[7px]">Une seule tentative</span>
             </div>

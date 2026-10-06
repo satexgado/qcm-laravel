@@ -13,7 +13,7 @@ class SettingsController extends Controller
     public function edit()
     {
         return view('admin.settings', [
-            'threshold' => Setting::get('threshold'), 'duration' => Setting::get('duration_min'), 'title' => Setting::get('title'),
+            'threshold' => Setting::get('threshold'), 'duration' => Setting::get('duration_min'), 'questionsCount' => Setting::questionsCount(), 'activeCount' => \App\Models\Question::where('is_active', true)->count(), 'title' => Setting::get('title'),
             'hasCode' => (bool) Setting::get('access_code'), 'logo' => Setting::get('logo_path'),
         ]);
     }
@@ -23,16 +23,19 @@ class SettingsController extends Controller
         $d = $request->validate([
             'threshold' => ['required', 'integer', 'between:0,100'],
             'duration_min' => ['required', 'integer', 'between:1,300'],
+            'questions_count' => ['required', 'integer', 'min:1', 'max:'.max(1, min(200, \App\Models\Question::where('is_active', true)->count()))],
             'title' => ['required', 'string', 'max:120'],
             'access_code' => ['nullable', 'string', 'min:4', 'max:100'],
         ], [
             'threshold.*' => 'Le seuil doit être un entier compris entre 0 et 100 %.',
             'duration_min.*' => 'La durée doit être un nombre entier de minutes entre 1 et 300.',
+            'questions_count.*' => 'Le nombre de questions doit être un entier entre 1 et le nombre de questions actives de la banque.',
             'access_code.min' => "Le code d'accès doit contenir au moins 4 caractères.",
         ]);
 
         Setting::set('threshold', $d['threshold']);
         Setting::set('duration_min', $d['duration_min']);
+        Setting::set('questions_count', $d['questions_count']);
         Setting::set('title', trim($d['title']));
         if (! empty($d['access_code'])) {
             Setting::set('access_code', Hash::make(mb_strtolower(trim($d['access_code']))));

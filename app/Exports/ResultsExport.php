@@ -18,7 +18,7 @@ class ResultsExport implements Export, WithMultipleSheets
         $done = Attempt::with(['participant', 'items.question.theme', 'items.question.options', 'items.answers'])
             ->where('status', Attempt::DONE)->orderBy('started_at')->get();
 
-        $r1 = [['Nom', 'Prénom', 'Date', 'Heure', 'Tentative', 'Score (/20)', 'Pourcentage (%)', 'Statut', 'Durée (min)', 'Mode de soumission']];
+        $r1 = [['Nom', 'Prénom', 'Date', 'Heure', 'Tentative', 'Score', 'Total', 'Pourcentage (%)', 'Statut', 'Durée (min)', 'Mode de soumission']];
         $r2 = [['Nom', 'Prénom', 'Tentative', 'Date', 'N°', 'ID question', 'Thème', 'Type', 'Énoncé', 'Réponse donnée', 'Bonne réponse', 'Résultat']];
 
         // Nom/prénom sont saisis par les candidats : neutralise l'injection de formules Excel (= + - @).
@@ -28,7 +28,7 @@ class ResultsExport implements Export, WithMultipleSheets
             $p = $a->participant;
             $p->nom = $safe($p->nom);
             $p->prenom = $safe($p->prenom);
-            $r1[] = [$p->nom, $p->prenom, $a->started_at->format('d/m/Y'), $a->started_at->format('H:i'), $a->number, $a->score, $a->pct,
+            $r1[] = [$p->nom, $p->prenom, $a->started_at->format('d/m/Y'), $a->started_at->format('H:i'), $a->number, $a->score, $a->total, $a->pct,
                 $a->admis ? 'Admis' : 'Non admis', round($a->duration_sec / 60, 1), $a->modeLabel()];
 
             foreach ($a->items as $it) {

@@ -16,6 +16,7 @@ class Setting extends Model
     public const DEFAULTS = [
         'threshold' => 60,
         'duration_min' => 60,
+        'questions_count' => null, // repli : config('qcm.questions_per_attempt')
         'title' => 'Évaluation des connaissances JCI',
         'access_code' => null,
         'logo_path' => null,
@@ -34,6 +35,12 @@ class Setting extends Model
         }
 
         return $default ?? (self::DEFAULTS[$key] ?? null);
+    }
+
+    /** Nombre de questions par tentative (réglage formateur, sinon valeur par défaut de config/qcm.php). */
+    public static function questionsCount(): int
+    {
+        return max(1, (int) (static::get('questions_count') ?? config('qcm.questions_per_attempt')));
     }
 
     public static function set(string $key, mixed $value): void

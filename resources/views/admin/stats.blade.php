@@ -15,7 +15,7 @@
 @else
     <div class="panel flex flex-col gap-3.5 !p-[18px]">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="text-lg font-extrabold text-navy">Répartition des scores (/{{ config('qcm.questions_per_attempt') }})</h2>
+            <h2 class="text-lg font-extrabold text-navy">Répartition des scores (en %)</h2>
             <span class="text-[13px] text-muted">En vert : barres au-dessus du seuil de réussite</span>
         </div>
         <div class="flex h-[200px] items-end gap-2 border-b border-[#c5cfdf] pt-5">

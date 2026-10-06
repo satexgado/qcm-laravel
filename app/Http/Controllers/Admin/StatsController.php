@@ -16,12 +16,17 @@ class StatsController extends Controller
         $threshold = (int) Setting::get('threshold');
         $fmt = fn ($x) => str_replace('.', ',', (string) round($x, 1));
 
+        // Le nombre de questions peut avoir changé entre deux sessions : "/N" seulement si toutes les tentatives ont le même total, sinon en %.
+        $totals = (clone $done)->distinct()->pluck('total');
+        $same = $totals->count() === 1 ? (int) $totals->first() : null;
+        $sc = fn ($col, $agg) => $same ? $fmt((clone $done)->$agg('score')).' / '.$same : $fmt((clone $done)->$agg('pct')).' %';
+
         $kpis = [
             ['label' => 'Participants', 'value' => (clone $done)->distinct('participant_id')->count('participant_id')],
             ['label' => 'Tentatives terminées', 'value' => $n],
-            ['label' => 'Moyenne', 'value' => $n ? $fmt((clone $done)->avg('score')).' / '.config('qcm.questions_per_attempt') : '—'],
-            ['label' => 'Note minimale', 'value' => $n ? (clone $done)->min('score').' / '.config('qcm.questions_per_attempt') : '—'],
-            ['label' => 'Note maximale', 'value' => $n ? (clone $done)->max('score').' / '.config('qcm.questions_per_attempt') : '—'],
+            ['label' => 'Moyenne', 'value' => $n ? $sc('score', 'avg') : '—'],
+            ['label' => 'Note minimale', 'value' => $n ? $sc('score', 'min') : '—'],
+            ['label' => 'Note maximale', 'value' => $n ? $sc('score', 'max') : '—'],
             ['label' => 'Taux de réussite', 'value' => $n ? round((clone $done)->where('admis', true)->count() / $n * 100).' %' : '—'],
             ['label' => 'Durée moyenne', 'value' => $n ? $this->dur((float) (clone $done)->avg('duration_sec')) : '—'],
         ];
@@ -29,13 +34,12 @@ class StatsController extends Controller
         $hist = []; $themeStats = []; $missed = [];
         if ($n) {
             $bins = array_fill(0, 10, 0);
-            foreach ((clone $done)->pluck('score') as $s) {
-                $bins[min(9, intdiv((int) $s, 2))]++;
+            foreach ((clone $done)->pluck('pct') as $p) {
+                $bins[min(9, intdiv((int) $p, 10))]++;
             }
             $max = max(1, ...$bins);
-            $passScore = $threshold / 100 * 20;
             foreach ($bins as $i => $c) {
-                $hist[] = ['label' => $i === 9 ? '18–20' : ($i * 2).'–'.($i * 2 + 1), 'count' => $c, 'h' => $c / $max * 100, 'pass' => $i * 2 >= $passScore];
+                $hist[] = ['label' => $i === 9 ? '90–100' : ($i * 10).'–'.($i * 10 + 9), 'count' => $c, 'h' => $c / $max * 100, 'pass' => $i * 10 >= $threshold];
             }
 
             $perQuestion = DB::table('attempt_questions as aq')
