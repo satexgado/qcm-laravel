@@ -13,6 +13,9 @@ Route::get('/', [ParticipantController::class, 'home'])->name('home');
 Route::post('/evaluation', [ParticipantController::class, 'evaluation'])->name('evaluation.start');
 Route::post('/entrainement', [ParticipantController::class, 'training'])->name('training.start');
 
+// Test de joignabilité depuis un téléphone : si « QCM OK » s'affiche, le réseau, le pare-feu et l'adresse sont bons.
+Route::get('/ping', fn () => response('QCM OK', 200)->header('Content-Type', 'text/plain; charset=utf-8')->header('Cache-Control', 'no-store'))->name('ping');
+
 // Page « Salle » (publique, lecture seule) : adresse, QR code, Wi-Fi, fiche A4
 Route::get('/salle', [RoomController::class, 'show'])->name('room');
 Route::get('/salle/state', [RoomController::class, 'state'])->name('room.state');

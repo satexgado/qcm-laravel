@@ -1,0 +1,193 @@
+# Guide d'installation et d'utilisation — QCM en salle de formation
+
+Ce guide explique comment faire passer le QCM à **jusqu'à 100 personnes en même temps**, depuis leur téléphone ou leur ordinateur, **sans internet**, avec un seul PC Windows qui sert de serveur.
+
+> **En une phrase** : vous double-cliquez sur **« Lancer le QCM »** sur le PC serveur, vous projetez la page qui s'ouvre (adresse + QR code), les participants la scannent, et c'est parti.
+
+---
+
+## 1. Comment ça marche (schéma simple)
+
+```
+   Téléphones et PC des participants ──(Wi-Fi de la salle)──►  Box / routeur  ◄──(Wi-Fi ou câble)──  PC SERVEUR (Windows)
+                                                                                                   « Lancer le QCM »
+```
+
+- Le **PC serveur** héberge le QCM et enregistre toutes les réponses dans un fichier sur son disque.
+- Les participants se connectent à l'**adresse** affichée (par exemple `http://192.168.1.8:8080`). Pas besoin d'internet : tout fonctionne en réseau local.
+- **Deux façons de passer le test** :
+  - **Évaluation** (normale ou approfondie) : le formateur crée une **convocation** par candidat ; le candidat saisit son **code personnel** (à usage unique).
+  - **Entraînement** : ouvert à tous, sans code ni nom, pour réviser.
+
+---
+
+## 2. Ce qu'il faut
+
+| Élément | Détail |
+|---|---|
+| **Un PC Windows 10 ou 11** (le « PC serveur ») | Branché sur secteur, pas un petit portable en économie d'énergie. Le Mac n'est pas pris en charge. |
+| **WAMP** installé dessus | Il fournit le serveur web. Dossier habituel : `C:\wamp64`. **PHP 8.4** doit être présent dans WAMP (c'est le cas si vous voyez un dossier `C:\wamp64\bin\php\php8.4.xx`). |
+| **Un routeur ou une borne Wi-Fi** | Voir le chapitre 8 : c'est le point le plus important pour 100 personnes. |
+| Les fichiers du QCM | Le dossier `qcm-laravel` (celui qui contient « Lancer le QCM.bat »). |
+
+> Vous n'avez **pas besoin** de démarrer WAMP : le QCM utilise seulement les programmes de WAMP, avec son propre réglage, sans toucher à vos autres sites.
+
+---
+
+## 3. Première installation (une seule fois, avec internet)
+
+1. **Copiez le dossier `qcm-laravel`** sur le PC serveur (par exemple dans `Documents`).
+2. Vérifiez que le dossier contient bien `vendor` et `public\build`. S'ils manquent (copie incomplète), ouvrez un terminal dans le dossier et lancez, avec internet :
+   - `composer install --no-dev`
+   - `npm install` puis `npm run build`
+3. **Double-cliquez sur `Lancer le QCM.bat`.** Au premier lancement, il :
+   - crée le fichier de configuration et la clé de sécurité ;
+   - crée la base de données et importe les **417 questions** ;
+   - vous demande de **créer le compte formateur** : tapez votre adresse e-mail puis choisissez un mot de passe (12 caractères minimum). **Notez-le** : il n'y a pas de « mot de passe oublié » (voir le dépannage).
+4. **Autorisation du pare-feu (indispensable, une seule fois)** : fermez le QCM (voir §5), puis double-cliquez sur **`Autoriser le pare-feu.bat`** et acceptez la fenêtre Windows « Voulez-vous autoriser… ». Si votre réseau est classé « Public », le script propose de le passer en « Privé » : répondez **O**.
+   *Sans cette étape, les téléphones ne peuvent pas atteindre le PC.*
+
+Après cela, **internet n'est plus nécessaire**.
+
+---
+
+## 4. Le déroulé d'une session
+
+### La veille ou avant l'arrivée des participants
+1. Branchez le PC serveur, connectez-le au **réseau de la salle** (Wi-Fi ou câble).
+2. Double-cliquez sur **`Lancer le QCM.bat`**. En une vingtaine de secondes, la fenêtre affiche « **LE QCM EST PRÊT** », l'adresse et un QR code, et la **page Salle** s'ouvre dans le navigateur.
+3. **Ne fermez pas la fenêtre noire** pendant la session. Réduisez-la si elle vous gêne.
+4. **Testez avec un téléphone** : connectez-le au Wi-Fi de la salle et ouvrez `http://<adresse>/ping` (l'adresse est affichée dans la fenêtre). Il doit afficher **QCM OK**. Sinon, voir le dépannage.
+5. Faites un **test avec plusieurs vrais téléphones** (5 à 10), idéalement la veille, avec le matériel de la salle.
+
+### Préparer les évaluations
+1. Sur le PC serveur, ouvrez **`http://localhost:8080/admin`** (le port exact est affiché dans la fenêtre) et connectez-vous.
+2. Onglet **Convocations** :
+   - **Une convocation** : nom, prénom, type (normale 30 questions / 35 min, approfondie 40 questions / 45 min). Un **code** du type `K7M2Q-9XDRT` apparaît.
+   - **Plusieurs d'un coup** : collez une liste « NOM;Prénom » (une ligne par candidat).
+   - Communiquez à chaque candidat **son code** (le bouton *Copier* aide). Un code ne sert **qu'une fois**.
+3. Pour **repasser** un test à quelqu'un : bouton **« Nouvelle convocation »** (sur sa ligne dans *Résultats*). Pour **annuler** un code : bouton *Annuler*.
+
+### Pendant la session
+- **Projetez la page Salle** (`http://localhost:8080/salle`) : adresse en grand, QR code, nom du Wi-Fi. Les participants scannent le QR ou tapent l'adresse.
+- Les candidats saisissent leur **code** et répondent. Ceux qui veulent s'**entraîner** cliquent sur « Commencer l'entraînement » (aucune saisie).
+- Suivez les **Résultats** en direct dans l'espace formateur (rafraîchir la page). Les tentatives « En cours » sont visibles.
+- Vous pouvez imprimer la **fiche A4** de la page Salle (bouton « Imprimer la fiche A4 ») et l'afficher à l'entrée.
+
+### Après la session
+1. Onglet **Résultats** : consultez ou exportez (**Exporter Excel**) ; PDF individuel par candidat.
+2. Onglet **Sauvegardes** : vérifiez qu'une sauvegarde récente existe, et téléchargez-la pour la ranger ailleurs.
+3. Arrêtez le QCM : double-clic sur **`Arreter le QCM.bat`** (ou `Ctrl+C` dans la fenêtre noire). Une **sauvegarde finale** est faite automatiquement.
+
+---
+
+## 5. Démarrer et arrêter — les 4 fichiers à double-cliquer
+
+| Fichier | À quoi il sert |
+|---|---|
+| **Lancer le QCM.bat** | Démarre tout (serveur, sauvegardes automatiques, affichage de l'adresse). Empêche aussi la mise en veille du PC tant que la fenêtre est ouverte. |
+| **Arreter le QCM.bat** | Arrête proprement (avec sauvegarde finale). À utiliser aussi si une fenêtre a été fermée de force. |
+| **Autoriser le pare-feu.bat** | À faire **une seule fois** (voir §3). |
+| **Diagnostic reseau.bat** | À lancer quand « les téléphones ne se connectent pas » : il cherche la cause et l'explique. |
+
+Pendant que le QCM tourne, le lanceur **surveille** : si le serveur s'arrête, il le **relance tout seul** ; si l'adresse du PC change, il **affiche une alerte rouge** avec la nouvelle adresse et un nouveau QR code.
+
+---
+
+## 6. Et si le Wi-Fi coupe pendant un test ?
+
+Ce cas est prévu : **aucune réponse n'est perdue**.
+
+- Chaque réponse est **gardée sur le téléphone** et envoyée au serveur dès que possible. Un bandeau orange « Hors connexion — vos réponses sont gardées sur cet appareil » s'affiche ; le candidat peut **continuer à répondre**.
+- Au retour du réseau (ou quand le téléphone sort de veille), tout est **renvoyé automatiquement**. L'indicateur repasse à « ✓ Réponses enregistrées ».
+- Si le candidat **recharge la page** ou ferme l'onglet : ses réponses non envoyées sont retrouvées et renvoyées.
+- Il peut **reprendre sur un autre appareil** : il saisit de nouveau son code (le test en cours est repris).
+- Le **chronomètre est celui du serveur** : changer l'heure du téléphone ne sert à rien.
+- **Fin du temps pendant une coupure** : les réponses données *avant* la fin mais envoyées *après* sont acceptées pendant **2 minutes** (réglable dans *Réglages*). Elles sont signalées au formateur dans le détail de la tentative. Aucune réponse donnée après la fin n'est acceptée.
+
+---
+
+## 7. Partager la connexion d'un téléphone (en dépannage)
+
+Si la salle n'a pas de Wi-Fi, un téléphone peut créer un réseau (« point d'accès », « partage de connexion ») :
+
+1. Activez le partage de connexion Wi-Fi sur le téléphone, notez le nom et le mot de passe.
+2. Connectez **le PC serveur** à ce réseau, puis lancez le QCM : il détecte l'adresse tout seul (elle est différente de celle d'une box).
+3. Connectez les participants au même réseau.
+
+⚠ **Limite importante** : un téléphone n'accepte en général que **8 à 10 appareils**. C'est **insuffisant pour 100 participants**. Pour 100 personnes, il faut un vrai routeur ou une borne Wi-Fi (chapitre suivant). Les iPhone et certains Android refusent aussi parfois que les appareils se « voient » entre eux : si l'adresse ne répond pas, c'est probablement cela.
+
+---
+
+## 8. Le Wi-Fi : le vrai point sensible pour 100 personnes
+
+Les mesures faites avec 100 participants simulés montrent que **le serveur tient** (aucune erreur, réponses en moins de 0,12 s). Ces mesures **ne testent pas le Wi-Fi**. Pour 100 appareils, le risque est le matériel :
+
+- Beaucoup de **box d'opérateur** gèrent mal plus de 30 à 50 appareils en même temps. Préférez un **routeur ou une borne Wi-Fi professionnelle** (ou deux bornes).
+- Utilisez le **Wi-Fi 5 GHz** si possible.
+- **Désactivez l'« isolation des clients »** (aussi appelée *AP isolation*, *isolation Wi-Fi*, *réseau invité*) : elle empêche les téléphones de joindre le PC.
+- N'utilisez **pas** le « réseau invité » de la box : il est presque toujours isolé.
+- Vérifiez que le **serveur DHCP** peut distribuer au moins 150 adresses.
+- Idéal : **brancher le PC serveur en câble** sur le routeur, pour décharger le Wi-Fi.
+- Faites un **essai avec beaucoup de téléphones** avant le jour J.
+
+---
+
+## 9. Sauvegardes — rien ne se perd
+
+- Une sauvegarde est faite **automatiquement toutes les 10 minutes** (si quelque chose a changé), **au démarrage** et **à l'arrêt**. Elle est **cohérente** même pendant que les participants répondent.
+- Elles sont dans `storage\app\backups`. On garde les 24 plus récentes, une par heure sur 48 h, une par jour sur 30 jours.
+- **Copie sur une clé USB** (recommandé) : *Espace formateur › Sauvegardes › « Copie sur un second dossier »* : indiquez par exemple `E:\Sauvegardes-QCM`. Chaque sauvegarde y est aussi copiée.
+- **Restaurer** : *Sauvegardes › Restaurer…* sur la ligne voulue, tapez **RESTAURER** pour confirmer. L'état actuel est d'abord sauvegardé ; les participants sont mis en pause quelques secondes, puis reprennent. Tout est remplacé par le contenu de la sauvegarde (questions, convocations, résultats, comptes formateurs).
+- **Télécharger / importer** : pour déplacer les données d'un PC à l'autre.
+
+---
+
+## 10. Changer de PC serveur
+
+**Méthode simple** : sur l'ancien PC, *Sauvegardes* → télécharger la dernière sauvegarde. Sur le nouveau PC : installer WAMP, copier le dossier `qcm-laravel`, lancer le QCM (créer un compte formateur), puis *Sauvegardes › Importer* le fichier et **Restaurer**.
+**Méthode rapide** : copier tout le dossier `qcm-laravel` (il contient la base de données) sur le nouveau PC et lancer.
+
+Si WAMP n'est pas dans `C:\wamp64`, lancez : `Lancer le QCM.bat -WampDir D:\wamp64`.
+
+---
+
+## 11. Dépannage
+
+| Problème | Cause probable | Que faire |
+|---|---|---|
+| **Le téléphone n'ouvre pas la page** | Pare-feu, réseau « Public », isolation des clients, mauvaise adresse | 1) `Diagnostic reseau.bat`. 2) Avez-vous fait `Autoriser le pare-feu.bat` ? 3) Téléphone sur le **bon Wi-Fi** ? 4) Essayez `http://<adresse>/ping`. 5) Désactivez l'« isolation des clients » du routeur. |
+| « **Le QCM n'a pas pu démarrer** » | Un prérequis manque | Lisez les lignes **[KO]** : elles disent quoi faire (extension PHP, `composer install`, `npm run build`, espace disque…). |
+| **WAMP introuvable** | WAMP installé ailleurs | `Lancer le QCM.bat -WampDir D:\wamp64` |
+| **« Port 80 utilisé »** | Normal : WAMP l'occupe | Rien à faire : le QCM prend automatiquement 8080 (l'adresse affichée contient le bon port). |
+| **Alerte rouge « l'adresse a changé »** | Le routeur a donné une autre adresse au PC (Wi-Fi reconnecté…) | Projetez de nouveau la page Salle (nouvelle adresse + QR). Les personnes déjà connectées peuvent devoir rescanner. |
+| **Plusieurs adresses détectées** | Wi-Fi + câble, VPN, cartes virtuelles | Choisissez la bonne dans *Réglages › Réseau (page Salle)*. |
+| **« Page expirée »** | Page restée ouverte très longtemps | Message normal : la page se recharge ; les réponses déjà envoyées ne sont pas perdues. |
+| **« Espace réservé au PC serveur »** sur un téléphone ou un autre PC | Protection voulue : l'espace formateur n'est ouvert qu'au PC serveur | Ouvrez-le sur le PC serveur. Pour l'ouvrir ailleurs : *Réglages › Sécurité*, décocher la restriction (**depuis le PC serveur**). |
+| **Oubli du mot de passe formateur** | — | Ouvrez un terminal dans le dossier et lancez : `C:\wamp64\bin\php\php8.4.15\php.exe artisan qcm:make-admin votre@email.org` (il demande un nouveau mot de passe). |
+| **Le PC s'est mis en veille / a redémarré** | Coupure | Relancez **Lancer le QCM** : les données sont conservées. Les participants reprennent avec leur code (évaluations) ou leur lien. |
+| **Fenêtre noire fermée par erreur** | — | Double-cliquez sur `Arreter le QCM.bat` (nettoie), puis relancez. |
+| **Beaucoup d'erreurs ou lenteurs** | Wi-Fi saturé | Voir chapitre 8. `Diagnostic reseau.bat` vérifie le côté PC. |
+
+Les journaux techniques sont dans `storage\logs` (`laravel.log`, `apache-error.log`, `php-error.log`, `lanceur`).
+
+---
+
+## 12. Pour les techniciens
+
+- **Test de charge** (jamais pendant une vraie session) :
+  `C:\wamp64\bin\php\php8.4.15\php.exe -c storage\runtime\php.ini artisan qcm:loadtest --url=http://192.168.1.8:8080 --users=100 --scenario=all`
+  Il crée des candidats « LOADTEST » qu'il supprime ensuite. Le rapport est dans `storage\app\loadtest`. Options : `--offline-pct=20` simule des coupures Wi-Fi.
+- **PHP 8.4 obligatoire** pour le serveur de salle : sous PHP 8.3, Laravel ignore le mode de transaction SQLite `IMMEDIATE` et les écritures simultanées peuvent échouer (« database is locked »).
+- **Restauration en ligne de commande** : `php artisan qcm:restore` (liste) puis `php artisan qcm:restore <fichier.zip> --yes`.
+- **Tests automatiques** : `php artisan test` (PHP) et `npm test` (logique de resynchronisation). Arrêtez le QCM avant (les caches de session doivent être retirés).
+
+---
+
+## 13. Aide-mémoire
+
+**La veille** : lancer le QCM ✔ · tester `/ping` depuis un téléphone ✔ · essai avec plusieurs téléphones ✔ · clé USB de sauvegarde configurée ✔ · convocations créées ✔
+
+**Le jour J** : brancher le PC (secteur + câble si possible) → `Lancer le QCM` → projeter la page Salle → distribuer les codes → surveiller.
+
+**À la fin** : exporter l'Excel → télécharger une sauvegarde → `Arreter le QCM`.

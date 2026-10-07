@@ -111,3 +111,86 @@ function Invoke-QcmArtisan($Wamp, [string[]]$Arguments) {
     try { return (& $Wamp.PhpExe -c $ini (Join-Path $script:Project 'artisan') @Arguments 2>&1 | Out-String) }
     finally { $env:PATH = $oldPath }
 }
+
+# ===================================================================== briques du lanceur (phase 6)
+
+function Write-Ok([string]$m)   { Write-Host "  [OK]  $m" -ForegroundColor Green }
+function Write-Warn([string]$m) { Write-Host "  [!]   $m" -ForegroundColor Yellow }
+function Write-Ko([string]$m)   { Write-Host "  [KO]  $m" -ForegroundColor Red }
+function Write-Step([string]$m) { Write-Host ""; Write-Host "== $m" -ForegroundColor Cyan }
+
+# Arrête un processus ET ses enfants (Apache lance un processus fils ; schedule:work aussi).
+function Stop-Tree([int]$ProcessId) {
+    if ($ProcessId -gt 0 -and (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) { & taskkill.exe /PID $ProcessId /T /F 2>&1 | Out-Null }
+}
+
+function Test-Alive([int]$ProcessId) { return [bool]($ProcessId -gt 0 -and (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) }
+
+function Get-FreeDiskMb([string]$Path) {
+    try { return [int]((Get-PSDrive -Name ((Resolve-Path $Path).Path.Substring(0, 1))).Free / 1MB) } catch { return $null }
+}
+
+# Extensions PHP indispensables (présence des DLL dans le dossier ext du PHP choisi).
+function Get-MissingPhpExtensions($Wamp) {
+    $need = 'curl', 'fileinfo', 'gd', 'intl', 'mbstring', 'openssl', 'pdo_sqlite', 'sqlite3', 'sockets', 'zip'
+    return @($need | Where-Object { -not (Test-Path (Join-Path $Wamp.PhpDir "ext\php_$_.dll")) })
+}
+
+# Lance un programme en arrière-plan (fenêtre masquée), sortie dans un journal. Retourne le processus.
+function Start-Background([string]$Exe, [string[]]$Arguments, [string]$LogName) {
+    New-Item -ItemType Directory -Force -Path $script:Logs | Out-Null
+    $out = Join-Path $script:Logs "$LogName.log"; $err = Join-Path $script:Logs "$LogName.err.log"
+    return Start-Process -FilePath $Exe -ArgumentList $Arguments -WorkingDirectory $script:Project -WindowStyle Hidden -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+}
+
+# Affiche un QR code (matrice de 0/1) dans la console, en blocs de couleur (fiable dans toutes les consoles Windows).
+function Show-QrCode($Matrix) {
+    $n = $Matrix.Count
+    for ($y = -2; $y -lt ($n + 2); $y++) {
+        $line = '  '
+        Write-Host $line -NoNewline
+        $x = -2
+        while ($x -lt ($n + 2)) {
+            $dark = ($y -ge 0 -and $y -lt $n -and $x -ge 0 -and $x -lt $n -and $Matrix[$y][$x] -eq 1)
+            $run = 0
+            while (($x + $run) -lt ($n + 2)) {
+                $xx = $x + $run
+                $d = ($y -ge 0 -and $y -lt $n -and $xx -ge 0 -and $xx -lt $n -and $Matrix[$y][$xx] -eq 1)
+                if ($d -ne $dark) { break }
+                $run++
+            }
+            Write-Host (' ' * (2 * $run)) -NoNewline -BackgroundColor $(if ($dark) { 'Black' } else { 'White' })
+            $x += $run
+        }
+        Write-Host ''
+    }
+}
+
+# Empêche la mise en veille tant que le script tourne (aucun droit administrateur requis ; relâché tout seul à l'arrêt du processus).
+function Set-KeepAwake([bool]$On) {
+    if (-not ('Qcm.Power' -as [type])) {
+        Add-Type -Namespace Qcm -Name Power -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'
+    }
+    # ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED (garde aussi l'écran allumé : la page Salle est projetée)
+    $flags = if ($On) { [uint32]2147483651 } else { [uint32]2147483648 }
+    [void][Qcm.Power]::SetThreadExecutionState($flags)
+}
+
+# Démarre l'Apache dédié (processus masqué). Le dossier de PHP est mis en tête du PATH (voir httpd-qcm.conf.template).
+function Start-QcmApache($Wamp, [string]$Conf) {
+    $env:PATH = "$($Wamp.PhpDir);$($script:OriginalPath)"
+    return Start-Process -FilePath $Wamp.HttpdExe -ArgumentList @('-f', "`"$Conf`"", '-d', "`"$($Wamp.ApacheDir)`"") -WorkingDirectory $script:Project -WindowStyle Hidden -PassThru
+}
+
+# Commande artisan avec le PHP choisi et renvoie la sortie ; $Fail = lever une erreur si le code retour n'est pas 0.
+function Invoke-QcmArtisanChecked($Wamp, [string[]]$Arguments, [switch]$Fail) {
+    $out = Invoke-QcmArtisan $Wamp $Arguments
+    if ($Fail -and $LASTEXITCODE -ne 0) { throw "La commande « artisan $($Arguments -join ' ') » a échoué :`n$out" }
+    return $out
+}
+
+function Get-RoomState([int]$Port) {
+    try { return (Invoke-RestMethod -Uri "http://127.0.0.1:$Port/salle/state" -TimeoutSec 5 -Headers @{ Accept = 'application/json' }) } catch { return $null }
+}
+
+$script:OriginalPath = $env:PATH
