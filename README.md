@@ -61,3 +61,11 @@ php artisan qcm:loadtest --url=http://192.168.1.8:8080 --users=100 --scenario=al
 
 Scénarios : `steady` (régime établi), `start-burst` (100 démarrages en 5 s), `submit-burst` (100 validations en 3 s). Le rapport est enregistré dans `storage/app/loadtest/`.
 Serveur de test Windows (Apache de WAMP) : `deploy/windows/demarrer-test.ps1 -Optimize` (la config en cache est retirée à l'arrêt, `-Stop`, car elle fausserait les tests).
+
+### Lancement en salle (Windows) et documentation
+
+- **Guide pas à pas** : [GUIDE-INSTALLATION.md](GUIDE-INSTALLATION.md) (installation, session, Wi-Fi, sauvegardes, dépannage).
+- Double-clic : `Lancer le QCM.bat`, `Arreter le QCM.bat`, `Diagnostic reseau.bat`, `Autoriser le pare-feu.bat` (une seule fois).
+- **Rapport de charge** (100 participants, pile réelle) : [docs/RAPPORT-CHARGE.md](docs/RAPPORT-CHARGE.md).
+- Tests : `php artisan test` (PHP) et `npm test` (resynchronisation). Arrêter le QCM avant (caches de configuration).
+- Exigence serveur : **PHP 8.4** pour la salle (le mode de transaction SQLite `IMMEDIATE` est ignoré par Laravel sous PHP 8.3).
