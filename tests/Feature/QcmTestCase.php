@@ -19,6 +19,9 @@ abstract class QcmTestCase extends TestCase
     {
         parent::setUp();
         Setting::set('access_code', Hash::make(self::CODE));
+        // Valeurs fixées explicitement : les tests ne dépendent pas des défauts de config/qcm.php.
+        Setting::set('questions_count', 20);
+        Setting::set('duration_min', 60);
         $this->bank(4, 8); // 4 thèmes × 8 questions = 32 questions
     }
 

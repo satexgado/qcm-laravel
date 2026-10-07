@@ -189,4 +189,33 @@ class ParticipantFlowTest extends QcmTestCase
         $this->assertSame(80, $a->threshold);
         $this->assertFalse($a->admis);
     }
+
+    public function test_defaults_are_30_questions_in_35_minutes(): void
+    {
+        // Base neuve : aucun réglage enregistré → valeurs par défaut du code.
+        \App\Models\Setting::query()->whereIn('key', ['questions_count', 'duration_min'])->delete();
+        \Illuminate\Support\Facades\Cache::forget('qcm.settings');
+        $this->assertSame(30, \App\Models\Setting::questionsCount());
+        $this->assertSame(35, (int) \App\Models\Setting::get('duration_min'));
+
+        $this->get('/')->assertSee('30 questions')->assertSee('35 minutes');
+        $this->startAttempt();
+        $a = Attempt::firstOrFail();
+        $this->assertSame(30, $a->items()->count());
+        $this->assertSame(35, $a->limit_min);
+        $this->assertSame(35 * 60, (int) $a->started_at->diffInSeconds($a->deadline_at, true));
+    }
+
+    public function test_seeder_sets_30_35_without_overwriting_trainer_choice(): void
+    {
+        \App\Models\Setting::query()->delete();
+        \Illuminate\Support\Facades\Cache::forget('qcm.settings');
+        (new \Database\Seeders\DatabaseSeeder)->run();
+        $this->assertSame('30', \App\Models\Setting::query()->find('questions_count')->value);
+        $this->assertSame('35', \App\Models\Setting::query()->find('duration_min')->value);
+
+        \App\Models\Setting::set('questions_count', 12);
+        (new \Database\Seeders\DatabaseSeeder)->run();
+        $this->assertSame(12, \App\Models\Setting::questionsCount());
+    }
 }

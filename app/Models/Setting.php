@@ -15,7 +15,7 @@ class Setting extends Model
 
     public const DEFAULTS = [
         'threshold' => 60,
-        'duration_min' => 60,
+        'duration_min' => null, // repli : config('qcm.default_duration_min')
         'questions_count' => null, // repli : config('qcm.questions_per_attempt')
         'title' => 'Évaluation des connaissances JCI',
         'access_code' => null,
@@ -32,6 +32,10 @@ class Setting extends Model
         $all = static::all_();
         if (array_key_exists($key, $all) && $all[$key] !== null) {
             return $all[$key];
+        }
+
+        if ($key === 'duration_min') {
+            return $default ?? config('qcm.default_duration_min');
         }
 
         return $default ?? (self::DEFAULTS[$key] ?? null);

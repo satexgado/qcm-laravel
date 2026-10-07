@@ -8,6 +8,7 @@ Version Laravel de l'application `base/` (fichier HTML autonome). PHP **8.3** re
 - Le **score est calculé par le serveur** ; les bonnes réponses ne sont jamais envoyées au candidat avant la soumission ; l'échéance fait foi côté serveur.
 - Le code d'accès et le compte formateur ne sont plus dans le code : code d'accès haché en base (modifiable dans *Réglages*), formateur = compte Laravel.
 - « Autoriser une nouvelle tentative » est une action du formateur (le « code formateur » côté candidat n'existe plus).
+- **30 questions en 35 minutes** par défaut (`config/qcm.php`, posé par le seeder) ; modifiable à tout moment dans *Réglages* (nombre de questions, durée, seuil). Les tentatives déjà démarrées gardent leurs valeurs.
 - PDF (dompdf) et Excel (maatwebsite/excel) générés côté serveur, sans CDN.
 
 ## Installation (développement)
