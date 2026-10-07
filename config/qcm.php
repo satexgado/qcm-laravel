@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Dossier des sauvegardes (null = storage/app/backups). Surchargé par les tests.
+    'backup_dir' => env('QCM_BACKUP_DIR'),
+
     // Port du serveur (le lanceur le choisit : 80 si libre, sinon 8080…). Sert à l'adresse affichée en console.
     'port' => (int) env('QCM_PORT', 8080),
 

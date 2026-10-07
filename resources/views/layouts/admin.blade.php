@@ -2,7 +2,7 @@
 
 @section('body')
 @php
-    $tabs = ['admin.results' => 'Résultats', 'admin.invitations' => 'Convocations', 'admin.stats' => 'Statistiques', 'admin.bank' => 'Banque de questions', 'admin.settings' => 'Réglages'];
+    $tabs = ['admin.results' => 'Résultats', 'admin.invitations' => 'Convocations', 'admin.stats' => 'Statistiques', 'admin.bank' => 'Banque de questions', 'admin.backups' => 'Sauvegardes', 'admin.settings' => 'Réglages'];
 @endphp
 <header class="bg-navy text-white">
     <div class="mx-auto flex max-w-[1280px] flex-wrap items-center gap-3 p-4">

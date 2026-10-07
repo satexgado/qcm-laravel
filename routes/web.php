@@ -51,6 +51,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('bank/bulk', [Admin\BankController::class, 'bulk'])->name('bank.bulk');
         Route::post('bank/{question}/toggle', [Admin\BankController::class, 'toggle'])->name('bank.toggle');
 
+        Route::get('backups', [Admin\BackupController::class, 'index'])->name('backups');
+        Route::post('backups', [Admin\BackupController::class, 'create'])->name('backups.create');
+        Route::post('backups/upload', [Admin\BackupController::class, 'upload'])->name('backups.upload');
+        Route::post('backups/settings', [Admin\BackupController::class, 'settings'])->name('backups.settings');
+        Route::get('backups/{name}/download', [Admin\BackupController::class, 'download'])->name('backups.download');
+        Route::post('backups/{name}/restore', [Admin\BackupController::class, 'restore'])->name('backups.restore');
+        Route::delete('backups/{name}', [Admin\BackupController::class, 'destroy'])->name('backups.destroy');
+
         Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings');
         Route::post('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
         Route::post('settings/logo', [Admin\SettingsController::class, 'logo'])->name('settings.logo');

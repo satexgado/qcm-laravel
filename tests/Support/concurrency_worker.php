@@ -39,6 +39,20 @@ if ($mode === 'prepare') {
     exit(0);
 }
 
+if ($mode === 'writer') {
+    // Écrit en continu (nouvelle tentative = 1 transaction avec 20 lignes liées) jusqu'à l'heure donnée.
+    $until = (float) $argv[2];
+    $svc = app(AttemptService::class);
+    $n = 0;
+    while (microtime(true) < $until) {
+        $svc->start(null, TestType::Entrainement);
+        $n++;
+        usleep(2000);
+    }
+    echo json_encode(['written' => $n]);
+    exit(0);
+}
+
 if ($mode === 'work') {
     [$attemptId, $startAt, $rounds] = [(int) $argv[2], (float) $argv[3], (int) $argv[4]];
     $svc = app(AttemptService::class);
