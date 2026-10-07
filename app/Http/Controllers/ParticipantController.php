@@ -25,7 +25,9 @@ class ParticipantController extends Controller
             }
         }
 
-        return view('participant.home', ['training' => TestType::Entrainement, 'resume' => $resume]);
+        $showAdmin = ! \App\Models\Setting::adminLocalOnly() || app(\App\Services\NetworkInfo::class)->isLocalRequest($request->server('REMOTE_ADDR'));
+
+        return view('participant.home', ['training' => TestType::Entrainement, 'resume' => $resume, 'showAdmin' => $showAdmin]);
     }
 
     /** Évaluation sur convocation : le code personnel identifie le candidat ET le type de test. */

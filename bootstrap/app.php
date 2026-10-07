@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // L'API du quiz (attempt/*) est protégée par le jeton de tentative (128 bits, secret), pas par la session :
         // une session expirée ou un jeton CSRF périmé après une longue pause ne doit JAMAIS faire perdre une réponse.
         $middleware->validateCsrfTokens(except: ['attempt/*']);
+        // Le contrôle d'adresse (PC serveur) passe AVANT l'authentification : un téléphone n'est même pas redirigé vers la connexion.
+        $middleware->prependToPriorityList(before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, prepend: App\Http\Middleware\AdminLocalOnly::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Jeton CSRF périmé (page restée ouverte longtemps) : message clair au lieu d'une page « 419 » brute.

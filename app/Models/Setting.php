@@ -40,6 +40,18 @@ class Setting extends Model
         return max(0, min(600, (int) static::get('grace_seconds', config('qcm.grace_seconds', 120))));
     }
 
+    /** L'espace formateur n'est ouvert qu'au PC serveur (activé par défaut). */
+    public static function adminLocalOnly(): bool
+    {
+        return (string) static::get('admin.local_only', '1') !== '0';
+    }
+
+    /** Déconnexion de l'espace formateur après N minutes sans action (20 par défaut). */
+    public static function adminIdleMinutes(): int
+    {
+        return max(1, min(240, (int) static::get('admin.idle_minutes', 20)));
+    }
+
     public static function set(string $key, mixed $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => $value === null ? null : (string) $value]);

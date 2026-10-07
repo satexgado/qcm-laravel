@@ -32,6 +32,23 @@
             @error('grace_seconds')<div role="alert" class="field-err">{{ $message }}</div>@enderror
         </div>
         <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
+            <legend class="px-1.5 text-base font-extrabold text-navy">Sécurité de l'espace formateur</legend>
+            <label class="flex items-start gap-3 text-[15px] font-semibold">
+                <input type="hidden" name="admin_local_only" value="0">
+                <input type="checkbox" name="admin_local_only" value="1" @checked(old('admin_local_only', $adminLocalOnly)) class="mt-1 size-5 accent-brand">
+                <span>Espace formateur accessible uniquement depuis le PC serveur
+                    <span class="block text-[13px] font-normal leading-snug text-muted">Recommandé : les participants, sur le même réseau, ne peuvent alors même pas ouvrir la page de connexion.
+                        @if (! $isLocal && $adminLocalOnly) <strong class="text-warn-ink">Vous n'êtes pas sur le PC serveur : vous ne pourriez pas la désactiver.</strong> @endif</span>
+                </span>
+            </label>
+            @error('admin_local_only')<div role="alert" class="field-err">{{ $message }}</div>@enderror
+            <div class="flex flex-col gap-1.5">
+                <label for="s-idle" class="text-[13px] font-semibold">Déconnexion après inactivité (minutes)</label>
+                <input id="s-idle" name="admin_idle_minutes" type="number" min="1" max="240" required value="{{ old('admin_idle_minutes', $adminIdle) }}" class="input-sm">
+                @error('admin_idle_minutes')<div role="alert" class="field-err">{{ $message }}</div>@enderror
+            </div>
+        </fieldset>
+        <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
             <legend class="px-1.5 text-base font-extrabold text-navy">Réseau (page Salle)</legend>
             <div class="flex flex-col gap-1.5">
                 <label for="s-roomip" class="text-[13px] font-semibold">Adresse affichée aux participants</label>

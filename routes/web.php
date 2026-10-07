@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\AttemptController;
 use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\RoomController;
+use App\Http\Middleware\AdminIdleTimeout;
+use App\Http\Middleware\AdminLocalOnly;
 use Illuminate\Support\Facades\Route;
 
 // ---- Candidat ----
@@ -24,11 +26,11 @@ Route::prefix('attempt/{token}')->name('attempt.')->group(function () {
 });
 
 // ---- Espace formateur ----
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group(function () {
     Route::get('login', [Admin\AuthController::class, 'show'])->name('login');
     Route::post('login', [Admin\AuthController::class, 'login'])->name('login.submit');
 
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', AdminIdleTimeout::class])->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::redirect('/', '/admin/results');
 

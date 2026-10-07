@@ -19,7 +19,7 @@ class SettingsController extends Controller
     {
         return view('admin.settings', [
             'types' => TestType::cases(), 'activeCount' => Question::where('is_active', true)->count(), 'title' => Setting::get('title'),
-            'logo' => Setting::get('logo_path'), 'grace' => Setting::graceSeconds(), 'candidates' => $this->net->candidates(), 'roomIp' => Setting::get('room.selected_ip'), 'roomWifi' => Setting::get('room.wifi_name', ''), 'detectedWifi' => \App\Services\NetworkInfo::windowsSsid(),
+            'logo' => Setting::get('logo_path'), 'grace' => Setting::graceSeconds(), 'adminLocalOnly' => Setting::adminLocalOnly(), 'adminIdle' => Setting::adminIdleMinutes(), 'isLocal' => $this->net->isLocalRequest(request()->server('REMOTE_ADDR')), 'candidates' => $this->net->candidates(), 'roomIp' => Setting::get('room.selected_ip'), 'roomWifi' => Setting::get('room.wifi_name', ''), 'detectedWifi' => \App\Services\NetworkInfo::windowsSsid(),
         ]);
     }
 
@@ -27,7 +27,11 @@ class SettingsController extends Controller
     {
         $maxQuestions = max(1, min(200, Question::where('is_active', true)->count()));
 
-        $rules = ['title' => ['required', 'string', 'max:120'], 'grace_seconds' => ['sometimes', 'integer', 'between:0,600'], 'room_ip' => ['sometimes', 'nullable', 'string', 'max:45'], 'room_wifi' => ['sometimes', 'nullable', 'string', 'max:60']];
+        $rules = ['title' => ['required', 'string', 'max:120'], 'grace_seconds' => ['sometimes', 'integer', 'between:0,600'], 'admin_local_only' => ['sometimes', 'boolean'], 'admin_idle_minutes' => ['sometimes', 'integer', 'between:1,240'], 'room_ip' => ['sometimes', 'nullable', 'string', 'max:45'], 'room_wifi' => ['sometimes', 'nullable', 'string', 'max:60']];
+        $request->merge(['admin_local_only' => $request->has('admin_local_only') ? filter_var($request->input('admin_local_only'), FILTER_VALIDATE_BOOLEAN) : null]);
+        if ($request->input('admin_local_only') === null) {
+            $request->request->remove('admin_local_only');
+        }
         $messages = ['grace_seconds.*' => 'Le délai de grâce doit être un nombre entier de secondes entre 0 et 600.'];
         foreach (TestType::cases() as $t) {
             $k = "types.{$t->value}";
@@ -49,6 +53,16 @@ class SettingsController extends Controller
             }
         }
         Setting::set('title', trim($d['title']));
+        // La protection ne se désactive que DEPUIS le PC serveur (un appareil distant pourrait l'enlever pour s'ouvrir la porte).
+        if (array_key_exists('admin_local_only', $d)) {
+            if (! $d['admin_local_only'] && Setting::adminLocalOnly() && ! $this->net->isLocalRequest($request->server('REMOTE_ADDR'))) {
+                return back()->withInput()->withErrors(['admin_local_only' => 'Cette protection ne peut être désactivée que depuis le PC serveur lui-même.']);
+            }
+            Setting::set('admin.local_only', $d['admin_local_only'] ? '1' : '0');
+        }
+        if (isset($d['admin_idle_minutes'])) {
+            Setting::set('admin.idle_minutes', $d['admin_idle_minutes']);
+        }
         if (array_key_exists('room_ip', $d)) {
             Setting::set('room.selected_ip', $d['room_ip'] ?: null);
         }
