@@ -85,3 +85,46 @@ Outil : `php artisan qcm:loadtest --users=100 --scenario=all` (100 participants 
 ## Ce que ces chiffres ne disent pas
 
 Le goulot réel pour 100 appareils est le **Wi-Fi** (voir `GUIDE-INSTALLATION.md` §8). Faire un essai avec de vrais téléphones avant le jour J.
+
+
+---
+
+# Optimisations de performance (7 oct. 2026) — avant / après
+
+Même PC, même outil (`qcm:loadtest --scenario=all`), pile réelle (Apache, PHP 8.4). « Avant » = rapport ci-dessus (100) et mesure de référence à 200 faite avant les modifications.
+Erreurs HTTP : 100 participants 0 → 0 ; 200 participants 0 → 0.
+
+| Participants | Scénario | Requête | p95 avant (ms) | p95 après (ms) | p99 avant (ms) | p99 après (ms) |
+|---|---|---|---|---|---|---|
+| 100 participants | steady | POST /evaluation | 54 | 69 | 72 | 87 |
+| 100 participants | steady | PUT sync | 48 | 62 | 66 | 84 |
+| 100 participants | steady | POST submit | 58 | 71 | 68 | 84 |
+| 100 participants | start-burst | POST /evaluation | 182 | 95 | 462 | 110 |
+| 100 participants | start-burst | PUT sync | 111 | 107 | 213 | 156 |
+| 100 participants | start-burst | POST submit | 97 | 78 | 144 | 147 |
+| 100 participants | submit-burst | POST /evaluation | 64 | 70 | 97 | 80 |
+| 100 participants | submit-burst | PUT sync | 49 | 61 | 100 | 74 |
+| 100 participants | submit-burst | POST submit | 81 | 90 | 115 | 200 |
+| 200 participants | steady | POST /evaluation | 209 | 120 | 523 | 138 |
+| 200 participants | steady | PUT sync | 80 | 88 | 218 | 151 |
+| 200 participants | steady | POST submit | 69 | 120 | 148 | 165 |
+| 200 participants | start-burst | POST /evaluation | 3958 | 486 | 5539 | 1249 |
+| 200 participants | start-burst | PUT sync | 2507 | 479 | 4248 | 1537 |
+| 200 participants | start-burst | POST submit | 3159 | 246 | 4925 | 407 |
+| 200 participants | submit-burst | POST /evaluation | 102 | 97 | 375 | 116 |
+| 200 participants | submit-burst | PUT sync | 79 | 84 | 292 | 141 |
+| 200 participants | submit-burst | POST submit | 194 | 208 | 352 | 458 |
+
+## Ce qui a été changé
+1. **Battement de cœur en lecture seule** (`AttemptService::sync`) : plus de transaction ni de verrou d'écriture pour un `sync` vide.
+2. **API du quiz sans session ni cookies** (`PUT sync`, `POST submit`) : plus aucun fichier de session lu/écrit par requête.
+3. **Démarrage d'un test** : tirage, options et mélange faits *avant* la transaction ; insertion de toutes les questions en **une requête** ; liste des questions actives en cache 60 s (invalidée quand la banque change).
+4. **Validation** : 2 `UPDATE` au lieu d'un par question ; `state()` en une requête.
+5. **Sessions** : ramasse-miettes aléatoire désactivé, purge horaire planifiée ; entretien SQLite planifié (`PRAGMA optimize`, `wal_checkpoint`) ; pragmas `cache_size`, `temp_store`, `mmap_size`.
+6. **Vues Blade précompilées avec les bons chemins** (`qcm:warm-views`) : `view:cache` est inopérant sous Windows (chemins en `\`) et, à 200 requêtes simultanées, la première compilation d'une vue a échoué une fois (« rename … Accès refusé », HTTP 500). Corrigé au lancement.
+7. **Battement avec jitter** (15 s ± 20 %) ; **journal des requêtes lentes** (> 300 ms, `QCM_SLOW_MS`) ; diagnostic : batterie, plan d'alimentation, antivirus.
+
+## Limites
+- À 200 participants le démarrage groupé reste le moment le plus lent (p95 ≈ 0,5 s, max ≈ 1,6 s) ; aucun test au-delà de 200.
+- Les variations d'une mesure à l'autre (autres programmes du PC) sont de l'ordre de ±20 % sur les médianes ; seuls les écarts importants (démarrage et validation groupés) sont significatifs.
+- Toujours : client de test sur le même PC, Wi-Fi non testé.

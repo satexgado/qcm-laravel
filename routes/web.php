@@ -21,10 +21,18 @@ Route::get('/ping', fn () => response('QCM OK', 200)->header('Content-Type', 'te
 Route::get('/salle', [RoomController::class, 'show'])->name('room');
 Route::get('/salle/state', [RoomController::class, 'state'])->name('room.state');
 
-Route::prefix('attempt/{token}')->name('attempt.')->group(function () {
+$stateless = [
+    \Illuminate\Cookie\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+];
+Route::prefix('attempt/{token}')->name('attempt.')->group(function () use ($stateless) {
     Route::get('/', [AttemptController::class, 'show'])->name('show');
-    Route::put('sync', [AttemptController::class, 'sync'])->name('sync');
-    Route::post('submit', [AttemptController::class, 'submit'])->name('submit');
+    // API JSON du quiz : le jeton de tentative suffit. Sans session ni cookies (aucun fichier de session lu/écrit par requête).
+    Route::put('sync', [AttemptController::class, 'sync'])->name('sync')->withoutMiddleware($stateless);
+    Route::post('submit', [AttemptController::class, 'submit'])->name('submit')->withoutMiddleware($stateless);
     Route::get('result', [AttemptController::class, 'result'])->name('result');
     Route::get('pdf', [AttemptController::class, 'pdf'])->name('pdf');
 });

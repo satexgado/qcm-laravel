@@ -88,7 +88,10 @@ class AttemptController extends Controller
             return $this->closed($token);
         }
 
-        return response()->json($this->service->state($attempt) + ['applied' => $r['applied'], 'ignored' => $r['ignored'], 'rejected' => $r['rejected']]);
+        // Battement de cœur (rien d'écrit) : l'instance vient d'être lue, inutile de la relire.
+        $fresh = $data['ops'] || (isset($data['pos']) && $data['pos'] !== $attempt->current_index);
+
+        return response()->json($this->service->state($attempt, $fresh) + ['applied' => $r['applied'], 'ignored' => $r['ignored'], 'rejected' => $r['rejected']]);
     }
 
     /** Valide la tentative ; les dernières modifications en attente sur l'appareil (« ops ») sont appliquées d'abord. */

@@ -74,6 +74,7 @@ class BankController extends Controller
             'all' => Question::query(),
         };
         $count = $query->update(['is_active' => (bool) $d['on']]);
+        \Illuminate\Support\Facades\Cache::forget(\App\Services\QuestionPicker::CACHE_KEY);   // mise à jour en masse : pas d'évènement de modèle
 
         return back()->with('status', $count.' question(s) '.($d['on'] ? 'activée(s)' : 'désactivée(s)').'.');
     }

@@ -26,7 +26,22 @@ class AttemptService
      */
     public function start(?Participant $participant, TestType $type, ?Invitation $invitation = null): Attempt
     {
-        return DB::transaction(function () use ($participant, $type, $invitation) {
+        // Tout ce qui est lecture (tirage, options, mélange) est fait AVANT la transaction : le verrou d'écriture SQLite
+        // n'est tenu que pour 3 requêtes (verrou convocation, création, insertion groupée) — décisif lors d'un démarrage groupé.
+        $picked = $this->picker->pick($type->questions())->pluck('id');
+        $byId = Question::with('options:id,question_id')->whereIn('id', $picked)->get(['id', 'type'])->keyBy('id');
+        $plan = [];
+        foreach ($picked as $pos => $id) {
+            $q = $byId[$id]; // conserve l'ordre du tirage
+            $ids = $q->options->pluck('id')->all();
+            if ($q->type !== 'v') { // Vrai/Faux garde l'ordre Vrai, Faux
+                shuffle($ids);
+            }
+            $plan[] = ['question_id' => $q->id, 'position' => $pos, 'option_order' => json_encode($ids), 'flagged' => false];
+        }
+        $limit = $type->durationMin();
+
+        return DB::transaction(function () use ($participant, $type, $invitation, $plan, $limit) {
             if ($invitation) {
                 $existing = Invitation::query()->lockForUpdate()->findOrFail($invitation->id)->attempt;
                 if ($existing) {
@@ -34,12 +49,7 @@ class AttemptService
                 }
             }
 
-            $picked = $this->picker->pick($type->questions())->pluck('id');
-            $byId = Question::with('options')->whereIn('id', $picked)->get()->keyBy('id');
-            $questions = $picked->map(fn ($id) => $byId[$id]); // conserve l'ordre du tirage
-            $limit = $type->durationMin();
             $now = now();
-
             $attempt = Attempt::create([
                 'token' => (string) Str::ulid(),
                 'participant_id' => $participant?->id,
@@ -52,13 +62,7 @@ class AttemptService
                 'status' => Attempt::OPEN,
             ]);
 
-            foreach ($questions as $pos => $q) {
-                $ids = $q->options->pluck('id')->all();
-                if ($q->type !== 'v') { // Vrai/Faux garde l'ordre Vrai, Faux
-                    shuffle($ids);
-                }
-                AttemptQuestion::create(['attempt_id' => $attempt->id, 'question_id' => $q->id, 'position' => $pos, 'option_order' => $ids]);
-            }
+            AttemptQuestion::insert(array_map(fn ($r) => $r + ['attempt_id' => $attempt->id], $plan));
 
             return $attempt;
         });
@@ -80,6 +84,14 @@ class AttemptService
      */
     public function sync(Attempt $attempt, array $ops, ?int $pos = null): array
     {
+        // Battement de cœur (aucune modification, position inchangée) : LECTURE SEULE, sans transaction ni verrou d'écriture.
+        // C'est la requête la plus fréquente (toutes les ~15 s par participant) : elle ne doit jamais gêner les vraies écritures.
+        if (! $ops && ($pos === null || $pos === $attempt->current_index)) {
+            $closed = ! $attempt->isOpen() || now()->getTimestampMs() >= $attempt->deadline_at->getTimestampMs() + Setting::graceSeconds() * 1000;
+
+            return ['closed' => $closed, 'applied' => 0, 'ignored' => 0, 'rejected' => []];
+        }
+
         return DB::transaction(fn () => $this->applyOps($attempt, $ops, $pos));
     }
 
@@ -101,7 +113,7 @@ class AttemptService
         $startedMs = $attempt->started_at->getTimestampMs();
 
         $qids = array_values(array_unique(array_map(fn ($o) => (int) ($o['q'] ?? 0), $ops)));
-        $items = $qids ? $attempt->items()->with(['question', 'answers'])->whereIn('question_id', $qids)->get()->keyBy('question_id') : collect();
+        $items = $qids ? $attempt->items()->with(['question:id,type', 'answers'])->whereIn('question_id', $qids)->get()->keyBy('question_id') : collect();
 
         $late = 0;
         foreach ($ops as $op) {
@@ -191,18 +203,34 @@ class AttemptService
      *
      * @return array<string, mixed>
      */
-    public function state(Attempt $attempt): array
+    public function state(Attempt $attempt, bool $refresh = true): array
     {
-        $attempt->refresh();
-        $items = $attempt->items()->with('answers')->get();
+        if ($refresh) {
+            $attempt->refresh();
+        }
+        // Une seule requête (au lieu de 2) : réponses et drapeaux de la tentative.
+        $rows = DB::table('attempt_questions as aq')
+            ->leftJoin('attempt_answers as aa', 'aa.attempt_question_id', '=', 'aq.id')
+            ->where('aq.attempt_id', $attempt->id)->orderBy('aa.id')
+            ->get(['aq.question_id', 'aq.flagged', 'aa.question_option_id']);
+
+        $answers = [];
+        $flags = [];
+        foreach ($rows as $r) {
+            if ($r->question_option_id !== null) {
+                $answers[$r->question_id][] = (int) $r->question_option_id;
+            }
+            if ($r->flagged) {
+                $flags[$r->question_id] = true;
+            }
+        }
 
         return [
             'status' => $attempt->status,
             'server_now' => now()->getTimestampMs(),
             'deadline' => $attempt->deadline_at->getTimestampMs(),
-            'answers' => (object) $items->filter(fn ($i) => $i->answers->isNotEmpty())
-                ->mapWithKeys(fn ($i) => [$i->question_id => $i->answers->pluck('question_option_id')->map(fn ($v) => (int) $v)->values()->all()])->all(),
-            'flags' => (object) $items->filter->flagged->mapWithKeys(fn ($i) => [$i->question_id => true])->all(),
+            'answers' => (object) $answers,
+            'flags' => (object) $flags,
             'pos' => $attempt->current_index,
         ];
     }
@@ -243,11 +271,23 @@ class AttemptService
 
             $items = $attempt->items()->with(['answers', 'question.options'])->get();
             $score = 0;
+            $okIds = [];
+            $badIds = [];
             foreach ($items as $item) {
                 $correct = $item->question->options->where('is_correct', true)->pluck('id')->all();
-                $ok = Scorer::isCorrect($item->answers->pluck('question_option_id')->all(), $correct);
-                $item->update(['is_correct' => $ok]);
-                $score += $ok ? 1 : 0;
+                if (Scorer::isCorrect($item->answers->pluck('question_option_id')->all(), $correct)) {
+                    $okIds[] = $item->id;
+                    $score++;
+                } else {
+                    $badIds[] = $item->id;
+                }
+            }
+            // Deux UPDATE au lieu d'un par question : le verrou d'écriture est tenu beaucoup moins longtemps (validation groupée).
+            if ($okIds) {
+                AttemptQuestion::whereIn('id', $okIds)->update(['is_correct' => true]);
+            }
+            if ($badIds) {
+                AttemptQuestion::whereIn('id', $badIds)->update(['is_correct' => false]);
             }
 
             $total = $items->count();

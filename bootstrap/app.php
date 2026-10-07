@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->appendToGroup('web', SecurityHeaders::class);
+        $middleware->append(\App\Http\Middleware\SlowRequestLogger::class);
         // L'API du quiz (attempt/*) est protégée par le jeton de tentative (128 bits, secret), pas par la session :
         // une session expirée ou un jeton CSRF périmé après une longue pause ne doit JAMAIS faire perdre une réponse.
         $middleware->validateCsrfTokens(except: ['attempt/*']);

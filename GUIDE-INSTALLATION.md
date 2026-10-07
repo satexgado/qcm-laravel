@@ -192,3 +192,13 @@ Les journaux techniques sont dans `storage\logs` (`laravel.log`, `apache-error.l
 **Le jour J** : brancher le PC (secteur + câble si possible) → `Lancer le QCM` → projeter la page Salle → distribuer les codes → surveiller.
 
 **À la fin** : exporter l'Excel → télécharger une sauvegarde → `Arreter le QCM`.
+
+---
+
+## 14. Performances : réglages du PC serveur
+
+- **Antivirus (Windows Defender)** : l'analyse en temps réel de chaque fichier lu par PHP ou écrit par la base peut ralentir nettement le serveur. Ajoutez une **exclusion** : *Sécurité Windows › Protection contre les virus et menaces › Gérer les paramètres › Exclusions › Ajouter* : le dossier `qcm-laravel` et `C:\wamp64in`. (Droits administrateur ; à faire une fois.) `Diagnostic reseau.bat` signale si ce n'est pas fait.
+- **Branché sur secteur**, plan d'alimentation « Équilibré » ou « Performances élevées » (pas « Économie d'énergie »).
+- **Requêtes lentes** : toute requête de plus de 300 ms est notée « Requête lente » dans `storage\logs\laravel.log` (seuil réglable avec `QCM_SLOW_MS` dans `.env`, 0 pour désactiver).
+- **Copie de travail pour la salle** (sans outils de développement) : `composer install --no-dev --optimize-autoloader --classmap-authoritative` accélère le chargement des fichiers PHP.
+- **Marge mesurée** : 200 participants simultanés sans erreur (voir `docs/RAPPORT-CHARGE.md`). Le Wi-Fi reste le vrai facteur limitant.

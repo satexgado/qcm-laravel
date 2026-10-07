@@ -134,7 +134,7 @@ try {
 
     Write-Host '  Mise en cache (configuration, routes, vues)...'
     Invoke-QcmArtisanChecked $wamp @('optimize:clear') | Out-Null
-    foreach ($c in 'config:cache', 'route:cache', 'view:cache', 'event:cache') { Invoke-QcmArtisanChecked $wamp @($c) -Fail | Out-Null }
+    foreach ($c in 'config:cache', 'route:cache', 'view:cache', 'qcm:warm-views', 'event:cache') { Invoke-QcmArtisanChecked $wamp @($c) -Fail | Out-Null }
     Write-Ok 'Application optimisée pour la session'
 
     try { $o = (Invoke-QcmArtisan $wamp @('qcm:backup', '--reason=demarrage')).Trim(); Write-Ok $o } catch { Write-Warn 'Sauvegarde de démarrage impossible.' }

@@ -50,7 +50,11 @@ export default (cfg) => ({
         this.prune();
 
         this._tick = setInterval(() => this.tick(), 1000);
-        this._beat = setInterval(() => { if (document.visibilityState === 'visible') this.sync(true); }, 15000);   // battement de cœur
+        // Battement de cœur : 15 s ±20 % (jitter), pour que 100 appareils démarrés ensemble ne frappent pas le serveur à la même seconde.
+        const beat = () => {
+            this._beat = setTimeout(() => { if (document.visibilityState === 'visible') this.sync(true); beat(); }, 15000 * (0.8 + Math.random() * 0.4));
+        };
+        beat();
         window.addEventListener('resize', () => {
             const m = window.innerWidth < 900;
             if (m !== this.isMobile) { this.isMobile = m; this.drawer = false; }

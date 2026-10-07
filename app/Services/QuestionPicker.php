@@ -4,9 +4,12 @@ namespace App\Services;
 
 use App\Models\Question;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class QuestionPicker
 {
+    public const CACHE_KEY = 'qcm.active-questions';
+
     /**
      * Tire jusqu'à $n questions actives en alternant les thèmes (rotation sur les thèmes mélangés),
      * puis mélange le résultat. Même algorithme que `pick()` de l'application d'origine.
@@ -15,7 +18,8 @@ class QuestionPicker
      */
     public function pick(int $n): Collection
     {
-        $active = Question::query()->where('is_active', true)->get(['id', 'theme_id', 'type']);
+        // Liste des questions actives mise en cache 60 s (invalidée dès que la banque change : voir Question::booted()).
+        $active = Cache::remember(self::CACHE_KEY, 60, fn () => Question::query()->where('is_active', true)->get(['id', 'theme_id', 'type']));
 
         $groups = $active->shuffle()->groupBy('theme_id')->map(fn ($g) => $g->values()->all())->all();
         $themeIds = collect(array_keys($groups))->shuffle()->values()->all();

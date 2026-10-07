@@ -14,6 +14,13 @@ class Question extends Model
 
     protected $casts = ['is_active' => 'boolean'];
 
+    protected static function booted(): void
+    {
+        $forget = fn () => \Illuminate\Support\Facades\Cache::forget(\App\Services\QuestionPicker::CACHE_KEY);
+        static::saved($forget);
+        static::deleted($forget);
+    }
+
     public function theme(): BelongsTo
     {
         return $this->belongsTo(Theme::class);

@@ -67,6 +67,22 @@ if (Test-Path $lg) {
     $recent = @(Select-String -Path $lg -Pattern '^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] \w+\.ERROR' -ErrorAction SilentlyContinue | Where-Object { [datetime]::ParseExact($_.Matches[0].Groups[1].Value, 'yyyy-MM-dd HH:mm:ss', $null) -gt $since })
     if ($recent.Count) { $l = $recent[-1].Line; Write-Warn "$($recent.Count) erreur(s) dans storage\logs\laravel.log ces 2 dernières heures (dernière : $($l.Substring(0, [Math]::Min(120, $l.Length))))" } else { Write-Ok 'Aucune erreur récente dans le journal.' }
 }
+Write-Step '7. Performances du PC serveur'
+$bat = @(Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)
+if ($bat.Count -and $bat[0].BatteryStatus -eq 1) { Write-Warn 'Le PC fonctionne sur BATTERIE : branchez-le sur secteur (le processeur est bridé et la batterie peut se vider en pleine session).' } elseif ($bat.Count) { Write-Ok 'PC branché sur secteur.' }
+$scheme = (powercfg /getactivescheme 2>$null) -join ' '
+if ($scheme -match 'Économie|Economie|Power saver') { Write-Warn "Plan d'alimentation « Économie d'énergie » actif : choisissez « Performances élevées » ou « Équilibré » (Paramètres > Système > Alimentation)." } elseif ($scheme) { Write-Ok "Plan d'alimentation : $(($scheme -replace '.*\((.*)\).*', '$1'))" }
+try {
+    $excl = @((Get-MpPreference -ErrorAction Stop).ExclusionPath)
+    $covered = @($excl | Where-Object { $_ -and $script:Project.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
+    if ($covered) { Write-Ok 'Dossier du QCM exclu de l''analyse en temps réel de Windows Defender.' }
+    elseif ($excl.Count -eq 1 -and -not $excl[0]) { Write-Warn 'Le dossier du QCM n''est pas exclu de l''analyse en temps réel de Windows Defender (ou la liste est masquée sans droits administrateur). Voir GUIDE-INSTALLATION.md, « Antivirus ».' }
+    else { Write-Warn 'Le dossier du QCM n''est pas exclu de l''analyse en temps réel de Windows Defender : cela peut ralentir. Voir GUIDE-INSTALLATION.md, « Antivirus ».' }
+} catch { Write-Warn 'Windows Defender : exclusions non lisibles (droits administrateur requis). Voir GUIDE-INSTALLATION.md, « Antivirus ».' }
+if (Test-Path $lg) {
+    $slow = @(Select-String -Path $lg -Pattern 'Requête lente' -ErrorAction SilentlyContinue | Where-Object { $_.Line -match '^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]' -and [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss', $null) -gt (Get-Date).AddHours(-1) })
+    if ($slow.Count -gt 20) { Write-Warn "$($slow.Count) requête(s) lente(s) (> 300 ms) cette dernière heure : voir « Requête lente » dans storage\logs\laravel.log." } else { Write-Ok 'Peu ou pas de requêtes lentes cette dernière heure.' }
+}
 Write-Host ''
 if ($best) {
     Write-Host '  TEST A FAIRE DEPUIS UN TELEPHONE (connecté au même Wi-Fi) :' -ForegroundColor Cyan

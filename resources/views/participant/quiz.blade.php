@@ -63,8 +63,6 @@
                 <button x-show="cur < total - 1" type="button" @click="go(cur + 1)" class="btn-primary min-h-14 flex-1 text-[17px]">Suivant →</button>
                 <button x-show="cur === total - 1" x-cloak type="button" @click="confirm = true" class="btn-ok min-h-14 flex-1 text-[17px]">Terminer le QCM</button>
             </div>
-            <button x-show="isMobile" x-cloak type="button" @click="confirm = true"
-                    class="min-h-11 cursor-pointer self-center text-[15px] font-bold text-brand underline">Terminer le QCM</button>
         </section>
 
         <aside x-show="!isMobile" aria-label="Récapitulatif"

@@ -43,6 +43,8 @@ return [
             'transaction_mode' => env('DB_TRANSACTION_MODE', 'IMMEDIATE'),
             'journal_mode' => 'WAL',
             'synchronous' => 'NORMAL',
+            // Réglages de performance : cache de pages de 20 Mo, temporaires en mémoire, lecture du fichier par projection mémoire.
+            'pragmas' => ['cache_size' => -20000, 'temp_store' => 'MEMORY', 'mmap_size' => 134217728],
         ],
 
         'mysql' => [

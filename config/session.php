@@ -114,7 +114,8 @@ return [
     |
     */
 
-    'lottery' => [2, 100],
+    // Pilote « file » : le ramasse-miettes parcourt tout le dossier. Désactivé ici, remplacé par une purge planifiée (routes/console.php).
+    'lottery' => [0, 100],
 
     /*
     |--------------------------------------------------------------------------
