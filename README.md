@@ -69,3 +69,4 @@ Serveur de test Windows (Apache de WAMP) : `deploy/windows/demarrer-test.ps1 -Op
 - **Rapport de charge** (100 participants, pile réelle) : [docs/RAPPORT-CHARGE.md](docs/RAPPORT-CHARGE.md).
 - Tests : `php artisan test` (PHP) et `npm test` (resynchronisation). Arrêter le QCM avant (caches de configuration).
 - Exigence serveur : **PHP 8.4** pour la salle (le mode de transaction SQLite `IMMEDIATE` est ignoré par Laravel sous PHP 8.3).
+- **QR personnel** : bouton « QR » par convocation et planche de cartes A4 (`/admin/invitations/cartes`) ; le lien `/e/{code}` affiche une confirmation puis démarre par POST (aucun démarrage au simple scan).

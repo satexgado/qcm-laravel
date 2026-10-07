@@ -34,6 +34,17 @@ class InvitationService
         return strlen($c) === 10 ? substr($c, 0, 5).'-'.substr($c, 5) : null;
     }
 
+    /**
+     * Lien personnel (QR code) : l'adresse du PC sur le réseau, pas l'hôte de la requête — l'admin est ouvert
+     * depuis « localhost », inutilisable par un téléphone. Null si aucune adresse réseau n'est détectée.
+     */
+    public static function linkFor(Invitation $invitation, NetworkInfo $net, int $port): ?string
+    {
+        $address = $net->selected()['address'] ?? null;
+
+        return $address ? NetworkInfo::url($address, $port).'/e/'.$invitation->code : null;
+    }
+
     public function resolve(?string $input): ?Invitation
     {
         $code = self::normalize($input);

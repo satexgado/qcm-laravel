@@ -70,6 +70,38 @@ class ParticipantController extends Controller
         return $this->enter($request, $attempts->start($invitation->participant, $invitation->type, $invitation));
     }
 
+    /**
+     * Lien personnel (QR code) : n'ouvre PAS le test, il affiche seulement une confirmation. Le démarrage reste un POST
+     * (/evaluation) : un aperçu de lien ou un double scan ne consomme donc pas le code et ne lance pas le chrono.
+     */
+    public function link(Request $request, string $code, AttemptService $attempts, InvitationService $invitations)
+    {
+        $throttleKey = 'access-code:'.$request->ip();
+        $error = null;
+        $invitation = null;
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 8)) {
+            $error = "Trop d'essais. Réessayez dans ".(int) ceil(RateLimiter::availableIn($throttleKey) / 60).' minute(s).';
+        } elseif (! ($invitation = $invitations->resolve($code))) {
+            RateLimiter::hit($throttleKey, 300);
+            $error = 'Code inconnu. Vérifiez le QR code ou le code communiqué par votre formateur.';
+        } elseif ($invitation->revoked_at) {
+            $error = 'Cette convocation a été annulée. Contactez le formateur.';
+        } else {
+            $resume = false;
+            if ($invitation->attempt) {
+                $resume = $attempts->closeIfExpired($invitation->attempt)->isOpen();
+                if (! $resume) {
+                    $error = 'Ce code a déjà été utilisé. Si vous devez repasser le test, demandez une nouvelle convocation au formateur.';
+                }
+            }
+        }
+
+        return response()->view('participant.link', [
+            'error' => $error, 'invitation' => $error ? null : $invitation, 'resume' => ! $error && ($resume ?? false),
+        ])->header('Cache-Control', 'no-store');
+    }
+
     /** Entraînement libre : aucune saisie, aucun participant, jamais bloqué. */
     public function training(Request $request, AttemptService $attempts)
     {

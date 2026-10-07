@@ -8,6 +8,11 @@
     $skipped = (array) session('skipped', []);
 @endphp
 
+<div class="contents" x-data="{ open: false, d: null, err: null,
+        async show(url) { this.open = true; this.d = null; this.err = null;
+            try { const r = await fetch(url, { headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(); this.d = await r.json(); }
+            catch (e) { this.err = 'Impossible de charger le QR code.'; } } }">
+
 <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-4">
     <form method="POST" action="{{ route('admin.invitations.store') }}" class="panel flex flex-col gap-3.5 !p-5">
         @csrf
@@ -85,7 +90,10 @@
     <a href="{{ route('admin.invitations') }}" class="btn min-h-[46px] border-[1.5px] border-[#c5cfdf] bg-white text-sm text-brand">Réinitialiser</a>
 </form>
 
-<div class="text-sm text-muted">{{ $invitations->total() }} convocation(s)</div>
+<div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+    <span>{{ $invitations->total() }} convocation(s)</span>
+    <a href="{{ route('admin.invitations.cards', array_filter(['q' => $filters['q'], 'type' => $filters['type'] !== 'all' ? $filters['type'] : null])) }}" target="_blank" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">Imprimer les cartes QR (convocations en attente)</a>
+</div>
 
 <div class="overflow-x-auto rounded-[14px] border border-line bg-white">
     <table class="w-full min-w-[820px] border-collapse text-sm">
@@ -113,6 +121,9 @@
                 <td class="whitespace-nowrap px-3 py-2.5">{{ $i->created_at->format('d/m/Y H:i') }}</td>
                 <td class="px-3 py-2">
                     <div class="flex flex-wrap gap-1.5">
+                        @if (in_array($st, ['en_attente', 'en_cours'], true))
+                            <button type="button" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand" @click="show('{{ route('admin.invitations.qr', $i) }}')">QR</button>
+                        @endif
                         @if ($i->attempt)
                             <a href="{{ route('admin.results.show', $i->attempt) }}" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">Résultat</a>
                         @endif
@@ -136,4 +147,30 @@
     </table>
 </div>
 {{ $invitations->links() }}
+
+{{-- Fenêtre QR (styles en ligne : aucune nouvelle classe Tailwind à compiler) --}}
+<div x-show="open" x-cloak @keydown.escape.window="open = false" @click.self="open = false" role="dialog" aria-modal="true" aria-label="QR code du participant"
+     style="position:fixed;inset:0;z-index:60;background:rgba(15,31,61,.6);padding:16px;overflow:auto">
+  <div style="min-height:100%;display:flex;align-items:center;justify-content:center" @click.self="open = false">
+    <div class="panel flex flex-col items-center gap-3 text-center" style="max-width:420px;width:100%">
+        <template x-if="err"><div role="alert" class="field-err" x-text="err"></div></template>
+        <template x-if="!d && !err"><div class="text-muted">Chargement…</div></template>
+        <template x-if="d">
+            <div class="flex flex-col items-center gap-3">
+                <div><div class="text-lg font-extrabold text-navy" x-text="d.name"></div><div class="text-sm text-muted" x-text="d.type"></div></div>
+                <div x-show="d.svg" x-html="d.svg" style="width:280px;max-width:100%" aria-label="QR code personnel"></div>
+                <div x-show="!d.url" class="field-err">Aucun QR possible : adresse réseau du PC introuvable ou convocation terminée. Utilisez le code ci-dessous.</div>
+                <code class="rounded-md bg-[#f3f6fb] px-2 py-1 font-mono text-[17px] font-bold tracking-widest" x-text="d.code"></code>
+                <div class="break-all text-xs text-muted" x-show="d.url" x-text="d.url"></div>
+                <p class="text-xs leading-snug text-muted">Le QR contient l'adresse actuelle du PC. Si elle change, réimprimez : le code manuel reste valable.</p>
+            </div>
+        </template>
+        <div class="flex gap-2">
+            <a x-show="d && d.url" :href="'{{ route('admin.invitations.cards') }}?ids=' + (d ? d.id : '')" target="_blank" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">Imprimer la carte</a>
+            <button type="button" class="btn btn-sm border-[1.5px] border-[#c5cfdf] bg-white text-muted" @click="open = false">Fermer</button>
+        </div>
+    </div>
+  </div>
+</div>
+</div>
 @endsection

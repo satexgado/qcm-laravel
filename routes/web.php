@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 // ---- Candidat ----
 Route::get('/', [ParticipantController::class, 'home'])->name('home');
+Route::get('/e/{code}', [ParticipantController::class, 'link'])->name('evaluation.link');
 Route::post('/evaluation', [ParticipantController::class, 'evaluation'])->name('evaluation.start');
 Route::post('/entrainement', [ParticipantController::class, 'training'])->name('training.start');
 
@@ -44,6 +45,8 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
 
         Route::get('invitations', [Admin\InvitationController::class, 'index'])->name('invitations');
         Route::post('invitations', [Admin\InvitationController::class, 'store'])->name('invitations.store');
+        Route::get('invitations/cartes', [Admin\InvitationController::class, 'cards'])->name('invitations.cards');
+        Route::get('invitations/{invitation}/qr', [Admin\InvitationController::class, 'qr'])->name('invitations.qr');
         Route::post('invitations/batch', [Admin\InvitationController::class, 'batch'])->name('invitations.batch');
         Route::post('invitations/{invitation}/revoke', [Admin\InvitationController::class, 'revoke'])->name('invitations.revoke');
         Route::delete('invitations/{invitation}', [Admin\InvitationController::class, 'destroy'])->name('invitations.destroy');

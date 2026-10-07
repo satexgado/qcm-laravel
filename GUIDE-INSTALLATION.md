@@ -66,7 +66,8 @@ Après cela, **internet n'est plus nécessaire**.
    - **Une convocation** : nom, prénom, type (normale 30 questions / 35 min, approfondie 40 questions / 45 min). Un **code** du type `K7M2Q-9XDRT` apparaît.
    - **Plusieurs d'un coup** : collez une liste « NOM;Prénom » (une ligne par candidat).
    - Communiquez à chaque candidat **son code** (le bouton *Copier* aide). Un code ne sert **qu'une fois**.
-3. Pour **repasser** un test à quelqu'un : bouton **« Nouvelle convocation »** (sur sa ligne dans *Résultats*). Pour **annuler** un code : bouton *Annuler*.
+3. **QR code personnel** : sur chaque ligne, le bouton **QR** affiche le QR du candidat ; **« Imprimer les cartes QR »** produit une planche A4 (nom, type, QR, code en secours) pour toutes les convocations en attente (selon les filtres). Le candidat scanne, voit « Bonjour… », appuie sur **Commencer** : plus de code à taper. Le QR contient l'adresse actuelle du PC : si elle change, réimprimez les cartes (le code manuel reste valable).
+4. Pour **repasser** un test à quelqu'un : bouton **« Nouvelle convocation »** (sur sa ligne dans *Résultats*). Pour **annuler** un code : bouton *Annuler*.
 
 ### Pendant la session
 - **Projetez la page Salle** (`http://localhost:8080/salle`) : adresse en grand, QR code, nom du Wi-Fi. Les participants scannent le QR ou tapent l'adresse.

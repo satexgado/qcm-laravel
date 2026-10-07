@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\TestType;
 use App\Http\Controllers\Controller;
 use App\Models\Invitation;
+use App\Models\Setting;
 use App\Services\InvitationService;
 use App\Services\NameNormalizer;
+use App\Services\NetworkInfo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
 class InvitationController extends Controller
@@ -83,6 +86,66 @@ class InvitationController extends Controller
             ->with('highlight', array_map(fn ($i) => $i->id, $result['created']))
             ->with('skipped', $result['skipped'])
             ->with('status', count($result['created']).' convocation(s) créée(s)'.($result['skipped'] ? ', '.count($result['skipped']).' ligne(s) ignorée(s)' : '').'.');
+    }
+
+    /** QR code personnel d'une convocation (fenêtre « QR » de la liste). */
+    public function qr(Request $request, Invitation $invitation, NetworkInfo $net)
+    {
+        $url = in_array($invitation->status(), [Invitation::PENDING, Invitation::IN_PROGRESS], true)
+            ? InvitationService::linkFor($invitation, $net, $request->getPort()) : null;
+
+        return response()->json([
+            'id' => $invitation->id,
+            'url' => $url,
+            'svg' => $url ? self::qrFor($url) : null,
+            'name' => $invitation->participant->fullName(),
+            'type' => $invitation->type->label(),
+            'code' => $invitation->code,
+            'status' => $invitation->statusLabel(),
+        ])->header('Cache-Control', 'no-store');
+    }
+
+    /** Planche A4 de cartes (nom, QR, code en secours) pour les convocations en attente correspondant aux filtres. */
+    public function cards(Request $request, NetworkInfo $net)
+    {
+        $f = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', Rule::in(['all', ...$this->evaluationTypes()])],
+            'ids' => ['nullable', 'string', 'max:2000'],
+        ]);
+        $query = Invitation::query()->with('participant')->whereNull('revoked_at')->whereDoesntHave('attempt')->orderBy('id');
+        if (($f['type'] ?? 'all') !== 'all') {
+            $query->where('type', $f['type']);
+        }
+        if (! empty($f['ids'])) {
+            $query->whereIn('id', array_filter(array_map('intval', explode(',', $f['ids']))));
+        }
+        if (! empty($f['q'])) {
+            $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $f['q']));
+            $like = '%'.addcslashes(NameNormalizer::norm($f['q']), '%_\\').'%';
+            $query->where(function ($w) use ($like, $code) {
+                $w->whereHas('participant', fn ($p) => $p->where('key', 'like', $like));
+                if ($code !== '') {
+                    $w->orWhere('code', 'like', '%'.substr($code, 0, 5).'%'.substr($code, 5).'%');
+                }
+            });
+        }
+        $total = (clone $query)->count();
+        $port = $request->getPort();
+        $cards = $query->limit(200)->get()->map(fn (Invitation $i) => [
+            'invitation' => $i,
+            'svg' => ($url = InvitationService::linkFor($i, $net, $port)) ? self::qrFor($url, 240) : null,
+        ]);
+
+        return view('admin.invitation-cards', [
+            'cards' => $cards, 'total' => $total, 'wifi' => $net->wifiName() ?: null, 'title' => Setting::get('title'),
+            'hasAddress' => (bool) ($net->selected()['address'] ?? null),
+        ]);
+    }
+
+    private static function qrFor(string $url, int $size = 360): string
+    {
+        return Cache::remember('qr:'.$size.':'.md5($url), 3600, fn () => NetworkInfo::qrSvg($url, $size));
     }
 
     /** Annule une convocation non terminée : le code ne permet plus de démarrer ni de reprendre. */
