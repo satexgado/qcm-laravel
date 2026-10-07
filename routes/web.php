@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Route;
 
 // ---- Candidat ----
 Route::get('/', [ParticipantController::class, 'home'])->name('home');
-Route::post('/start', [ParticipantController::class, 'start'])->name('start');
+Route::post('/evaluation', [ParticipantController::class, 'evaluation'])->name('evaluation.start');
+Route::post('/entrainement', [ParticipantController::class, 'training'])->name('training.start');
 
 Route::prefix('attempt/{token}')->name('attempt.')->group(function () {
     Route::get('/', [AttemptController::class, 'show'])->name('show');
@@ -31,7 +32,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('results', [Admin\ResultsController::class, 'index'])->name('results');
         Route::get('results/{attempt}', [Admin\ResultsController::class, 'show'])->name('results.show');
         Route::get('results/{attempt}/pdf', [Admin\ResultsController::class, 'pdf'])->name('results.pdf');
-        Route::post('participants/{participant}/authorize', [Admin\ResultsController::class, 'authorizeRetry'])->name('participants.authorize');
+        Route::post('results/{attempt}/reinvite', [Admin\ResultsController::class, 'reinvite'])->name('results.reinvite');
+
+        Route::get('invitations', [Admin\InvitationController::class, 'index'])->name('invitations');
+        Route::post('invitations', [Admin\InvitationController::class, 'store'])->name('invitations.store');
+        Route::post('invitations/batch', [Admin\InvitationController::class, 'batch'])->name('invitations.batch');
+        Route::post('invitations/{invitation}/revoke', [Admin\InvitationController::class, 'revoke'])->name('invitations.revoke');
+        Route::delete('invitations/{invitation}', [Admin\InvitationController::class, 'destroy'])->name('invitations.destroy');
 
         Route::get('stats', [Admin\StatsController::class, 'index'])->name('stats');
 

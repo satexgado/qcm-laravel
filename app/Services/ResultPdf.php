@@ -28,6 +28,8 @@ class ResultPdf
 
         $safe = fn ($s) => trim(preg_replace('/[^A-Z0-9]+/', '_', NameNormalizer::norm($s)), '_');
 
-        return $pdf->download('Resultat_'.$safe($attempt->participant->nom).'_'.$safe(Str::ascii($attempt->participant->prenom)).'_T'.$attempt->number.'.pdf');
+        $who = $attempt->participant ? $safe($attempt->participant->nom).'_'.$safe(Str::ascii($attempt->participant->prenom)) : 'ANONYME';
+
+        return $pdf->download('Resultat_'.$who.'_'.$attempt->type->value.'_T'.$attempt->number.'.pdf');
     }
 }

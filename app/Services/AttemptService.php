@@ -6,6 +6,7 @@ use App\Enums\TestType;
 use App\Models\Attempt;
 use App\Models\AttemptAnswer;
 use App\Models\AttemptQuestion;
+use App\Models\Invitation;
 use App\Models\Participant;
 use App\Models\Question;
 use Illuminate\Support\Facades\DB;
@@ -17,10 +18,21 @@ class AttemptService
     {
     }
 
-    /** Crée une nouvelle tentative du type donné (tirage + ordre des options) et consomme l'autorisation de retentative de ce type. */
-    public function start(Participant $participant, TestType $type): Attempt
+    /**
+     * Crée une tentative du type donné (tirage + ordre des options).
+     * Entraînement : sans participant ni convocation. Évaluation : liée à sa convocation, qui ne peut donner lieu
+     * qu'à une seule tentative (si elle existe déjà, elle est renvoyée : reprise).
+     */
+    public function start(?Participant $participant, TestType $type, ?Invitation $invitation = null): Attempt
     {
-        return DB::transaction(function () use ($participant, $type) {
+        return DB::transaction(function () use ($participant, $type, $invitation) {
+            if ($invitation) {
+                $existing = Invitation::query()->lockForUpdate()->findOrFail($invitation->id)->attempt;
+                if ($existing) {
+                    return $existing;
+                }
+            }
+
             $picked = $this->picker->pick($type->questions())->pluck('id');
             $byId = Question::with('options')->whereIn('id', $picked)->get()->keyBy('id');
             $questions = $picked->map(fn ($id) => $byId[$id]); // conserve l'ordre du tirage
@@ -29,9 +41,10 @@ class AttemptService
 
             $attempt = Attempt::create([
                 'token' => (string) Str::ulid(),
-                'participant_id' => $participant->id,
+                'participant_id' => $participant?->id,
+                'invitation_id' => $invitation?->id,
                 'type' => $type->value,
-                'number' => $participant->attempts()->where('type', $type->value)->count() + 1,
+                'number' => $participant ? $participant->attempts()->where('type', $type->value)->count() + 1 : 1,
                 'started_at' => $now,
                 'deadline_at' => $now->copy()->addMinutes($limit),
                 'limit_min' => $limit,
@@ -46,7 +59,6 @@ class AttemptService
                 AttemptQuestion::create(['attempt_id' => $attempt->id, 'question_id' => $q->id, 'position' => $pos, 'option_order' => $ids]);
             }
 
-            $participant->retryAuthorizations()->where('type', $type->value)->delete();
 
             return $attempt;
         });

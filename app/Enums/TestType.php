@@ -24,8 +24,8 @@ enum TestType: string
     {
         return match ($this) {
             self::Entrainement => 'Pour réviser avant le vrai test. Refaisable autant de fois que vous voulez.',
-            self::Normale => "Évaluation standard, par exemple pour les candidats à un poste. Une seule tentative.",
-            self::Approfondie => "Évaluation plus complète, par exemple pour les candidats à un poste. Une seule tentative.",
+            self::Normale => "Évaluation standard, par exemple pour les candidats à un poste. Passée avec le code personnel remis par le formateur.",
+            self::Approfondie => "Évaluation plus complète, par exemple pour les candidats à un poste. Passée avec le code personnel remis par le formateur.",
         };
     }
 

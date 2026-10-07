@@ -3,23 +3,22 @@
 namespace Tests\Feature;
 
 use App\Enums\TestType;
+use App\Models\Invitation;
 use App\Models\Question;
 use App\Models\Setting;
 use App\Models\Theme;
+use App\Models\User;
+use App\Services\InvitationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 abstract class QcmTestCase extends TestCase
 {
     use RefreshDatabase;
 
-    protected const CODE = 'secret-code';
-
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::set('access_code', Hash::make(self::CODE));
         // Valeurs fixées explicitement : les tests ne dépendent pas des défauts de config/qcm.php.
         foreach (TestType::cases() as $t) {
             $this->configureType($t, 20, 60, 60);
@@ -52,8 +51,32 @@ abstract class QcmTestCase extends TestCase
         Setting::set($type->settingKey('threshold'), $threshold);
     }
 
+    protected function admin(): User
+    {
+        return User::factory()->create();
+    }
+
+    /** Crée une convocation (comme le ferait le formateur). */
+    protected function invite(string $nom = 'Sidibé', string $prenom = 'Adama', string $type = 'normale'): Invitation
+    {
+        return app(InvitationService::class)->create($nom, $prenom, TestType::from($type));
+    }
+
+    /** Le candidat saisit son code personnel. */
+    protected function startEvaluation(string $code)
+    {
+        return $this->post('/evaluation', ['code' => $code]);
+    }
+
+    /** Raccourci : convocation + saisie du code. */
     protected function startAttempt(string $nom = 'Sidibé', string $prenom = 'Adama', string $type = 'normale')
     {
-        return $this->post('/start', ['type' => $type, 'nom' => $nom, 'prenom' => $prenom, 'code' => self::CODE]);
+        return $this->startEvaluation($this->invite($nom, $prenom, $type)->code);
+    }
+
+    /** Entraînement anonyme (aucune saisie). */
+    protected function startTraining()
+    {
+        return $this->post('/entrainement');
     }
 }

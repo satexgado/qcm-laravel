@@ -8,7 +8,7 @@
 <main class="flex flex-1 items-center justify-center px-4 py-8">
     <div class="card w-full max-w-[560px] overflow-hidden">
         <div class="flex flex-col gap-1.5 bg-navy px-7 py-[26px] text-white">
-            <h1 class="text-[26px] font-extrabold">Merci, {{ $attempt->participant->prenom }} !</h1>
+            <h1 class="text-[26px] font-extrabold">Merci{{ $attempt->participant ? ', '.$attempt->participant->prenom : '' }} !</h1>
             <p class="text-base text-[#dce5f5]">Votre QCM a bien été enregistré.</p>
         </div>
         <div class="flex flex-col gap-5 p-7">

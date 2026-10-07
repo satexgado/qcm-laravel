@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminTest extends QcmTestCase
 {
-    private function admin(): User
+    private function adminWithKnownPassword(): User
     {
         return User::factory()->create(['password' => Hash::make('Dev-Only-Pass-2026!')]);
     }
@@ -24,13 +24,16 @@ class AdminTest extends QcmTestCase
         }
         $this->post('/admin/bank/bulk', ['scope' => 'all', 'on' => 0])->assertRedirect(route('admin.login'));
         $this->post('/admin/settings', [])->assertRedirect(route('admin.login'));
-        $this->post('/admin/participants/1/authorize')->assertRedirect(route('admin.login'));
+        $this->post('/admin/invitations', [])->assertRedirect(route('admin.login'));
+        $this->post('/admin/invitations/batch', [])->assertRedirect(route('admin.login'));
+        $this->get('/admin/invitations')->assertRedirect(route('admin.login'));
+        $this->post('/admin/results/1/reinvite')->assertRedirect(route('admin.login'));
         $this->assertSame(32, Question::where('is_active', true)->count());
     }
 
     public function test_login_success_failure_and_throttle(): void
     {
-        $u = $this->admin();
+        $u = $this->adminWithKnownPassword();
         $this->post('/admin/login', ['email' => $u->email, 'password' => 'wrong'])->assertSessionHasErrors('password');
         $this->post('/admin/login', ['email' => $u->email, 'password' => 'Dev-Only-Pass-2026!'])->assertRedirect(route('admin.results'));
         $this->assertAuthenticatedAs($u);
@@ -58,17 +61,6 @@ class AdminTest extends QcmTestCase
         $this->get('/admin/stats')->assertOk()->assertSee('Questions les plus ratées');
         $this->get('/admin/bank')->assertOk()->assertSee('Q001');
         $this->get('/admin/settings')->assertOk();
-    }
-
-    public function test_authorize_retry_unblocks_participant(): void
-    {
-        $this->actingAs($this->admin());
-        $this->startAttempt();
-        app(AttemptService::class)->submit(Attempt::firstOrFail(), 'manuel');
-        $p = Participant::firstOrFail();
-
-        $this->post("/admin/participants/{$p->id}/authorize", ['type' => 'normale'])->assertRedirect();
-        $this->assertTrue($p->fresh()->hasRetryAuthorization(\App\Enums\TestType::Normale));
     }
 
     public function test_bank_bulk_actions_and_picker_respects_inactive(): void

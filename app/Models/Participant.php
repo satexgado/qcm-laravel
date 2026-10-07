@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\TestType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -15,26 +14,13 @@ class Participant extends Model
         return $this->hasMany(Attempt::class);
     }
 
-    public function retryAuthorizations(): HasMany
+    public function invitations(): HasMany
     {
-        return $this->hasMany(RetryAuthorization::class);
+        return $this->hasMany(Invitation::class);
     }
 
-    public function hasRetryAuthorization(TestType $type): bool
+    public function fullName(): string
     {
-        return $this->retryAuthorizations()->where('type', $type->value)->exists();
-    }
-
-    public function authorizeRetry(TestType $type): void
-    {
-        $this->retryAuthorizations()->firstOrCreate(['type' => $type->value]);
-    }
-
-    /** Une évaluation déjà terminée bloque le même type tant que le formateur n'a pas autorisé une nouvelle tentative. L'entraînement n'est jamais bloqué. */
-    public function isBlockedFor(TestType $type): bool
-    {
-        return ! $type->isTraining()
-            && $this->attempts()->where('type', $type->value)->where('status', Attempt::DONE)->exists()
-            && ! $this->hasRetryAuthorization($type);
+        return trim($this->prenom.' '.$this->nom);
     }
 }

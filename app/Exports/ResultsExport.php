@@ -33,16 +33,16 @@ class ResultsExport implements Export, WithMultipleSheets
         $safe = fn (string $s) => preg_match('/^[=+\-@\t\r]/', $s) ? "'".$s : $s;
 
         foreach ($done as $a) {
-            $p = $a->participant;
-            $p->nom = $safe($p->nom);
-            $p->prenom = $safe($p->prenom);
-            $r1[] = [$p->nom, $p->prenom, $a->type->label(), $a->started_at->format('d/m/Y'), $a->started_at->format('H:i'), $a->number, $a->score, $a->total, $a->pct,
+            // Entraînement anonyme : pas de participant.
+            $nom = $a->participant ? $safe($a->participant->nom) : 'Anonyme';
+            $prenom = $a->participant ? $safe($a->participant->prenom) : '';
+            $r1[] = [$nom, $prenom, $a->type->label(), $a->started_at->format('d/m/Y'), $a->started_at->format('H:i'), $a->number, $a->score, $a->total, $a->pct,
                 $a->admis ? 'Admis' : 'Non admis', round($a->duration_sec / 60, 1), $a->modeLabel()];
 
             foreach ($a->items as $it) {
                 $opts = $it->question->options;
                 $given = $it->answers->pluck('question_option_id')->all();
-                $r2[] = [$p->nom, $p->prenom, $a->type->label(), $a->number, $a->started_at->format('d/m/Y'), $it->position + 1, $it->question->code,
+                $r2[] = [$nom, $prenom, $a->type->label(), $a->number, $a->started_at->format('d/m/Y'), $it->position + 1, $it->question->code,
                     $it->question->theme->name, Question::TYPE_LABELS[$it->question->type] ?? '', $it->question->text,
                     $opts->whereIn('id', $given)->pluck('label')->implode(' ; ') ?: 'Sans réponse',
                     $opts->where('is_correct', true)->pluck('label')->implode(' ; '), $it->is_correct ? 'Correct' : 'Incorrect'];

@@ -4,78 +4,82 @@ namespace App\Http\Controllers;
 
 use App\Enums\TestType;
 use App\Models\Attempt;
-use App\Models\Participant;
-use App\Models\Setting;
 use App\Services\AttemptService;
-use App\Services\NameNormalizer;
+use App\Services\InvitationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Validation\Rule;
 
 class ParticipantController extends Controller
 {
-    public function home()
+    public function home(Request $request, AttemptService $attempts)
     {
-        return view('participant.home', ['types' => TestType::cases()]);
+        // Test en cours dans cette session (entraînement ou évaluation) : proposer de le reprendre.
+        $resume = null;
+        $tokens = (array) $request->session()->get('attempt_tokens', []);
+        if ($tokens) {
+            foreach (Attempt::whereIn('token', $tokens)->where('status', Attempt::OPEN)->latest('id')->get() as $a) {
+                if ($attempts->closeIfExpired($a)->isOpen()) {
+                    $resume = $a;
+                    break;
+                }
+            }
+        }
+
+        return view('participant.home', ['training' => TestType::Entrainement, 'resume' => $resume]);
     }
 
-    public function start(Request $request, AttemptService $attempts)
+    /** Évaluation sur convocation : le code personnel identifie le candidat ET le type de test. */
+    public function evaluation(Request $request, AttemptService $attempts, InvitationService $invitations)
     {
-        $data = $request->validate([
-            'type' => ['required', Rule::in(TestType::values())],
-            'nom' => ['required', 'string', 'max:80'],
-            'prenom' => ['required', 'string', 'max:80'],
-            'code' => ['required', 'string', 'max:100'],
-        ], [
-            'type.required' => 'Veuillez choisir un type de test.',
-            'type.in' => 'Veuillez choisir un type de test.',
-            'nom.required' => 'Veuillez saisir votre nom.',
-            'prenom.required' => 'Veuillez saisir votre prénom.',
-            'code.required' => "Veuillez saisir le code d'accès.",
+        $data = $request->validate(['code' => ['required', 'string', 'max:40']], [
+            'code.required' => 'Veuillez saisir votre code personnel.',
         ]);
-        $type = TestType::from($data['type']);
-        $keep = $request->only('type', 'nom', 'prenom');
 
-        // Anti-bruteforce du code d'accès : 8 échecs / 5 min par adresse IP.
+        // Anti-bruteforce : 8 codes erronés / 5 min par adresse IP.
         $throttleKey = 'access-code:'.$request->ip();
         if (RateLimiter::tooManyAttempts($throttleKey, 8)) {
             $min = (int) ceil(RateLimiter::availableIn($throttleKey) / 60);
 
-            return back()->withInput($keep)->withErrors(['code' => "Trop d'essais. Réessayez dans {$min} minute(s)."]);
+            return back()->withErrors(['code' => "Trop d'essais. Réessayez dans {$min} minute(s)."]);
         }
 
-        $hash = Setting::get('access_code');
-        if (! $hash || ! Hash::check(mb_strtolower(trim($data['code'])), $hash)) {
+        $invitation = $invitations->resolve($data['code']);
+        if (! $invitation) {
             RateLimiter::hit($throttleKey, 300);
 
-            return back()->withInput($keep)->withErrors(['code' => $hash
-                ? "Code d'accès incorrect. Vérifiez le code communiqué par votre formateur."
-                : "Aucun code d'accès n'est encore configuré. Contactez le formateur."]);
+            return back()->withErrors(['code' => 'Code inconnu. Vérifiez le code communiqué par votre formateur.']);
         }
         RateLimiter::clear($throttleKey);
 
-        $key = NameNormalizer::key($data['nom'], $data['prenom']);
-        $participant = Participant::firstOrCreate(['key' => $key], [
-            'nom' => NameNormalizer::norm($data['nom']),
-            'prenom' => NameNormalizer::titleCase($data['prenom']),
-        ]);
+        if ($invitation->revoked_at) {
+            return back()->withErrors(['code' => "Cette convocation a été annulée. Contactez le formateur."]);
+        }
 
-        // Tentative en cours (quel que soit son type) : reprise.
-        $open = $participant->attempts()->where('status', Attempt::OPEN)->latest('id')->first();
-        if ($open) {
-            $open = $attempts->closeIfExpired($open);
-            if ($open->isOpen()) {
-                return $this->enter($request, $open)->with('status', 'Reprise de votre tentative en cours ('.$open->typeLabel().').');
+        $attempt = $invitation->attempt;
+        if ($attempt) {
+            $attempt = $attempts->closeIfExpired($attempt);
+            if ($attempt->isOpen()) { // reprise d'une évaluation interrompue
+                return $this->enter($request, $attempt)->with('status', 'Reprise de votre évaluation en cours.');
             }
+
+            return back()->withErrors(['code' => 'Ce code a déjà été utilisé. Si vous devez repasser le test, demandez une nouvelle convocation au formateur.']);
         }
 
-        // Évaluation déjà passée : bloquée tant que le formateur n'a pas autorisé une nouvelle tentative de ce type.
-        if ($participant->isBlockedFor($type)) {
-            return view('participant.blocked', ['participant' => $participant, 'type' => $type]);
-        }
+        return $this->enter($request, $attempts->start($invitation->participant, $invitation->type, $invitation));
+    }
 
-        return $this->enter($request, $attempts->start($participant, $type));
+    /** Entraînement libre : aucune saisie, aucun participant, jamais bloqué. */
+    public function training(Request $request, AttemptService $attempts)
+    {
+        $key = 'training:'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 30)) {
+            $min = (int) ceil(RateLimiter::availableIn($key) / 60);
+
+            return back()->withErrors(['training' => "Trop de démarrages d'entraînement. Réessayez dans {$min} minute(s)."]);
+        }
+        RateLimiter::hit($key, 600);
+
+        return $this->enter($request, $attempts->start(null, TestType::Entrainement));
     }
 
     private function enter(Request $request, Attempt $attempt)

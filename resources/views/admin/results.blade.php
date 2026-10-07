@@ -57,8 +57,8 @@
         @forelse ($attempts as $a)
             @php $done = $a->isDone(); @endphp
             <tr class="border-b border-[#eef1f6]">
-                <td class="px-3 py-2.5 font-bold">{{ $a->participant->nom }}</td>
-                <td class="px-3 py-2.5">{{ $a->participant->prenom }}</td>
+                <td class="px-3 py-2.5 font-bold">{{ $a->participant?->nom ?? 'Anonyme' }}</td>
+                <td class="px-3 py-2.5">{{ $a->participant?->prenom ?? '—' }}</td>
                 <td class="whitespace-nowrap px-3 py-2.5"><span class="chip">{{ $a->typeLabel() }}</span></td>
                 <td class="whitespace-nowrap px-3 py-2.5">{{ $a->started_at->format('d/m/Y H:i') }}</td>
                 <td class="px-3 py-2.5">{{ $a->number }}</td>
@@ -74,13 +74,9 @@
                         <a href="{{ route('admin.results.show', $a) }}" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">Détail</a>
                         @if ($done)
                             <a href="{{ route('admin.results.pdf', $a) }}" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">PDF</a>
-                            @if ($a->type->isTraining())
-                                {{-- entraînement : jamais bloqué, rien à autoriser --}}
-                            @elseif ($a->participant->retryAuthorizations->contains('type', $a->type->value))
-                                <span class="self-center whitespace-nowrap text-xs font-bold text-ok-ink">Nouvelle tentative autorisée</span>
-                            @else
-                                <form method="POST" action="{{ route('admin.participants.authorize', $a->participant) }}">@csrf<input type="hidden" name="type" value="{{ $a->type->value }}">
-                                    <button class="btn btn-sm whitespace-nowrap bg-brand text-white">Autoriser</button>
+                            @if (! $a->type->isTraining() && $a->participant)
+                                <form method="POST" action="{{ route('admin.results.reinvite', $a) }}">@csrf
+                                    <button class="btn btn-sm whitespace-nowrap bg-brand text-white">Nouvelle convocation</button>
                                 </form>
                             @endif
                         @endif

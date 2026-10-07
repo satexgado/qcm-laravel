@@ -13,7 +13,7 @@ class Attempt extends Model
     public const DONE = 'termine';
 
     protected $fillable = [
-        'token', 'participant_id', 'type', 'number', 'started_at', 'deadline_at', 'ended_at', 'status', 'submit_mode',
+        'token', 'participant_id', 'invitation_id', 'type', 'number', 'started_at', 'deadline_at', 'ended_at', 'status', 'submit_mode',
         'limit_min', 'current_index', 'duration_sec', 'score', 'total', 'pct', 'threshold', 'admis',
     ];
 
@@ -28,6 +28,17 @@ class Attempt extends Model
     public function participant(): BelongsTo
     {
         return $this->belongsTo(Participant::class);
+    }
+
+    public function invitation(): BelongsTo
+    {
+        return $this->belongsTo(Invitation::class);
+    }
+
+    /** Candidat (prénom nom) ou « Anonyme » pour un entraînement. */
+    public function holderName(): string
+    {
+        return $this->participant?->fullName() ?: 'Anonyme';
     }
 
     public function items(): HasMany

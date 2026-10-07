@@ -37,8 +37,8 @@
 <table width="100%" style="margin-top:14px"><tr>
 <td valign="top">
     <table class="info">
-        <tr><td class="k">Nom</td><td><b>{{ $attempt->participant->nom }}</b></td></tr>
-        <tr><td class="k">Prénom</td><td><b>{{ $attempt->participant->prenom }}</b></td></tr>
+        <tr><td class="k">Nom</td><td><b>{{ $attempt->participant?->nom ?? 'Anonyme' }}</b></td></tr>
+        <tr><td class="k">Prénom</td><td><b>{{ $attempt->participant?->prenom ?? '—' }}</b></td></tr>
         <tr><td class="k">Date et heure</td><td><b>{{ $attempt->started_at->format('d/m/Y \à H:i') }}</b></td></tr>
         <tr><td class="k">Durée utilisée</td><td><b>{{ $min }} min {{ $sec }} s</b></td></tr>
         <tr><td class="k">Type de test</td><td><b>{{ $attempt->typeLabel() }}</b></td></tr>

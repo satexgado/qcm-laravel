@@ -25,13 +25,7 @@
                     @endforeach
                 </div>
             </fieldset>
-        @endforeach        <div class="flex flex-col gap-1.5">
-            <label for="s-code" class="label">Code d'accès des candidats</label>
-            <input id="s-code" name="access_code" autocomplete="off" placeholder="{{ $hasCode ? 'Laisser vide pour conserver le code actuel' : 'Aucun code défini : saisissez-en un' }}" class="input">
-            @error('access_code')<div role="alert" class="field-err">{{ $message }}</div>@enderror
-            @unless ($hasCode)<div role="alert" class="field-err">Aucun code d'accès n'est défini : personne ne peut démarrer le QCM.</div>@endunless
-        </div>
-        <p class="text-[13px] leading-normal text-muted">Les nouveaux réglages s'appliquent aux tentatives démarrées après l'enregistrement.</p>
+        @endforeach        <p class="text-[13px] leading-normal text-muted">Les nouveaux réglages s'appliquent aux tentatives démarrées après l'enregistrement.</p>
         <button type="submit" class="btn-primary min-h-[52px] text-base">Enregistrer</button>
     </form>
 

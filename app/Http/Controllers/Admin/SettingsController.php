@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Models\Setting;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class SettingsController extends Controller
@@ -16,7 +15,7 @@ class SettingsController extends Controller
     {
         return view('admin.settings', [
             'types' => TestType::cases(), 'activeCount' => Question::where('is_active', true)->count(), 'title' => Setting::get('title'),
-            'hasCode' => (bool) Setting::get('access_code'), 'logo' => Setting::get('logo_path'),
+            'logo' => Setting::get('logo_path'),
         ]);
     }
 
@@ -24,8 +23,8 @@ class SettingsController extends Controller
     {
         $maxQuestions = max(1, min(200, Question::where('is_active', true)->count()));
 
-        $rules = ['title' => ['required', 'string', 'max:120'], 'access_code' => ['nullable', 'string', 'min:4', 'max:100']];
-        $messages = ['access_code.min' => "Le code d'accès doit contenir au moins 4 caractères."];
+        $rules = ['title' => ['required', 'string', 'max:120']];
+        $messages = [];
         foreach (TestType::cases() as $t) {
             $k = "types.{$t->value}";
             $rules["$k.questions"] = ['required', 'integer', 'min:1', "max:{$maxQuestions}"];
@@ -43,9 +42,6 @@ class SettingsController extends Controller
             }
         }
         Setting::set('title', trim($d['title']));
-        if (! empty($d['access_code'])) {
-            Setting::set('access_code', Hash::make(mb_strtolower(trim($d['access_code']))));
-        }
 
         return back()->with('status', 'Réglages enregistrés.');
     }

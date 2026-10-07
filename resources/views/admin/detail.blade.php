@@ -6,7 +6,7 @@
 
 <div class="panel flex flex-col gap-3.5 !p-5">
     <div class="flex flex-col gap-1">
-        <h2 class="text-[22px] font-extrabold text-navy">{{ $p->prenom }} {{ $p->nom }}</h2>
+        <h2 class="text-[22px] font-extrabold text-navy">{{ $attempt->holderName() }}</h2>
         <span class="text-sm text-muted">
             {{ $attempt->typeLabel() }} · Tentative n° {{ $attempt->number }} · {{ $attempt->started_at->format('d/m/Y \à H:i') }}
             @if ($done) · {{ intdiv($attempt->duration_sec, 60) }} min {{ str_pad((string) ($attempt->duration_sec % 60), 2, '0', STR_PAD_LEFT) }} s · Soumission {{ mb_strtolower($attempt->modeLabel()) }} @endif
@@ -22,13 +22,9 @@
         <span class="flex-1"></span>
         @if ($done)
             <a href="{{ route('admin.results.pdf', $attempt) }}" class="btn-outline">Télécharger le PDF</a>
-            @if ($attempt->type->isTraining())
-                {{-- entraînement : rien à autoriser --}}
-            @elseif ($p->hasRetryAuthorization($attempt->type))
-                <span class="text-sm font-bold text-ok-ink">Nouvelle tentative autorisée</span>
-            @else
-                <form method="POST" action="{{ route('admin.participants.authorize', $p) }}">@csrf<input type="hidden" name="type" value="{{ $attempt->type->value }}">
-                    <button class="btn-primary">Autoriser une nouvelle tentative</button>
+            @if (! $attempt->type->isTraining() && $p)
+                <form method="POST" action="{{ route('admin.results.reinvite', $attempt) }}">@csrf
+                    <button class="btn-primary">Nouvelle convocation</button>
                 </form>
             @endif
         @endif

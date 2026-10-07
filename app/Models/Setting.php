@@ -16,7 +16,6 @@ class Setting extends Model
     /** Réglages globaux. Les réglages par type de test (type.<clé>.questions|duration|threshold) sont gérés par App\Enums\TestType. */
     public const DEFAULTS = [
         'title' => 'Évaluation des connaissances JCI',
-        'access_code' => null,
         'logo_path' => null,
     ];
 
