@@ -31,6 +31,12 @@
     </div>
 </div>
 
+@if ($attempt->late_sync_count > 0)
+    <div role="status" class="rounded-[14px] border border-warn bg-warn-soft p-4 text-sm text-warn-ink">
+        <strong>{{ $attempt->late_sync_count }} réponse(s) synchronisée(s) après l'échéance</strong> (délai de grâce) : elles ont été données avant la fin du temps mais envoyées en retard, par exemple après une coupure du Wi-Fi.
+    </div>
+@endif
+
 <ol class="panel flex list-none flex-col !px-5 !py-2">
     @foreach ($items as $it)
         <li class="flex flex-col gap-1.5 border-b border-[#eef1f6] py-3.5 last:border-0">

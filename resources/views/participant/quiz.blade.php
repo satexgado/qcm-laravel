@@ -7,6 +7,7 @@
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div class="truncate text-xs font-semibold uppercase tracking-[0.06em] text-[#c9d6ee]">{{ \App\Models\Setting::get('title') }} · {{ $attempt->typeLabel() }}</div>
                 <div class="text-[17px] font-bold">Question <span x-text="cur + 1"></span> / <span x-text="total"></span></div>
+                <div class="text-xs font-semibold" :class="syncTone" role="status" aria-live="polite" x-text="syncLabel"></div>
             </div>
             <div role="timer" :aria-label="'Temps restant ' + clock"
                  class="flex flex-col items-center rounded-[10px] px-3.5 py-1.5"
@@ -20,6 +21,13 @@
         <div class="h-[5px] bg-white/20"><div class="h-[5px] bg-[#8db8ff]" :style="{ width: ((cur + 1) / total * 100) + '%' }"></div></div>
     </header>
 
+    <div x-show="syncState === 'offline' && !expired" x-cloak role="alert" class="border-b border-warn bg-[#fff4e0] px-4 py-2 text-center text-sm font-semibold text-warn-ink">
+        Hors connexion — continuez à répondre : vos réponses sont gardées sur cet appareil et seront envoyées dès que le réseau revient.
+    </div>
+    <div x-show="expired" x-cloak role="alert" class="border-b border-bad bg-bad-soft px-4 py-2 text-center text-sm font-semibold text-bad-ink">
+        Le temps est écoulé — envoi de vos réponses en cours…
+    </div>
+
     <div class="mx-auto flex w-full max-w-[1220px] flex-1 items-start gap-6 px-4 pb-10 pt-5">
         <section class="flex min-w-0 flex-1 flex-col gap-4">
             <div class="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-[0_8px_24px_rgba(15,27,51,0.06)]">
@@ -28,7 +36,7 @@
                         <span class="rounded-md bg-brand-soft px-2.5 py-[5px] text-[13px] font-bold text-navy" x-text="q.typeLabel"></span>
                         <span class="text-[13px] text-muted" x-text="q.theme"></span>
                     </div>
-                    <button type="button" @click="toggleFlag()" :aria-pressed="!!flags[q.id]"
+                    <button type="button" @click="toggleFlag()" :disabled="expired" :aria-pressed="!!flags[q.id]"
                             class="min-h-11 cursor-pointer rounded-[10px] border-2 px-3.5 text-sm font-bold"
                             :class="flags[q.id] ? 'border-warn bg-warn-soft text-warn-ink' : 'border-[#c5cfdf] bg-white text-[#334155]'"
                             x-text="flags[q.id] ? 'Marquée « À revoir »' : 'Marquer « À revoir »'"></button>
@@ -37,7 +45,7 @@
                 <p x-show="isMulti" class="-mt-1.5 text-[15px] font-bold text-brand">Plusieurs réponses possibles</p>
                 <div role="group" aria-labelledby="q-title" class="flex flex-col gap-2.5">
                     <template x-for="(o, k) in q.options" :key="q.id + '-' + o.id">
-                        <button type="button" @click="select(o.id)" :aria-pressed="isSel(o.id)"
+                        <button type="button" @click="select(o.id)" :disabled="expired" :aria-pressed="isSel(o.id)"
                                 class="flex min-h-[60px] w-full cursor-pointer items-center gap-3.5 rounded-xl border-2 px-4 py-3 text-left text-[17px] leading-snug text-ink"
                                 :class="isSel(o.id) ? 'border-brand bg-[#eaf1fd]' : 'border-[#c5cfdf] bg-white'">
                             <span class="flex size-7 flex-none items-center justify-center border-2 text-[15px] font-extrabold text-white"

@@ -34,6 +34,12 @@ class Setting extends Model
         return $default ?? (self::DEFAULTS[$key] ?? null);
     }
 
+    /** Délai de grâce après l'échéance (secondes), réglable par le formateur (0 = strict). */
+    public static function graceSeconds(): int
+    {
+        return max(0, min(600, (int) static::get('grace_seconds', config('qcm.grace_seconds', 120))));
+    }
+
     public static function set(string $key, mixed $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => $value === null ? null : (string) $value]);

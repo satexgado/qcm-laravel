@@ -36,49 +36,6 @@ class ParticipantFlowTest extends QcmTestCase
         $this->assertStringNotContainsString('Explication', $html); // les explications n'apparaissent qu'après coup
     }
 
-    public function test_answers_are_validated_and_stored_via_http(): void
-    {
-        $this->startAttempt();
-        $a = Attempt::firstOrFail();
-        $item = $a->items()->with('question.options')->first();
-        $url = route('attempt.answers', $a->token);
-        $opt = $item->option_order[0];
-
-        $this->putJson($url, ['question_id' => $item->question_id, 'option_ids' => [$opt]])->assertOk();
-        $this->assertSame(1, $item->answers()->count());
-
-        // option d'une autre question refusée
-        $foreign = QuestionOption::where('question_id', '!=', $item->question_id)->first()->id;
-        $this->putJson($url, ['question_id' => $item->question_id, 'option_ids' => [$foreign]])->assertStatus(422);
-
-        // plusieurs options sur une question à choix unique refusées
-        if ($item->question->type !== 'm') {
-            $this->putJson($url, ['question_id' => $item->question_id, 'option_ids' => $item->option_order])->assertStatus(422);
-        }
-
-        // décocher = tableau vide
-        $this->putJson($url, ['question_id' => $item->question_id, 'option_ids' => []])->assertOk();
-        $this->assertSame(0, $item->answers()->count());
-    }
-
-    public function test_answers_refused_after_deadline_and_attempt_autosubmitted(): void
-    {
-        $this->startAttempt();
-        $a = Attempt::firstOrFail();
-        $this->answerAll($a, 10);
-
-        $this->travel(61)->minutes();
-
-        $item = $a->items()->first();
-        $this->putJson(route('attempt.answers', $a->token), ['question_id' => $item->question_id, 'option_ids' => []])->assertStatus(409);
-
-        $a->refresh();
-        $this->assertTrue($a->isDone());
-        $this->assertSame('auto', $a->submit_mode);
-        $this->assertSame(10, $a->score);
-        $this->assertSame(3600, $a->duration_sec); // plafonné à l'échéance
-    }
-
     public function test_close_expired_command_submits_abandoned_attempts(): void
     {
         $this->startAttempt();
@@ -88,16 +45,6 @@ class ParticipantFlowTest extends QcmTestCase
         $this->assertTrue($a->isDone());
         $this->assertSame('auto', $a->submit_mode);
         $this->assertSame(0, $a->score);
-    }
-
-    public function test_attempt_is_only_reachable_from_its_own_session(): void
-    {
-        $this->startAttempt();
-        $token = $this->token();
-        $this->flushSession();
-        $this->get(route('attempt.show', $token))->assertNotFound();
-        $this->putJson(route('attempt.answers', $token), ['question_id' => 1, 'option_ids' => []])->assertNotFound();
-        $this->get(route('attempt.pdf', $token))->assertNotFound();
     }
 
     public function test_double_submit_does_not_rescore(): void

@@ -15,7 +15,7 @@ class SettingsController extends Controller
     {
         return view('admin.settings', [
             'types' => TestType::cases(), 'activeCount' => Question::where('is_active', true)->count(), 'title' => Setting::get('title'),
-            'logo' => Setting::get('logo_path'),
+            'logo' => Setting::get('logo_path'), 'grace' => Setting::graceSeconds(),
         ]);
     }
 
@@ -23,8 +23,8 @@ class SettingsController extends Controller
     {
         $maxQuestions = max(1, min(200, Question::where('is_active', true)->count()));
 
-        $rules = ['title' => ['required', 'string', 'max:120']];
-        $messages = [];
+        $rules = ['title' => ['required', 'string', 'max:120'], 'grace_seconds' => ['sometimes', 'integer', 'between:0,600']];
+        $messages = ['grace_seconds.*' => 'Le délai de grâce doit être un nombre entier de secondes entre 0 et 600.'];
         foreach (TestType::cases() as $t) {
             $k = "types.{$t->value}";
             $rules["$k.questions"] = ['required', 'integer', 'min:1', "max:{$maxQuestions}"];
@@ -42,6 +42,9 @@ class SettingsController extends Controller
             }
         }
         Setting::set('title', trim($d['title']));
+        if (isset($d['grace_seconds'])) {
+            Setting::set('grace_seconds', $d['grace_seconds']);
+        }
 
         return back()->with('status', 'Réglages enregistrés.');
     }

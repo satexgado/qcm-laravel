@@ -15,17 +15,27 @@ class AttemptController extends Controller
     {
     }
 
-    /** Une tentative n'est accessible que depuis la session qui l'a démarrée. */
-    private function owned(Request $request, string $token): Attempt
+    /**
+     * Le jeton de tentative (ULID, 128 bits, impossible à deviner) fait office d'accès : il fonctionne sans session,
+     * depuis n'importe quel appareil (reprise avec le code), et ne dépend plus d'un cookie qui peut expirer ou être vidé.
+     */
+    private function find(string $token): Attempt
     {
-        abort_unless(in_array($token, (array) $request->session()->get('attempt_tokens', []), true), 404);
-
         return $this->service->closeIfExpired(Attempt::where('token', $token)->with('participant')->firstOrFail());
     }
 
-    public function show(Request $request, string $token)
+    private const OPS_RULES = [
+        'ops' => ['present', 'array', 'max:200'],
+        'ops.*.q' => ['required', 'integer'],
+        'ops.*.opts' => ['sometimes', 'array', 'max:10'],
+        'ops.*.opts.*' => ['integer'],
+        'ops.*.flag' => ['sometimes', 'boolean'],
+        'ops.*.ts' => ['required', 'integer'],
+        'pos' => ['nullable', 'integer', 'min:0', 'max:500'],
+    ];
+    public function show(string $token)
     {
-        $attempt = $this->owned($request, $token);
+        $attempt = $this->find($token);
         if (! $attempt->isOpen()) {
             return redirect()->route('attempt.result', $token);
         }
@@ -54,11 +64,9 @@ class AttemptController extends Controller
             'cur' => $attempt->current_index,
             'deadline' => $attempt->deadline_at->getTimestampMs(),
             'serverNow' => now()->getTimestampMs(),
-            'csrf' => csrf_token(),
+            'token' => $token,
             'urls' => [
-                'answers' => route('attempt.answers', $token),
-                'flag' => route('attempt.flag', $token),
-                'position' => route('attempt.position', $token),
+                'sync' => route('attempt.sync', $token),
                 'submit' => route('attempt.submit', $token),
                 'result' => route('attempt.result', $token),
             ],
@@ -67,56 +75,42 @@ class AttemptController extends Controller
         return view('participant.quiz', ['attempt' => $attempt, 'config' => $config]);
     }
 
-    public function answers(Request $request, string $token): JsonResponse
+    /** Enregistre un lot de modifications (peut être vide : battement de cœur) et renvoie l'état complet du serveur. */
+    public function sync(Request $request, string $token): JsonResponse
     {
-        $attempt = $this->owned($request, $token);
-        $data = $request->validate(['question_id' => ['required', 'integer'], 'option_ids' => ['present', 'array', 'max:10'], 'option_ids.*' => ['integer']]);
-
-        if (! $this->service->answer($attempt, $data['question_id'], $data['option_ids'])) {
-            return response()->json(['closed' => ! $attempt->isOpen()], $attempt->isOpen() ? 422 : 409);
-        }
-
-        return response()->json(['ok' => true]);
-    }
-
-    public function flag(Request $request, string $token): JsonResponse
-    {
-        $attempt = $this->owned($request, $token);
+        $attempt = $this->find($token);
         if (! $attempt->isOpen()) {
-            return response()->json(['closed' => true], 409);
+            return $this->closed($token);
         }
-        $data = $request->validate(['question_id' => ['required', 'integer'], 'flagged' => ['required', 'boolean']]);
-        $attempt->items()->where('question_id', $data['question_id'])->update(['flagged' => $data['flagged']]);
+        $data = $request->validate(self::OPS_RULES);
+        $r = $this->service->sync($attempt, $data['ops'], $data['pos'] ?? null);
+        if ($r['closed']) {
+            return $this->closed($token);
+        }
 
-        return response()->json(['ok' => true]);
+        return response()->json($this->service->state($attempt) + ['applied' => $r['applied'], 'ignored' => $r['ignored'], 'rejected' => $r['rejected']]);
     }
 
-    public function position(Request $request, string $token): JsonResponse
-    {
-        $attempt = $this->owned($request, $token);
-        if (! $attempt->isOpen()) {
-            return response()->json(['closed' => true], 409);
-        }
-        $data = $request->validate(['index' => ['required', 'integer', 'min:0', 'max:500']]);
-        $attempt->update(['current_index' => $data['index']]);
-
-        return response()->json(['ok' => true]);
-    }
-
+    /** Valide la tentative ; les dernières modifications en attente sur l'appareil (« ops ») sont appliquées d'abord. */
     public function submit(Request $request, string $token): JsonResponse
     {
-        $attempt = $this->owned($request, $token);
+        $attempt = $this->find($token);
         if ($attempt->isOpen()) {
+            $data = $request->validate(['ops' => ['sometimes', 'array', 'max:200']] + array_diff_key(self::OPS_RULES, ['ops' => 1, 'pos' => 1]));
             // Le mode « auto » n'est retenu que si l'échéance est réellement dépassée (voir AttemptService::submit).
-            $this->service->submit($attempt, 'manuel');
+            $this->service->submit($attempt, 'manuel', $data['ops'] ?? []);
         }
 
-        return response()->json(['ok' => true]);
+        return response()->json(['status' => Attempt::DONE, 'result_url' => route('attempt.result', $token)]);
     }
 
-    public function result(Request $request, string $token)
+    private function closed(string $token): JsonResponse
     {
-        $attempt = $this->owned($request, $token);
+        return response()->json(['status' => Attempt::DONE, 'result_url' => route('attempt.result', $token)], 409);
+    }
+    public function result(string $token)
+    {
+        $attempt = $this->find($token);
         if ($attempt->isOpen()) {
             return redirect()->route('attempt.show', $token);
         }
@@ -124,9 +118,9 @@ class AttemptController extends Controller
         return view('participant.result', ['attempt' => $attempt]);
     }
 
-    public function pdf(Request $request, string $token, ResultPdf $pdf)
+    public function pdf(string $token, ResultPdf $pdf)
     {
-        $attempt = $this->owned($request, $token);
+        $attempt = $this->find($token);
         abort_if($attempt->isOpen(), 404);
 
         return $pdf->download($attempt);

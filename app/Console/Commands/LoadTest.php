@@ -25,6 +25,7 @@ class LoadTest extends Command
         {--duration=60 : Durée de la phase de réponses du scénario « steady » (secondes)}
         {--think=3-8 : Pause entre deux actions d\'un participant, en secondes (min-max)}
         {--timeout=30 : Délai maximal d\'une requête (secondes)}
+        {--offline-pct=0 : Pourcentage de participants qui perdent le réseau 15 s en cours de test (réponses envoyées en un lot au retour)}
         {--label= : Nom de la mesure dans le rapport (ex. avant, apres)}
         {--keep : Ne pas supprimer les données de test à la fin}
         {--force : Lancer même si de vraies tentatives sont en cours}';
@@ -35,8 +36,7 @@ class LoadTest extends Command
 
     /** Statut HTTP attendu par type de requête. */
     private const EXPECT = [
-        'GET /' => 200, 'POST /evaluation' => 302, 'GET /attempt (page du QCM)' => 200, 'PUT answers' => 200,
-        'PUT flag' => 200, 'PUT position' => 200, 'POST submit' => 200, 'GET result' => 200,
+        'GET /' => 200, 'POST /evaluation' => 302, 'GET /attempt (page du QCM)' => 200, 'PUT sync' => 200, 'POST submit' => 200, 'GET result' => 200,
     ];
 
     private int $timeout = 30;
@@ -161,6 +161,14 @@ class LoadTest extends Command
                 : $u->nextAt + $def['answer'] + mt_rand(0, $def['spread'] * 1000) / 1000;
         }
 
+        $offlinePct = max(0, min(100, (int) $this->option('offline-pct')));
+        foreach ($users as $k => $u) {
+            if ($offlinePct > 0 && mt_rand(1, 100) <= $offlinePct) {
+                $u->offlineFrom = $u->nextAt + $def['answer'] * 0.4;
+                $u->offlineTo = $u->offlineFrom + 15;
+            }
+        }
+
         $mh = curl_multi_init();
         $lat = [];
         $err = [];
@@ -181,6 +189,13 @@ class LoadTest extends Command
                 if (! $u->busy && $u->nextAt <= $now) {
                     if ($u->state === 'answer' && $now >= $u->submitAt) {
                         $u->state = 'submit';
+                    }
+                    if ($u->state === 'answer' && $now >= $u->offlineFrom && $now < $u->offlineTo) {
+                        // Coupure simulée : l'utilisateur continue de répondre, rien n'est envoyé ; tout partira au retour du réseau.
+                        $u->actions++;
+                        $u->queued[] = $this->makeOp($u);
+                        $u->nextAt = $now + $def['think'][0] + mt_rand(0, (int) (max(0, $def['think'][1] - $def['think'][0]) * 1000)) / 1000;
+                        continue;
                     }
                     $this->send($u, $url, $mh);
                 }
@@ -306,35 +321,24 @@ class LoadTest extends Command
                 $path = '/attempt/'.$u->token;
                 break;
             case 'answer':
+                // Une action = une synchronisation : les modifications accumulées pendant une coupure partent en un seul lot.
                 $u->actions++;
-                $item = $u->items[array_rand($u->items)];
+                $u->label = 'PUT sync';
                 $method = 'PUT';
-                $headers = array_merge($json, ['X-CSRF-TOKEN: '.$u->csrf]);
-                if ($u->actions % 7 === 0) {
-                    $u->label = 'PUT flag';
-                    $path = '/attempt/'.$u->token.'/flag';
-                    $body = json_encode(['question_id' => $item['q'], 'flagged' => (bool) mt_rand(0, 1)]);
-                } elseif ($u->actions % 5 === 0) {
-                    $u->label = 'PUT position';
-                    $path = '/attempt/'.$u->token.'/position';
-                    $body = json_encode(['index' => mt_rand(0, max(0, count($u->items) - 1))]);
-                } else {
-                    $u->label = 'PUT answers';
-                    $path = '/attempt/'.$u->token.'/answers';
-                    $opts = $item['opts'];
-                    shuffle($opts);
-                    $take = $item['type'] === 'm' ? mt_rand(1, min(2, count($opts))) : 1;
-                    $body = json_encode(['question_id' => $item['q'], 'option_ids' => array_slice($opts, 0, $take)]);
-                }
+                $path = '/attempt/'.$u->token.'/sync';
+                $headers = $json;
+                $ops = array_merge($u->queued, [$this->makeOp($u)]);
+                $u->queued = [];
+                $body = json_encode(['ops' => $ops, 'pos' => mt_rand(0, max(0, count($u->items) - 1))]);
                 break;
             case 'submit':
                 $u->label = 'POST submit';
                 $method = 'POST';
                 $path = '/attempt/'.$u->token.'/submit';
-                $headers = array_merge($json, ['X-CSRF-TOKEN: '.$u->csrf]);
-                $body = '{}';
-                break;
-            case 'result':
+                $headers = $json;
+                $body = json_encode(['ops' => $u->queued]);
+                $u->queued = [];
+                break;            case 'result':
                 $u->label = 'GET result';
                 $path = '/attempt/'.$u->token.'/result';
                 break;
@@ -350,6 +354,21 @@ class LoadTest extends Command
         }
         $u->busy = true;
         curl_multi_add_handle($mh, $u->ch);
+    }
+
+    /** Une modification aléatoire horodatée : réponse (le plus souvent) ou drapeau « à revoir ». */
+    private function makeOp(LoadUser $u): array
+    {
+        $item = $u->items[array_rand($u->items)];
+        $ts = (int) (microtime(true) * 1000);
+        if ($u->actions % 7 === 0) {
+            return ['q' => $item['q'], 'flag' => (bool) mt_rand(0, 1), 'ts' => $ts];
+        }
+        $opts = $item['opts'];
+        shuffle($opts);
+        $take = $item['type'] === 'm' ? mt_rand(1, min(2, count($opts))) : 1;
+
+        return ['q' => $item['q'], 'opts' => array_slice($opts, 0, $take), 'ts' => $ts];
     }
 
     /** Applique la réponse reçue et planifie l'étape suivante. */
@@ -423,7 +442,7 @@ class LoadTest extends Command
         if ($r['participants_ok'] < $r['participants']) {
             $notes[] = ($r['participants'] - $r['participants_ok']).' participant(s) n\'ont pas terminé';
         }
-        $a = $r['stats']['PUT answers']['p95'] ?? 0;
+        $a = $r['stats']['PUT sync']['p95'] ?? 0;
         if ($a > 500) {
             $notes[] = "p95 d'une réponse = {$a} ms (> 500 ms)";
         }
@@ -467,6 +486,13 @@ final class LoadUser
     public bool $failed = false;
 
     public int $actions = 0;
+
+    /** @var array<int, array> modifications accumulées pendant une coupure simulée */
+    public array $queued = [];
+
+    public float $offlineFrom = 0;
+
+    public float $offlineTo = 0;
 
     public string $label = '';
 

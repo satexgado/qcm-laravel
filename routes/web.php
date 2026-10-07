@@ -12,9 +12,7 @@ Route::post('/entrainement', [ParticipantController::class, 'training'])->name('
 
 Route::prefix('attempt/{token}')->name('attempt.')->group(function () {
     Route::get('/', [AttemptController::class, 'show'])->name('show');
-    Route::put('answers', [AttemptController::class, 'answers'])->name('answers');
-    Route::put('flag', [AttemptController::class, 'flag'])->name('flag');
-    Route::put('position', [AttemptController::class, 'position'])->name('position');
+    Route::put('sync', [AttemptController::class, 'sync'])->name('sync');
     Route::post('submit', [AttemptController::class, 'submit'])->name('submit');
     Route::get('result', [AttemptController::class, 'result'])->name('result');
     Route::get('pdf', [AttemptController::class, 'pdf'])->name('pdf');

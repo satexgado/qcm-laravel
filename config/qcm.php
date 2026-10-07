@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Réponses données AVANT l'échéance mais envoyées après (coupure Wi-Fi) : acceptées pendant ce délai (secondes).
+    'grace_seconds' => 120,
+
     // Les 3 types de test proposés au candidat. Ce sont les valeurs par défaut :
     // le formateur peut les modifier dans Réglages (stockées en base, par type).
     'types' => [

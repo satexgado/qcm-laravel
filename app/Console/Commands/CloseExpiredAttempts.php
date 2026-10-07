@@ -15,7 +15,9 @@ class CloseExpiredAttempts extends Command
     public function handle(AttemptService $service): int
     {
         $n = 0;
-        Attempt::where('status', Attempt::OPEN)->where('deadline_at', '<=', now())->each(function (Attempt $a) use ($service, &$n) {
+        // Échéance + délai de grâce dépassés (les réponses d'un téléphone qui se reconnecte restent acceptées pendant la grâce).
+        $limit = now()->subSeconds(\App\Models\Setting::graceSeconds());
+        Attempt::where('status', Attempt::OPEN)->where('deadline_at', '<=', $limit)->each(function (Attempt $a) use ($service, &$n) {
             $service->submit($a, 'auto');
             $n++;
         });

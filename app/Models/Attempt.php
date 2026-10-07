@@ -14,7 +14,7 @@ class Attempt extends Model
 
     protected $fillable = [
         'token', 'participant_id', 'invitation_id', 'type', 'number', 'started_at', 'deadline_at', 'ended_at', 'status', 'submit_mode',
-        'limit_min', 'current_index', 'duration_sec', 'score', 'total', 'pct', 'threshold', 'admis',
+        'limit_min', 'current_index', 'late_sync_count', 'duration_sec', 'score', 'total', 'pct', 'threshold', 'admis',
     ];
 
     protected $casts = [
@@ -59,6 +59,12 @@ class Attempt extends Model
     public function isDone(): bool
     {
         return $this->status === self::DONE;
+    }
+
+    /** Échéance dépassée + délai de grâce écoulé : plus aucune réponse n'est acceptée, la tentative est clôturée. */
+    public function isPastGrace(?int $graceSeconds = null): bool
+    {
+        return now()->greaterThanOrEqualTo($this->deadline_at->copy()->addSeconds($graceSeconds ?? Setting::graceSeconds()));
     }
 
     public function isExpired(): bool

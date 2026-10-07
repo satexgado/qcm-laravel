@@ -57,7 +57,7 @@ class UrlTest extends QcmTestCase
         $token = Attempt::firstOrFail()->token;
         $cfg = $this->quizConfig($this->get(self::BASE.'/attempt/'.$token)->assertOk()->getContent());
 
-        foreach (['answers', 'flag', 'position', 'submit', 'result'] as $endpoint) {
+        foreach (['sync', 'submit', 'result'] as $endpoint) {
             $this->assertSame(self::BASE.'/attempt/'.$token.'/'.$endpoint, $cfg['urls'][$endpoint], "URL « {$endpoint} » sur un autre hôte");
         }
     }

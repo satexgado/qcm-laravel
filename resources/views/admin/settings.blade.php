@@ -25,7 +25,13 @@
                     @endforeach
                 </div>
             </fieldset>
-        @endforeach        <p class="text-[13px] leading-normal text-muted">Les nouveaux réglages s'appliquent aux tentatives démarrées après l'enregistrement.</p>
+        @endforeach        <div class="flex flex-col gap-1.5">
+            <label for="s-grace" class="label">Délai de grâce après l'échéance (secondes)</label>
+            <input id="s-grace" name="grace_seconds" type="number" min="0" max="600" required value="{{ old('grace_seconds', $grace) }}" class="input-sm">
+            <div class="text-[13px] leading-snug text-muted">Un téléphone qui perd le Wi-Fi juste avant la fin peut encore envoyer, pendant ce délai, les réponses données AVANT l'échéance. Aucune nouvelle réponse n'est acceptée après la fin. 0 = strict.</div>
+            @error('grace_seconds')<div role="alert" class="field-err">{{ $message }}</div>@enderror
+        </div>
+        <p class="text-[13px] leading-normal text-muted">Les nouveaux réglages s'appliquent aux tentatives démarrées après l'enregistrement.</p>
         <button type="submit" class="btn-primary min-h-[52px] text-base">Enregistrer</button>
     </form>
 
