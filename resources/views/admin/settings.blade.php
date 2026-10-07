@@ -31,6 +31,25 @@
             <div class="text-[13px] leading-snug text-muted">Un téléphone qui perd le Wi-Fi juste avant la fin peut encore envoyer, pendant ce délai, les réponses données AVANT l'échéance. Aucune nouvelle réponse n'est acceptée après la fin. 0 = strict.</div>
             @error('grace_seconds')<div role="alert" class="field-err">{{ $message }}</div>@enderror
         </div>
+        <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
+            <legend class="px-1.5 text-base font-extrabold text-navy">Réseau (page Salle)</legend>
+            <div class="flex flex-col gap-1.5">
+                <label for="s-roomip" class="text-[13px] font-semibold">Adresse affichée aux participants</label>
+                <select id="s-roomip" name="room_ip" class="input-sm">
+                    <option value="">Automatique (recommandé)@if ($candidates) — {{ $candidates[0]['address'] }}@endif</option>
+                    @foreach ($candidates as $c)
+                        <option value="{{ $c['address'] }}" @selected(old('room_ip', $roomIp) === $c['address'])>{{ $c['address'] }} — {{ $c['label'] }}</option>
+                    @endforeach
+                </select>
+                <div class="text-[13px] leading-snug text-muted">Plusieurs adresses (Wi-Fi + câble, VPN…) ? L'automatique choisit la connexion principale du PC. Imposez-en une si les téléphones n'arrivent pas à joindre le serveur.</div>
+                @error('room_ip')<div role="alert" class="field-err">{{ $message }}</div>@enderror
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label for="s-roomwifi" class="text-[13px] font-semibold">Nom du Wi-Fi à afficher</label>
+                <input id="s-roomwifi" name="room_wifi" maxlength="60" value="{{ old('room_wifi', $roomWifi) }}" placeholder="{{ $detectedWifi ? 'Détecté : '.$detectedWifi : 'Non détecté (PC en câble ?) : saisissez-le' }}" class="input-sm">
+            </div>
+            <a href="{{ route('room') }}" target="_blank" class="text-sm font-semibold underline">Ouvrir la page Salle (à projeter)</a>
+        </fieldset>
         <p class="text-[13px] leading-normal text-muted">Les nouveaux réglages s'appliquent aux tentatives démarrées après l'enregistrement.</p>
         <button type="submit" class="btn-primary min-h-[52px] text-base">Enregistrer</button>
     </form>

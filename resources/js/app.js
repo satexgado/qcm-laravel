@@ -26,4 +26,37 @@ Alpine.data('resumeLocal', (serverKnows = false) => ({
     },
 }));
 
+// Page Salle : met à jour l'adresse, le QR et l'alerte toutes les 10 s (l'adresse peut changer : DHCP, Wi-Fi reconnecté…).
+Alpine.data('roomPage', (initial) => ({
+    ...initial,
+    lost: false,
+    init() { setInterval(() => this.refresh(), 10000); },
+    get host() { return (this.url || '').replace(/^https?:\/\//, ''); },
+    async refresh() {
+        try {
+            const r = await fetch('/salle/state', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!r.ok) throw new Error(r.status);
+            Object.assign(this, await r.json());
+            this.lost = false;
+        } catch { this.lost = true; }
+    },
+}));
+
+// Bandeau d'alerte de l'espace formateur quand l'adresse du serveur a changé pendant la session.
+Alpine.data('roomWatch', () => ({
+    changed: false, url: '', announced: '',
+    init() { this.check(); setInterval(() => this.check(), 30000); },
+    async check() {
+        try {
+            const d = await (await fetch('/salle/state', { headers: { Accept: 'application/json' }, cache: 'no-store' })).json();
+            this.changed = d.changed; this.url = d.url || ''; this.announced = d.announced || '';
+        } catch { /* réseau momentanément indisponible */ }
+    },
+    async ack() {
+        const token = document.querySelector('meta[name=csrf-token]')?.content;
+        await fetch('/admin/room/ack', { method: 'POST', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' } });
+        this.changed = false;
+    },
+}));
+
 Alpine.start();

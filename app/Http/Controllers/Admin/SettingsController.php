@@ -11,11 +11,15 @@ use Illuminate\Support\Facades\Storage;
 
 class SettingsController extends Controller
 {
+    public function __construct(private \App\Services\NetworkInfo $net)
+    {
+    }
+
     public function edit()
     {
         return view('admin.settings', [
             'types' => TestType::cases(), 'activeCount' => Question::where('is_active', true)->count(), 'title' => Setting::get('title'),
-            'logo' => Setting::get('logo_path'), 'grace' => Setting::graceSeconds(),
+            'logo' => Setting::get('logo_path'), 'grace' => Setting::graceSeconds(), 'candidates' => $this->net->candidates(), 'roomIp' => Setting::get('room.selected_ip'), 'roomWifi' => Setting::get('room.wifi_name', ''), 'detectedWifi' => \App\Services\NetworkInfo::windowsSsid(),
         ]);
     }
 
@@ -23,7 +27,7 @@ class SettingsController extends Controller
     {
         $maxQuestions = max(1, min(200, Question::where('is_active', true)->count()));
 
-        $rules = ['title' => ['required', 'string', 'max:120'], 'grace_seconds' => ['sometimes', 'integer', 'between:0,600']];
+        $rules = ['title' => ['required', 'string', 'max:120'], 'grace_seconds' => ['sometimes', 'integer', 'between:0,600'], 'room_ip' => ['sometimes', 'nullable', 'string', 'max:45'], 'room_wifi' => ['sometimes', 'nullable', 'string', 'max:60']];
         $messages = ['grace_seconds.*' => 'Le délai de grâce doit être un nombre entier de secondes entre 0 et 600.'];
         foreach (TestType::cases() as $t) {
             $k = "types.{$t->value}";
@@ -35,6 +39,9 @@ class SettingsController extends Controller
             $messages["$k.threshold.*"] = "{$t->label()} : le seuil doit être un entier compris entre 0 et 100 %.";
         }
         $d = $request->validate($rules, $messages);
+        if (! empty($d['room_ip']) && ! in_array($d['room_ip'], array_column($this->net->candidates(), 'address'), true)) {
+            return back()->withInput()->withErrors(['room_ip' => "Cette adresse n'est plus disponible sur le PC : choisissez-en une dans la liste."]);
+        }
 
         foreach (TestType::cases() as $t) {
             foreach (['questions', 'duration', 'threshold'] as $p) {
@@ -42,6 +49,12 @@ class SettingsController extends Controller
             }
         }
         Setting::set('title', trim($d['title']));
+        if (array_key_exists('room_ip', $d)) {
+            Setting::set('room.selected_ip', $d['room_ip'] ?: null);
+        }
+        if (array_key_exists('room_wifi', $d)) {
+            Setting::set('room.wifi_name', trim((string) $d['room_wifi']) ?: null);
+        }
         if (isset($d['grace_seconds'])) {
             Setting::set('grace_seconds', $d['grace_seconds']);
         }

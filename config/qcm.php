@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Port du serveur (le lanceur le choisit : 80 si libre, sinon 8080…). Sert à l'adresse affichée en console.
+    'port' => (int) env('QCM_PORT', 8080),
+
     // Réponses données AVANT l'échéance mais envoyées après (coupure Wi-Fi) : acceptées pendant ce délai (secondes).
     'grace_seconds' => 120,
 

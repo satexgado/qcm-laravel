@@ -12,6 +12,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ url()->current() }}" class="btn min-h-11 rounded-[10px] border-[1.5px] border-white/50 text-sm text-white" onclick="location.reload();return false;">Actualiser</a>
+            <a href="{{ route('room') }}" target="_blank" class="btn min-h-11 rounded-[10px] border-[1.5px] border-white/50 text-sm text-white">Page Salle</a>
             <a href="{{ route('admin.export', array_filter(['type' => request('type')])) }}" class="btn min-h-11 rounded-[10px] bg-white text-sm text-navy">Exporter Excel</a>
             <form method="POST" action="{{ route('admin.logout') }}">@csrf
                 <button class="btn min-h-11 rounded-[10px] border-[1.5px] border-white/50 text-sm text-white">Déconnexion</button>
@@ -26,6 +27,11 @@
         @endforeach
     </nav>
 </header>
+<div x-data="roomWatch" x-show="changed" x-cloak role="alert" class="bg-bad px-4 py-3 text-center text-[15px] font-bold text-white">
+    ⚠ L'adresse du serveur a changé : les participants déjà connectés peuvent perdre la connexion. Nouvelle adresse : <span x-text="url" class="underline"></span>
+    <a href="{{ route('room') }}" target="_blank" class="ml-3 underline">Ouvrir la page Salle</a>
+    <button type="button" @click="ack()" class="ml-3 rounded-lg border border-white/70 px-3 py-1 text-sm">C'est noté</button>
+</div>
 <main class="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 pb-12 pt-5">
     @yield('content')
 </main>

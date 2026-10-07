@@ -3,12 +3,17 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AttemptController;
 use App\Http\Controllers\ParticipantController;
+use App\Http\Controllers\RoomController;
 use Illuminate\Support\Facades\Route;
 
 // ---- Candidat ----
 Route::get('/', [ParticipantController::class, 'home'])->name('home');
 Route::post('/evaluation', [ParticipantController::class, 'evaluation'])->name('evaluation.start');
 Route::post('/entrainement', [ParticipantController::class, 'training'])->name('training.start');
+
+// Page « Salle » (publique, lecture seule) : adresse, QR code, Wi-Fi, fiche A4
+Route::get('/salle', [RoomController::class, 'show'])->name('room');
+Route::get('/salle/state', [RoomController::class, 'state'])->name('room.state');
 
 Route::prefix('attempt/{token}')->name('attempt.')->group(function () {
     Route::get('/', [AttemptController::class, 'show'])->name('show');
@@ -37,6 +42,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('invitations/batch', [Admin\InvitationController::class, 'batch'])->name('invitations.batch');
         Route::post('invitations/{invitation}/revoke', [Admin\InvitationController::class, 'revoke'])->name('invitations.revoke');
         Route::delete('invitations/{invitation}', [Admin\InvitationController::class, 'destroy'])->name('invitations.destroy');
+
+        Route::post('room/ack', [RoomController::class, 'acknowledge'])->name('room.ack');
 
         Route::get('stats', [Admin\StatsController::class, 'index'])->name('stats');
 
