@@ -29,7 +29,7 @@
 @endphp
 <div class="head">
     <table width="100%"><tr>
-        <td><h1>{{ $title }}</h1><p>Résultat individuel du QCM</p></td>
+        <td><h1>{{ $title }}</h1><p>Résultat individuel du QCM — {{ $attempt->typeLabel() }}</p></td>
         <td align="right" width="120">@if($logo)<img src="{{ $logo }}" style="max-height:44px;max-width:110px">@endif</td>
     </tr></table>
 </div>
@@ -41,6 +41,7 @@
         <tr><td class="k">Prénom</td><td><b>{{ $attempt->participant->prenom }}</b></td></tr>
         <tr><td class="k">Date et heure</td><td><b>{{ $attempt->started_at->format('d/m/Y \à H:i') }}</b></td></tr>
         <tr><td class="k">Durée utilisée</td><td><b>{{ $min }} min {{ $sec }} s</b></td></tr>
+        <tr><td class="k">Type de test</td><td><b>{{ $attempt->typeLabel() }}</b></td></tr>
         <tr><td class="k">Tentative</td><td><b>n° {{ $attempt->number }}</b></td></tr>
         <tr><td class="k">Soumission</td><td><b>{{ $attempt->modeLabel() }}</b></td></tr>
     </table>

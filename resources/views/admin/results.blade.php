@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $headers = ['nom' => 'Nom', 'prenom' => 'Prénom', 'date' => 'Date', 'n' => 'Tentative', 'score' => 'Score', 'pct' => '%', 'statut' => 'Statut', 'duree' => 'Durée', 'mode' => 'Soumission'];
+    $headers = ['nom' => 'Nom', 'prenom' => 'Prénom', 'type' => 'Type', 'date' => 'Date', 'n' => 'Tentative', 'score' => 'Score', 'pct' => '%', 'statut' => 'Statut', 'duree' => 'Durée', 'mode' => 'Soumission'];
     $sortUrl = fn ($k) => route('admin.results', array_merge(request()->query(), ['sort' => $k, 'dir' => $sort === $k && $dir === 'asc' ? 'desc' : ($sort === $k ? 'asc' : (in_array($k, ['nom', 'prenom']) ? 'asc' : 'desc')), 'page' => null]));
     $dur = fn ($s) => intdiv($s, 60).' min '.str_pad((string) ($s % 60), 2, '0', STR_PAD_LEFT).' s';
 @endphp
@@ -11,6 +11,12 @@
     <div class="flex flex-[2_1_240px] flex-col gap-1.5">
         <label for="a-search" class="text-[13px] font-bold text-[#334155]">Rechercher un participant</label>
         <input id="a-search" type="search" name="q" placeholder="Nom ou prénom" value="{{ $filters['q'] }}" class="input-sm">
+    </div>
+    <div class="flex flex-[1_1_270px] flex-col gap-1.5">
+        <label for="a-type" class="text-[13px] font-bold text-[#334155]">Type de test</label>
+        <select id="a-type" name="type" class="input-sm">
+            @foreach ($typeOptions as $v => $l)<option value="{{ $v }}" @selected($filters['type'] === $v)>{{ $l }}</option>@endforeach
+        </select>
     </div>
     <div class="flex flex-[1_1_160px] flex-col gap-1.5">
         <label for="a-status" class="text-[13px] font-bold text-[#334155]">Statut</label>
@@ -36,7 +42,7 @@
 <div class="text-sm text-muted">{{ $attempts->total() }} {{ $attempts->total() > 1 ? 'tentatives' : 'tentative' }} · {{ $doneCount }} terminée{{ $doneCount > 1 ? 's' : '' }} au total</div>
 
 <div class="overflow-x-auto rounded-[14px] border border-line bg-white">
-    <table class="w-full min-w-[1040px] border-collapse text-sm">
+    <table class="w-full min-w-[1120px] border-collapse text-sm">
         <thead>
             <tr class="bg-[#f3f6fb]">
                 @foreach ($headers as $k => $label)
@@ -53,6 +59,7 @@
             <tr class="border-b border-[#eef1f6]">
                 <td class="px-3 py-2.5 font-bold">{{ $a->participant->nom }}</td>
                 <td class="px-3 py-2.5">{{ $a->participant->prenom }}</td>
+                <td class="whitespace-nowrap px-3 py-2.5"><span class="chip">{{ $a->typeLabel() }}</span></td>
                 <td class="whitespace-nowrap px-3 py-2.5">{{ $a->started_at->format('d/m/Y H:i') }}</td>
                 <td class="px-3 py-2.5">{{ $a->number }}</td>
                 <td class="px-3 py-2.5 font-bold tabular-nums">{{ $done ? $a->score.' / '.$a->total : '—' }}</td>
@@ -67,10 +74,12 @@
                         <a href="{{ route('admin.results.show', $a) }}" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">Détail</a>
                         @if ($done)
                             <a href="{{ route('admin.results.pdf', $a) }}" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">PDF</a>
-                            @if ($a->participant->retry_authorized)
+                            @if ($a->type->isTraining())
+                                {{-- entraînement : jamais bloqué, rien à autoriser --}}
+                            @elseif ($a->participant->retryAuthorizations->contains('type', $a->type->value))
                                 <span class="self-center whitespace-nowrap text-xs font-bold text-ok-ink">Nouvelle tentative autorisée</span>
                             @else
-                                <form method="POST" action="{{ route('admin.participants.authorize', $a->participant) }}">@csrf
+                                <form method="POST" action="{{ route('admin.participants.authorize', $a->participant) }}">@csrf<input type="hidden" name="type" value="{{ $a->type->value }}">
                                     <button class="btn btn-sm whitespace-nowrap bg-brand text-white">Autoriser</button>
                                 </form>
                             @endif
@@ -79,7 +88,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="10" class="px-4 py-8 text-center text-[15px] text-muted">Aucun résultat ne correspond à ces critères.</td></tr>
+            <tr><td colspan="11" class="px-4 py-8 text-center text-[15px] text-muted">Aucun résultat ne correspond à ces critères.</td></tr>
         @endforelse
         </tbody>
     </table>

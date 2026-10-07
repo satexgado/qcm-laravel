@@ -8,7 +8,7 @@ Version Laravel de l'application `base/` (fichier HTML autonome). PHP **8.3** re
 - Le **score est calculé par le serveur** ; les bonnes réponses ne sont jamais envoyées au candidat avant la soumission ; l'échéance fait foi côté serveur.
 - Le code d'accès et le compte formateur ne sont plus dans le code : code d'accès haché en base (modifiable dans *Réglages*), formateur = compte Laravel.
 - « Autoriser une nouvelle tentative » est une action du formateur (le « code formateur » côté candidat n'existe plus).
-- **30 questions en 35 minutes** par défaut (`config/qcm.php`, posé par le seeder) ; modifiable à tout moment dans *Réglages* (nombre de questions, durée, seuil). Les tentatives déjà démarrées gardent leurs valeurs.
+- **3 types de test au choix du candidat** : Entraînement rapide (20 questions / 20 min, refaisable librement), Évaluation normale (30 / 35 min) et Évaluation approfondie (40 / 45 min), une tentative par évaluation et par type. Questions, durée et seuil de chaque type se règlent dans *Réglages* (défauts dans `config/qcm.php`, posés par le seeder). Les tentatives déjà démarrées gardent leurs valeurs ; l'espace formateur sépare les entraînements des évaluations (filtre « Type de test », évaluations par défaut).
 - PDF (dompdf) et Excel (maatwebsite/excel) générés côté serveur, sans CDN.
 
 ## Installation (développement)

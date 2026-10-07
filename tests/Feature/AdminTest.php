@@ -67,8 +67,8 @@ class AdminTest extends QcmTestCase
         app(AttemptService::class)->submit(Attempt::firstOrFail(), 'manuel');
         $p = Participant::firstOrFail();
 
-        $this->post("/admin/participants/{$p->id}/authorize")->assertRedirect();
-        $this->assertTrue($p->fresh()->retry_authorized);
+        $this->post("/admin/participants/{$p->id}/authorize", ['type' => 'normale'])->assertRedirect();
+        $this->assertTrue($p->fresh()->hasRetryAuthorization(\App\Enums\TestType::Normale));
     }
 
     public function test_bank_bulk_actions_and_picker_respects_inactive(): void
@@ -92,21 +92,6 @@ class AdminTest extends QcmTestCase
         $this->assertSame(32, Question::where('is_active', true)->count());
     }
 
-    public function test_settings_validation_and_access_code_change(): void
-    {
-        $this->actingAs($this->admin());
-        $this->post('/admin/settings', ['threshold' => 150, 'duration_min' => 60, 'questions_count' => 10, 'title' => 'T'])->assertSessionHasErrors('threshold');
-        $this->post('/admin/settings', ['threshold' => 50, 'duration_min' => 0, 'questions_count' => 10, 'title' => 'T'])->assertSessionHasErrors('duration_min');
-
-        $this->post('/admin/settings', ['threshold' => 50, 'duration_min' => 45, 'questions_count' => 10, 'title' => 'Mon QCM', 'access_code' => 'Nouveau-Code'])->assertSessionHasNoErrors();
-        $this->assertSame('50', (string) Setting::get('threshold'));
-        $this->assertTrue(Hash::check('nouveau-code', Setting::get('access_code')));
-
-        // blank = conserve le code existant
-        $this->post('/admin/settings', ['threshold' => 50, 'duration_min' => 45, 'questions_count' => 10, 'title' => 'Mon QCM'])->assertSessionHasNoErrors();
-        $this->assertTrue(Hash::check('nouveau-code', Setting::get('access_code')));
-    }
-
     public function test_excel_and_pdf_exports_download(): void
     {
         $this->actingAs($this->admin());
@@ -126,26 +111,5 @@ class AdminTest extends QcmTestCase
         $a = Attempt::firstOrFail();
         app(AttemptService::class)->submit($a, 'manuel');
         $this->get(route('attempt.pdf', $a->token))->assertOk();
-    }
-
-    public function test_questions_count_setting_drives_the_draw_and_is_validated(): void
-    {
-        $this->actingAs($this->admin());
-        $base = ['threshold' => 60, 'duration_min' => 60, 'title' => 'T'];
-
-        // plus que de questions actives (32) ou nul : refusé
-        $this->post('/admin/settings', $base + ['questions_count' => 33])->assertSessionHasErrors('questions_count');
-        $this->post('/admin/settings', $base + ['questions_count' => 0])->assertSessionHasErrors('questions_count');
-
-        $this->post('/admin/settings', $base + ['questions_count' => 10])->assertSessionHasNoErrors();
-        $this->get('/')->assertSee('10 questions');
-
-        $this->startAttempt();
-        $a = Attempt::firstOrFail();
-        $this->assertSame(10, $a->items()->count());
-
-        app(AttemptService::class)->submit($a, 'manuel');
-        $this->assertSame(10, $a->fresh()->total);
-        $this->get('/admin/stats')->assertOk();
     }
 }

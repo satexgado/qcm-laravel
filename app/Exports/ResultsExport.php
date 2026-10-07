@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Models\Attempt;
 use App\Models\Question;
+use App\Services\TypeFilter;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromArray;
@@ -13,13 +14,20 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 
 class ResultsExport implements Export, WithMultipleSheets
 {
+    /** @param string $filter clé de App\Services\TypeFilter (par défaut : évaluations seulement) */
+    public function __construct(private string $filter = TypeFilter::EVALUATIONS)
+    {
+    }
+
     public function sheets(): array
     {
-        $done = Attempt::with(['participant', 'items.question.theme', 'items.question.options', 'items.answers'])
-            ->where('status', Attempt::DONE)->orderBy('started_at')->get();
+        $query = Attempt::with(['participant', 'items.question.theme', 'items.question.options', 'items.answers'])
+            ->where('status', Attempt::DONE)->orderBy('started_at');
+        TypeFilter::apply($query, $this->filter, 'type');
+        $done = $query->get();
 
-        $r1 = [['Nom', 'Prénom', 'Date', 'Heure', 'Tentative', 'Score', 'Total', 'Pourcentage (%)', 'Statut', 'Durée (min)', 'Mode de soumission']];
-        $r2 = [['Nom', 'Prénom', 'Tentative', 'Date', 'N°', 'ID question', 'Thème', 'Type', 'Énoncé', 'Réponse donnée', 'Bonne réponse', 'Résultat']];
+        $r1 = [['Nom', 'Prénom', 'Type de test', 'Date', 'Heure', 'Tentative', 'Score', 'Total', 'Pourcentage (%)', 'Statut', 'Durée (min)', 'Mode de soumission']];
+        $r2 = [['Nom', 'Prénom', 'Type de test', 'Tentative', 'Date', 'N°', 'ID question', 'Thème', 'Type de question', 'Énoncé', 'Réponse donnée', 'Bonne réponse', 'Résultat']];
 
         // Nom/prénom sont saisis par les candidats : neutralise l'injection de formules Excel (= + - @).
         $safe = fn (string $s) => preg_match('/^[=+\-@\t\r]/', $s) ? "'".$s : $s;
@@ -28,24 +36,24 @@ class ResultsExport implements Export, WithMultipleSheets
             $p = $a->participant;
             $p->nom = $safe($p->nom);
             $p->prenom = $safe($p->prenom);
-            $r1[] = [$p->nom, $p->prenom, $a->started_at->format('d/m/Y'), $a->started_at->format('H:i'), $a->number, $a->score, $a->total, $a->pct,
+            $r1[] = [$p->nom, $p->prenom, $a->type->label(), $a->started_at->format('d/m/Y'), $a->started_at->format('H:i'), $a->number, $a->score, $a->total, $a->pct,
                 $a->admis ? 'Admis' : 'Non admis', round($a->duration_sec / 60, 1), $a->modeLabel()];
 
             foreach ($a->items as $it) {
                 $opts = $it->question->options;
                 $given = $it->answers->pluck('question_option_id')->all();
-                $r2[] = [$p->nom, $p->prenom, $a->number, $a->started_at->format('d/m/Y'), $it->position + 1, $it->question->code,
+                $r2[] = [$p->nom, $p->prenom, $a->type->label(), $a->number, $a->started_at->format('d/m/Y'), $it->position + 1, $it->question->code,
                     $it->question->theme->name, Question::TYPE_LABELS[$it->question->type] ?? '', $it->question->text,
                     $opts->whereIn('id', $given)->pluck('label')->implode(' ; ') ?: 'Sans réponse',
                     $opts->where('is_correct', true)->pluck('label')->implode(' ; '), $it->is_correct ? 'Correct' : 'Incorrect'];
             }
         }
 
-        $stats = DB::table('attempt_questions as aq')->join('attempts as a', 'a.id', '=', 'aq.attempt_id')->where('a.status', Attempt::DONE)
+        $stats = DB::table('attempt_questions as aq')->join('attempts as a', 'a.id', '=', 'aq.attempt_id')->where('a.status', Attempt::DONE)->tap(fn ($q) => TypeFilter::apply($q, $this->filter, 'a.type'))
             ->groupBy('aq.question_id')->selectRaw('aq.question_id, count(*) as n, sum(case when aq.is_correct = 1 then 1 else 0 end) as ok')
             ->get()->keyBy('question_id');
 
-        $r3 = [['ID', 'Thème', 'Type', 'Énoncé', 'Active', 'Présentations', 'Bonnes réponses', 'Erreurs', 'Taux de réussite (%)', "Taux d'échec (%)"]];
+        $r3 = [['ID', 'Thème', 'Type de question', 'Énoncé', 'Active', 'Présentations', 'Bonnes réponses', 'Erreurs', 'Taux de réussite (%)', "Taux d'échec (%)"]];
         foreach (Question::with('theme')->orderBy('code')->get() as $q) {
             $s = $stats->get($q->id);
             $n = $s->n ?? 0; $ok = (int) ($s->ok ?? 0);

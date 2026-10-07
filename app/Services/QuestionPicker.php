@@ -13,9 +13,8 @@ class QuestionPicker
      *
      * @return Collection<int, Question>
      */
-    public function pick(?int $n = null): Collection
+    public function pick(int $n): Collection
     {
-        $n ??= \App\Models\Setting::questionsCount();
         $active = Question::query()->where('is_active', true)->get(['id', 'theme_id', 'type']);
 
         $groups = $active->shuffle()->groupBy('theme_id')->map(fn ($g) => $g->values()->all())->all();

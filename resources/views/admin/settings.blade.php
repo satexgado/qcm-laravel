@@ -10,23 +10,22 @@
             <input id="s-title" name="title" maxlength="120" required value="{{ old('title', $title) }}" class="input">
             @error('title')<div role="alert" class="field-err">{{ $message }}</div>@enderror
         </div>
-        <div class="flex flex-col gap-1.5">
-            <label for="s-th" class="label">Seuil de réussite (%)</label>
-            <input id="s-th" name="threshold" type="number" min="0" max="100" required value="{{ old('threshold', $threshold) }}" class="input">
-            @error('threshold')<div role="alert" class="field-err">{{ $message }}</div>@enderror
-        </div>
-        <div class="flex flex-col gap-1.5">
-            <label for="s-du" class="label">Durée du QCM (minutes)</label>
-            <input id="s-du" name="duration_min" type="number" min="1" max="300" required value="{{ old('duration_min', $duration) }}" class="input">
-            @error('duration_min')<div role="alert" class="field-err">{{ $message }}</div>@enderror
-        </div>
-        <div class="flex flex-col gap-1.5">
-            <label for="s-nq" class="label">Nombre de questions par tentative</label>
-            <input id="s-nq" name="questions_count" type="number" min="1" max="{{ max(1, $activeCount) }}" required value="{{ old('questions_count', $questionsCount) }}" class="input">
-            <div class="text-[13px] text-muted">{{ $activeCount }} question(s) active(s) dans la banque.</div>
-            @error('questions_count')<div role="alert" class="field-err">{{ $message }}</div>@enderror
-        </div>
-        <div class="flex flex-col gap-1.5">
+        <p class="text-[13px] leading-normal text-muted">Chaque type de test a ses propres paramètres. {{ $activeCount }} question(s) active(s) dans la banque (maximum possible par test).</p>
+        @foreach ($types as $t)
+            <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
+                <legend class="px-1.5 text-base font-extrabold text-navy">{{ $t->label() }}</legend>
+                <div class="grid grid-cols-3 gap-3">
+                    @foreach ([['questions', 'Questions', 1, max(1, $activeCount), $t->questions()], ['duration', 'Durée (min)', 1, 300, $t->durationMin()], ['threshold', 'Seuil (%)', 0, 100, $t->threshold()]] as [$p, $lab, $min, $max, $val])
+                        <div class="flex flex-col gap-1.5">
+                            <label for="s-{{ $t->value }}-{{ $p }}" class="text-[13px] font-semibold">{{ $lab }}</label>
+                            <input id="s-{{ $t->value }}-{{ $p }}" name="types[{{ $t->value }}][{{ $p }}]" type="number" min="{{ $min }}" max="{{ $max }}" required
+                                   value="{{ old("types.{$t->value}.{$p}", $val) }}" class="input-sm">
+                            @error("types.{$t->value}.{$p}")<div role="alert" class="field-err">{{ $message }}</div>@enderror
+                        </div>
+                    @endforeach
+                </div>
+            </fieldset>
+        @endforeach        <div class="flex flex-col gap-1.5">
             <label for="s-code" class="label">Code d'accès des candidats</label>
             <input id="s-code" name="access_code" autocomplete="off" placeholder="{{ $hasCode ? 'Laisser vide pour conserver le code actuel' : 'Aucun code défini : saisissez-en un' }}" class="input">
             @error('access_code')<div role="alert" class="field-err">{{ $message }}</div>@enderror

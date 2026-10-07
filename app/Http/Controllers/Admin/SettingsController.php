@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\TestType;
 use App\Http\Controllers\Controller;
+use App\Models\Question;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,29 +15,33 @@ class SettingsController extends Controller
     public function edit()
     {
         return view('admin.settings', [
-            'threshold' => Setting::get('threshold'), 'duration' => Setting::get('duration_min'), 'questionsCount' => Setting::questionsCount(), 'activeCount' => \App\Models\Question::where('is_active', true)->count(), 'title' => Setting::get('title'),
+            'types' => TestType::cases(), 'activeCount' => Question::where('is_active', true)->count(), 'title' => Setting::get('title'),
             'hasCode' => (bool) Setting::get('access_code'), 'logo' => Setting::get('logo_path'),
         ]);
     }
 
     public function update(Request $request)
     {
-        $d = $request->validate([
-            'threshold' => ['required', 'integer', 'between:0,100'],
-            'duration_min' => ['required', 'integer', 'between:1,300'],
-            'questions_count' => ['required', 'integer', 'min:1', 'max:'.max(1, min(200, \App\Models\Question::where('is_active', true)->count()))],
-            'title' => ['required', 'string', 'max:120'],
-            'access_code' => ['nullable', 'string', 'min:4', 'max:100'],
-        ], [
-            'threshold.*' => 'Le seuil doit être un entier compris entre 0 et 100 %.',
-            'duration_min.*' => 'La durée doit être un nombre entier de minutes entre 1 et 300.',
-            'questions_count.*' => 'Le nombre de questions doit être un entier entre 1 et le nombre de questions actives de la banque.',
-            'access_code.min' => "Le code d'accès doit contenir au moins 4 caractères.",
-        ]);
+        $maxQuestions = max(1, min(200, Question::where('is_active', true)->count()));
 
-        Setting::set('threshold', $d['threshold']);
-        Setting::set('duration_min', $d['duration_min']);
-        Setting::set('questions_count', $d['questions_count']);
+        $rules = ['title' => ['required', 'string', 'max:120'], 'access_code' => ['nullable', 'string', 'min:4', 'max:100']];
+        $messages = ['access_code.min' => "Le code d'accès doit contenir au moins 4 caractères."];
+        foreach (TestType::cases() as $t) {
+            $k = "types.{$t->value}";
+            $rules["$k.questions"] = ['required', 'integer', 'min:1', "max:{$maxQuestions}"];
+            $rules["$k.duration"] = ['required', 'integer', 'between:1,300'];
+            $rules["$k.threshold"] = ['required', 'integer', 'between:0,100'];
+            $messages["$k.questions.*"] = "{$t->label()} : le nombre de questions doit être un entier entre 1 et {$maxQuestions} (questions actives de la banque).";
+            $messages["$k.duration.*"] = "{$t->label()} : la durée doit être un nombre entier de minutes entre 1 et 300.";
+            $messages["$k.threshold.*"] = "{$t->label()} : le seuil doit être un entier compris entre 0 et 100 %.";
+        }
+        $d = $request->validate($rules, $messages);
+
+        foreach (TestType::cases() as $t) {
+            foreach (['questions', 'duration', 'threshold'] as $p) {
+                Setting::set($t->settingKey($p), $d['types'][$t->value][$p]);
+            }
+        }
         Setting::set('title', trim($d['title']));
         if (! empty($d['access_code'])) {
             Setting::set('access_code', Hash::make(mb_strtolower(trim($d['access_code']))));

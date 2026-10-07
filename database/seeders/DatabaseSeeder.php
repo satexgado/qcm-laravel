@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\TestType;
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -13,9 +14,12 @@ class DatabaseSeeder extends Seeder
         $this->call(QuestionsSeeder::class);
 
         // Réglages initiaux (jamais écrasés s'ils existent déjà : le formateur reste maître).
-        foreach (['questions_count' => config('qcm.questions_per_attempt'), 'duration_min' => config('qcm.default_duration_min')] as $key => $value) {
-            if (! \App\Models\Setting::query()->whereKey($key)->whereNotNull('value')->exists()) {
-                Setting::set($key, $value);
+        foreach (TestType::cases() as $type) {
+            foreach (['questions', 'duration', 'threshold'] as $param) {
+                $key = $type->settingKey($param);
+                if (! Setting::query()->whereKey($key)->whereNotNull('value')->exists()) {
+                    Setting::set($key, config("qcm.types.{$type->value}.{$param}"));
+                }
             }
         }
 

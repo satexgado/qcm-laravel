@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TestType;
 use App\Models\Question;
 use App\Models\Setting;
 use App\Models\Theme;
@@ -20,8 +21,9 @@ abstract class QcmTestCase extends TestCase
         parent::setUp();
         Setting::set('access_code', Hash::make(self::CODE));
         // Valeurs fixées explicitement : les tests ne dépendent pas des défauts de config/qcm.php.
-        Setting::set('questions_count', 20);
-        Setting::set('duration_min', 60);
+        foreach (TestType::cases() as $t) {
+            $this->configureType($t, 20, 60, 60);
+        }
         $this->bank(4, 8); // 4 thèmes × 8 questions = 32 questions
     }
 
@@ -43,8 +45,15 @@ abstract class QcmTestCase extends TestCase
         }
     }
 
-    protected function startAttempt(string $nom = 'Sidibé', string $prenom = 'Adama')
+    protected function configureType(TestType $type, int $questions, int $duration, int $threshold): void
     {
-        return $this->post('/start', ['nom' => $nom, 'prenom' => $prenom, 'code' => self::CODE]);
+        Setting::set($type->settingKey('questions'), $questions);
+        Setting::set($type->settingKey('duration'), $duration);
+        Setting::set($type->settingKey('threshold'), $threshold);
+    }
+
+    protected function startAttempt(string $nom = 'Sidibé', string $prenom = 'Adama', string $type = 'normale')
+    {
+        return $this->post('/start', ['type' => $type, 'nom' => $nom, 'prenom' => $prenom, 'code' => self::CODE]);
     }
 }

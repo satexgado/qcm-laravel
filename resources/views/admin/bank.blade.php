@@ -117,8 +117,8 @@
 
     <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
         <span>{{ $matching }} question(s) affichée(s) · {{ $totalActive }} active(s) sur {{ $total }}</span>
-        @if ($totalActive < \App\Models\Setting::questionsCount())
-            <span role="alert" class="font-bold text-bad-ink">Attention : moins de {{ \App\Models\Setting::questionsCount() }} questions actives, le tirage ne pourra pas proposer {{ \App\Models\Setting::questionsCount() }} questions.</span>
+        @if ($totalActive < \App\Enums\TestType::maxQuestions())
+            <span role="alert" class="font-bold text-bad-ink">Attention : moins de {{ \App\Enums\TestType::maxQuestions() }} questions actives, le tirage ne pourra pas proposer {{ \App\Enums\TestType::maxQuestions() }} questions.</span>
         @endif
     </div>
 

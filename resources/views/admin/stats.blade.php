@@ -1,6 +1,15 @@
 @extends('layouts.admin')
 
 @section('content')
+<form method="GET" action="{{ route('admin.stats') }}" class="panel flex flex-wrap items-end gap-3">
+    <div class="flex flex-[1_1_260px] flex-col gap-1.5">
+        <label for="st-type" class="text-[13px] font-bold text-[#334155]">Type de test</label>
+        <select id="st-type" name="type" class="input-sm" onchange="this.form.submit()">
+            @foreach ($typeOptions as $v => $l)<option value="{{ $v }}" @selected($filter === $v)>{{ $l }}</option>@endforeach
+        </select>
+    </div>
+    <noscript><button class="btn-primary min-h-[46px]">Filtrer</button></noscript>
+</form>
 <div class="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
     @foreach ($kpis as $k)
         <div class="panel flex flex-col gap-1.5">
@@ -16,13 +25,13 @@
     <div class="panel flex flex-col gap-3.5 !p-[18px]">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
             <h2 class="text-lg font-extrabold text-navy">Répartition des scores (en %)</h2>
-            <span class="text-[13px] text-muted">En vert : barres au-dessus du seuil de réussite</span>
+            @if ($single)<span class="text-[13px] text-muted">En vert : barres au-dessus du seuil de réussite ({{ $single->threshold() }} %)</span>@endif
         </div>
         <div class="flex h-[200px] items-end gap-2 border-b border-[#c5cfdf] pt-5">
             @foreach ($hist as $b)
                 <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                     <span class="text-[13px] font-bold">{{ $b['count'] }}</span>
-                    <div class="min-h-0.5 w-full max-w-14 rounded-t-md {{ $b['pass'] ? 'bg-ok' : 'bg-brand' }}" style="height: {{ $b['h'] }}%"></div>
+                    <div class="min-h-0.5 w-full max-w-14 rounded-t-md {{ $b['pass'] === true ? 'bg-ok' : 'bg-brand' }}" style="height: {{ $b['h'] }}%"></div>
                 </div>
             @endforeach
         </div>
@@ -50,7 +59,7 @@
             @foreach ($themeStats as $t)
                 <div class="flex flex-col gap-1.5">
                     <div class="flex justify-between gap-2.5"><span class="text-sm">{{ $t['theme'] }}</span><span class="flex-none text-sm font-extrabold text-navy">{{ $t['pct'] }} %</span></div>
-                    <div class="h-2 rounded bg-[#f1f4f9]"><div class="h-2 rounded {{ $t['ok'] ? 'bg-ok' : 'bg-bad' }}" style="width: {{ $t['pct'] }}%"></div></div>
+                    <div class="h-2 rounded bg-[#f1f4f9]"><div class="h-2 rounded {{ $t['ok'] === null ? 'bg-brand' : ($t['ok'] ? 'bg-ok' : 'bg-bad') }}" style="width: {{ $t['pct'] }}%"></div></div>
                 </div>
             @endforeach
         </div>

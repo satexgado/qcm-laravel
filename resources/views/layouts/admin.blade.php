@@ -12,7 +12,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ url()->current() }}" class="btn min-h-11 rounded-[10px] border-[1.5px] border-white/50 text-sm text-white" onclick="location.reload();return false;">Actualiser</a>
-            <a href="{{ route('admin.export') }}" class="btn min-h-11 rounded-[10px] bg-white text-sm text-navy">Exporter Excel</a>
+            <a href="{{ route('admin.export', array_filter(['type' => request('type')])) }}" class="btn min-h-11 rounded-[10px] bg-white text-sm text-navy">Exporter Excel</a>
             <form method="POST" action="{{ route('admin.logout') }}">@csrf
                 <button class="btn min-h-11 rounded-[10px] border-[1.5px] border-white/50 text-sm text-white">Déconnexion</button>
             </form>

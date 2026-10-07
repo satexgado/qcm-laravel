@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TestType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,7 +13,7 @@ class Attempt extends Model
     public const DONE = 'termine';
 
     protected $fillable = [
-        'token', 'participant_id', 'number', 'started_at', 'deadline_at', 'ended_at', 'status', 'submit_mode',
+        'token', 'participant_id', 'type', 'number', 'started_at', 'deadline_at', 'ended_at', 'status', 'submit_mode',
         'limit_min', 'current_index', 'duration_sec', 'score', 'total', 'pct', 'threshold', 'admis',
     ];
 
@@ -21,6 +22,7 @@ class Attempt extends Model
         'deadline_at' => 'datetime',
         'ended_at' => 'datetime',
         'admis' => 'boolean',
+        'type' => TestType::class,
     ];
 
     public function participant(): BelongsTo
@@ -31,6 +33,11 @@ class Attempt extends Model
     public function items(): HasMany
     {
         return $this->hasMany(AttemptQuestion::class)->orderBy('position');
+    }
+
+    public function typeLabel(): string
+    {
+        return $this->type->label();
     }
 
     public function isOpen(): bool

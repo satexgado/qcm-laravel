@@ -22,6 +22,7 @@
             </div>
             <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2.5 text-[15px]">
                 <dt class="text-muted">Durée utilisée</dt><dd class="text-right font-bold">{{ $min }} min {{ $sec }} s</dd>
+                <dt class="text-muted">Type de test</dt><dd class="text-right font-bold">{{ $attempt->typeLabel() }}</dd>
                 <dt class="text-muted">Tentative</dt><dd class="text-right font-bold">n° {{ $attempt->number }}</dd>
                 <dt class="text-muted">Soumission</dt><dd class="text-right font-bold">{{ $attempt->modeLabel() }}</dd>
                 <dt class="text-muted">Seuil de réussite</dt><dd class="text-right font-bold">{{ $attempt->threshold }} %</dd>

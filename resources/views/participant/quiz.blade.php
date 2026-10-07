@@ -5,7 +5,7 @@
     <header class="sticky top-0 z-20 bg-navy text-white shadow-[0_2px_10px_rgba(8,20,45,0.25)]">
         <div class="mx-auto flex max-w-[1220px] items-center gap-3 px-4 py-2.5">
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                <div class="truncate text-xs font-semibold uppercase tracking-[0.06em] text-[#c9d6ee]">{{ \App\Models\Setting::get('title') }}</div>
+                <div class="truncate text-xs font-semibold uppercase tracking-[0.06em] text-[#c9d6ee]">{{ \App\Models\Setting::get('title') }} · {{ $attempt->typeLabel() }}</div>
                 <div class="text-[17px] font-bold">Question <span x-text="cur + 1"></span> / <span x-text="total"></span></div>
             </div>
             <div role="timer" :aria-label="'Temps restant ' + clock"

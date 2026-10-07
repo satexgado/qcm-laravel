@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\TestType;
 use App\Models\Attempt;
 use App\Models\AttemptAnswer;
 use App\Models\AttemptQuestion;
 use App\Models\Participant;
 use App\Models\Question;
-use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -17,20 +17,21 @@ class AttemptService
     {
     }
 
-    /** Crée une nouvelle tentative (tirage + ordre des options) et consomme l'autorisation de retentative. */
-    public function start(Participant $participant): Attempt
+    /** Crée une nouvelle tentative du type donné (tirage + ordre des options) et consomme l'autorisation de retentative de ce type. */
+    public function start(Participant $participant, TestType $type): Attempt
     {
-        return DB::transaction(function () use ($participant) {
-            $picked = $this->picker->pick()->pluck('id');
+        return DB::transaction(function () use ($participant, $type) {
+            $picked = $this->picker->pick($type->questions())->pluck('id');
             $byId = Question::with('options')->whereIn('id', $picked)->get()->keyBy('id');
             $questions = $picked->map(fn ($id) => $byId[$id]); // conserve l'ordre du tirage
-            $limit = (int) Setting::get('duration_min');
+            $limit = $type->durationMin();
             $now = now();
 
             $attempt = Attempt::create([
                 'token' => (string) Str::ulid(),
                 'participant_id' => $participant->id,
-                'number' => $participant->attempts()->count() + 1,
+                'type' => $type->value,
+                'number' => $participant->attempts()->where('type', $type->value)->count() + 1,
                 'started_at' => $now,
                 'deadline_at' => $now->copy()->addMinutes($limit),
                 'limit_min' => $limit,
@@ -45,7 +46,7 @@ class AttemptService
                 AttemptQuestion::create(['attempt_id' => $attempt->id, 'question_id' => $q->id, 'position' => $pos, 'option_order' => $ids]);
             }
 
-            $participant->update(['retry_authorized' => false]);
+            $participant->retryAuthorizations()->where('type', $type->value)->delete();
 
             return $attempt;
         });
@@ -122,7 +123,7 @@ class AttemptService
 
             $total = $items->count();
             $pct = $total ? (int) round($score / $total * 100) : 0;
-            $threshold = (int) Setting::get('threshold');
+            $threshold = $attempt->type->threshold();
 
             $attempt->update([
                 'status' => Attempt::DONE, 'submit_mode' => $mode, 'ended_at' => $end,

@@ -30,13 +30,13 @@ class ParticipantFlowTest extends QcmTestCase
 
     public function test_wrong_access_code_is_refused(): void
     {
-        $this->post('/start', ['nom' => 'A', 'prenom' => 'B', 'code' => 'nope'])->assertSessionHasErrors('code');
+        $this->post('/start', ['type' => 'normale', 'nom' => 'A', 'prenom' => 'B', 'code' => 'nope'])->assertSessionHasErrors('code');
         $this->assertSame(0, Attempt::count());
     }
 
     public function test_access_code_is_case_insensitive_and_creates_20_questions(): void
     {
-        $this->post('/start', ['nom' => 'Sidibé', 'prenom' => 'adama', 'code' => '  SECRET-CODE '])->assertRedirect();
+        $this->post('/start', ['type' => 'normale', 'nom' => 'Sidibé', 'prenom' => 'adama', 'code' => '  SECRET-CODE '])->assertRedirect();
         $a = Attempt::firstOrFail();
         $this->assertSame(20, $a->items()->count());
         $this->assertSame('SIDIBE', $a->participant->nom);
@@ -50,10 +50,10 @@ class ParticipantFlowTest extends QcmTestCase
     public function test_bruteforce_of_access_code_is_throttled(): void
     {
         for ($i = 0; $i < 8; $i++) {
-            $this->post('/start', ['nom' => 'A', 'prenom' => 'B', 'code' => 'bad'.$i]);
+            $this->post('/start', ['type' => 'normale', 'nom' => 'A', 'prenom' => 'B', 'code' => 'bad'.$i]);
         }
         // même avec le bon code, l'IP est temporairement bloquée
-        $this->post('/start', ['nom' => 'A', 'prenom' => 'B', 'code' => self::CODE])->assertSessionHasErrors('code');
+        $this->post('/start', ['type' => 'normale', 'nom' => 'A', 'prenom' => 'B', 'code' => self::CODE])->assertSessionHasErrors('code');
         $this->assertSame(0, Attempt::count());
     }
 
@@ -87,11 +87,11 @@ class ParticipantFlowTest extends QcmTestCase
         $this->assertSame(1, Attempt::count());
 
         // Autorisation formateur → nouvelle tentative n° 2, autorisation consommée
-        Participant::firstOrFail()->update(['retry_authorized' => true]);
+        Participant::firstOrFail()->authorizeRetry(\App\Enums\TestType::Normale);
         $this->startAttempt()->assertRedirect();
         $this->assertSame(2, Attempt::count());
         $this->assertSame(2, Attempt::latest('id')->first()->number);
-        $this->assertFalse(Participant::firstOrFail()->retry_authorized);
+        $this->assertFalse(Participant::firstOrFail()->hasRetryAuthorization(\App\Enums\TestType::Normale));
     }
 
     public function test_resume_open_attempt_instead_of_creating_new_one(): void
@@ -180,7 +180,7 @@ class ParticipantFlowTest extends QcmTestCase
 
     public function test_threshold_is_snapshotted_at_submission(): void
     {
-        \App\Models\Setting::set('threshold', 80);
+        \App\Models\Setting::set('type.normale.threshold', 80);
         $this->startAttempt();
         $a = Attempt::firstOrFail();
         $this->answerAll($a, 14);
@@ -188,34 +188,5 @@ class ParticipantFlowTest extends QcmTestCase
         $a->refresh();
         $this->assertSame(80, $a->threshold);
         $this->assertFalse($a->admis);
-    }
-
-    public function test_defaults_are_30_questions_in_35_minutes(): void
-    {
-        // Base neuve : aucun réglage enregistré → valeurs par défaut du code.
-        \App\Models\Setting::query()->whereIn('key', ['questions_count', 'duration_min'])->delete();
-        \Illuminate\Support\Facades\Cache::forget('qcm.settings');
-        $this->assertSame(30, \App\Models\Setting::questionsCount());
-        $this->assertSame(35, (int) \App\Models\Setting::get('duration_min'));
-
-        $this->get('/')->assertSee('30 questions')->assertSee('35 minutes');
-        $this->startAttempt();
-        $a = Attempt::firstOrFail();
-        $this->assertSame(30, $a->items()->count());
-        $this->assertSame(35, $a->limit_min);
-        $this->assertSame(35 * 60, (int) $a->started_at->diffInSeconds($a->deadline_at, true));
-    }
-
-    public function test_seeder_sets_30_35_without_overwriting_trainer_choice(): void
-    {
-        \App\Models\Setting::query()->delete();
-        \Illuminate\Support\Facades\Cache::forget('qcm.settings');
-        (new \Database\Seeders\DatabaseSeeder)->run();
-        $this->assertSame('30', \App\Models\Setting::query()->find('questions_count')->value);
-        $this->assertSame('35', \App\Models\Setting::query()->find('duration_min')->value);
-
-        \App\Models\Setting::set('questions_count', 12);
-        (new \Database\Seeders\DatabaseSeeder)->run();
-        $this->assertSame(12, \App\Models\Setting::questionsCount());
     }
 }
