@@ -125,8 +125,9 @@ export default (cfg) => ({
 
     // ---- indicateur d'enregistrement ----
     get syncLabel() {
+        // Sur mobile : texte court, pour que l'en-tête garde toujours la même hauteur (rien ne se décale sous le doigt).
         if (this.syncState === 'offline') return this.pendingN > 0
-            ? `Hors connexion · ${this.pendingN} réponse${this.pendingN > 1 ? 's' : ''} gardée${this.pendingN > 1 ? 's' : ''} sur cet appareil`
+            ? `Hors connexion · ${this.pendingN} gardée${this.pendingN > 1 ? 's' : ''}${this.isMobile ? '' : ' sur cet appareil'}`
             : 'Hors connexion';
         if (this.syncState === 'saving' || this.pendingN > 0) return 'Enregistrement…';
         return '✓ Réponses enregistrées';

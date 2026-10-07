@@ -3,20 +3,20 @@
 @section('body')
 <div x-data="quiz(@js($config))" class="qcm-touch flex min-h-screen flex-col">
     <header class="sticky top-0 z-20 bg-navy text-white shadow-[0_2px_10px_rgba(8,20,45,0.25)]">
-        <div class="mx-auto flex max-w-[1220px] items-center gap-3 px-4 py-2.5">
+        <div class="mx-auto flex max-w-[1220px] items-center gap-3 px-4 py-1.5 min-[900px]:py-2.5">
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                <div class="truncate text-xs font-semibold uppercase tracking-[0.06em] text-[#c9d6ee]">{{ \App\Models\Setting::get('title') }} · {{ $attempt->typeLabel() }}</div>
+                <div class="hidden truncate text-xs font-semibold uppercase tracking-[0.06em] text-[#c9d6ee] min-[900px]:block">{{ \App\Models\Setting::get('title') }} · {{ $attempt->typeLabel() }}</div>
                 <div class="text-[17px] font-bold">Question <span x-text="cur + 1"></span> / <span x-text="total"></span></div>
-                <div class="text-xs font-semibold" :class="syncTone" role="status" aria-live="polite" x-text="syncLabel"></div>
+                <div class="truncate text-xs font-semibold" :class="syncTone" role="status" aria-live="polite" x-text="syncLabel"></div>
             </div>
             <div role="timer" :aria-label="'Temps restant ' + clock"
-                 class="flex flex-col items-center rounded-[10px] px-3.5 py-1.5"
+                 class="flex flex-col items-center rounded-[10px] px-3 py-1 min-[900px]:px-3.5 min-[900px]:py-1.5"
                  :class="tone === 'danger' ? 'bg-[#dc2626] text-white' : tone === 'warn' ? 'bg-[#f59e0b] text-[#1f1300]' : 'bg-white/10 text-white'">
-                <span class="text-[11px] font-bold uppercase tracking-wide" x-text="timerHint"></span>
+                <span x-show="!isMobile" class="text-[11px] font-bold uppercase tracking-wide" x-text="timerHint"></span>
                 <span class="text-2xl font-extrabold leading-tight tabular-nums" x-text="clock"></span>
             </div>
             <button x-show="isMobile" x-cloak type="button" @click="drawer = true" aria-label="Ouvrir le récapitulatif"
-                    class="min-h-12 cursor-pointer rounded-[10px] border-[1.5px] border-white/50 px-3.5 text-[15px] font-bold">Récap.</button>
+                    class="min-h-11 cursor-pointer rounded-[10px] border-[1.5px] border-white/50 px-3.5 text-[15px] font-bold">Récap.</button>
         </div>
         <div class="h-[5px] bg-white/20"><div class="h-[5px] bg-[#8db8ff]" :style="{ width: ((cur + 1) / total * 100) + '%' }"></div></div>
         {{-- Annulation d'un changement de réponse (superposée : n'ajoute aucun décalage de mise en page sous le doigt) --}}
