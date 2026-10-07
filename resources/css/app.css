@@ -54,3 +54,7 @@
 @utility badge-bad { @apply rounded-full bg-bad-soft px-2.5 py-1 text-[13px] font-extrabold text-bad-ink; }
 @utility badge-open { @apply rounded-full bg-brand-soft px-2.5 py-1 text-[13px] font-extrabold text-navy; }
 @utility panel { @apply rounded-[14px] border border-line bg-white p-4; }
+
+/* Quiz tactile : pas de zoom au double tap, pas de menu ni de sélection de texte sur un appui long des boutons. */
+.qcm-touch { touch-action: manipulation; }
+.qcm-touch button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }

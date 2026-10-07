@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('body')
-<div x-data="quiz(@js($config))" class="flex min-h-screen flex-col">
+<div x-data="quiz(@js($config))" class="qcm-touch flex min-h-screen flex-col">
     <header class="sticky top-0 z-20 bg-navy text-white shadow-[0_2px_10px_rgba(8,20,45,0.25)]">
         <div class="mx-auto flex max-w-[1220px] items-center gap-3 px-4 py-2.5">
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -19,6 +19,11 @@
                     class="min-h-12 cursor-pointer rounded-[10px] border-[1.5px] border-white/50 px-3.5 text-[15px] font-bold">Récap.</button>
         </div>
         <div class="h-[5px] bg-white/20"><div class="h-[5px] bg-[#8db8ff]" :style="{ width: ((cur + 1) / total * 100) + '%' }"></div></div>
+        {{-- Annulation d'un changement de réponse (superposée : n'ajoute aucun décalage de mise en page sous le doigt) --}}
+        <div x-show="undo" x-cloak role="status" class="absolute inset-x-0 top-full flex items-center justify-between gap-3 border-b border-warn bg-[#fff4e0] px-4 py-2 text-[15px] font-semibold text-warn-ink shadow-md">
+            <span>Réponse modifiée</span>
+            <button type="button" @click="undoAnswer()" class="min-h-11 cursor-pointer rounded-[10px] border-2 border-warn bg-white px-4 font-bold text-warn-ink">Annuler le changement</button>
+        </div>
     </header>
 
     <div x-show="syncState === 'offline' && !expired" x-cloak role="alert" class="border-b border-warn bg-[#fff4e0] px-4 py-2 text-center text-sm font-semibold text-warn-ink">
@@ -43,7 +48,7 @@
                 </div>
                 <h2 id="q-title" class="text-[22px] font-bold leading-[1.45] text-pretty" x-text="q.text"></h2>
                 <p x-show="isMulti" class="-mt-1.5 text-[15px] font-bold text-brand">Plusieurs réponses possibles</p>
-                <div role="group" aria-labelledby="q-title" class="flex flex-col gap-2.5">
+                <div role="group" aria-labelledby="q-title" class="flex flex-col gap-3.5">
                     <template x-for="(o, k) in q.options" :key="q.id + '-' + o.id">
                         <button type="button" @click="select(o.id)" :disabled="expired" :aria-pressed="isSel(o.id)"
                                 class="flex min-h-[60px] w-full cursor-pointer items-center gap-3.5 rounded-xl border-2 px-4 py-3 text-left text-[17px] leading-snug text-ink"
@@ -58,10 +63,12 @@
                 </div>
             </div>
 
-            <div class="flex gap-3">
-                <button type="button" @click="go(cur - 1)" :disabled="cur === 0" class="btn-outline min-h-14 flex-1 text-[17px]">← Précédent</button>
+            <div class="mt-2 flex gap-4">
+                <button type="button" @click="go(cur - 1)" :disabled="cur === 0" class="btn-outline min-h-14 w-[35%] flex-none text-[17px]">← Préc.</button>
                 <button x-show="cur < total - 1" type="button" @click="go(cur + 1)" class="btn-primary min-h-14 flex-1 text-[17px]">Suivant →</button>
-                <button x-show="cur === total - 1" x-cloak type="button" @click="confirm = true" class="btn-ok min-h-14 flex-1 text-[17px]">Terminer le QCM</button>
+                {{-- Dernière question : jamais « Terminer » à la place de « Suivant » sur mobile (on passe par le récapitulatif) --}}
+                <button x-show="cur === total - 1 && isMobile" x-cloak type="button" @click="review()" class="btn-primary min-h-14 flex-1 text-[17px]">Relire avant de terminer</button>
+                <button x-show="cur === total - 1 && !isMobile" x-cloak type="button" @click="openConfirm()" class="btn-ok min-h-14 flex-1 text-[17px]">Terminer le QCM</button>
             </div>
         </section>
 
@@ -88,9 +95,10 @@
                x-text="unanswered === 1 ? 'Il reste 1 question sans réponse. Elle comptera 0 point.' : 'Il reste ' + unanswered + ' questions sans réponse. Elles compteront 0 point.'"></p>
             <p x-show="unanswered === 0" class="text-base leading-normal text-[#334155]">Vous avez répondu à toutes les questions.</p>
             <p class="text-[15px] leading-normal text-muted">Après validation, vos réponses ne pourront plus être modifiées.</p>
-            <div class="flex flex-wrap gap-2.5">
-                <button type="button" @click="confirm = false" class="btn-outline min-h-[52px] flex-[1_1_160px] text-base">Revenir au QCM</button>
-                <button type="button" @click="finish('manuel')" :disabled="submitting" class="btn-ok min-h-[52px] flex-[1_1_160px] text-base">Valider définitivement</button>
+            <div class="flex flex-col gap-4">
+                <button type="button" @click="confirm = false" class="btn-primary min-h-[56px] w-full text-base">Revenir au QCM</button>
+                <button type="button" @click="finish('manuel')" :disabled="submitting || confirmWait > 0" class="btn-ok min-h-[52px] w-full text-base"
+                        x-text="confirmWait > 0 ? 'Valider définitivement (' + confirmWait + ')' : 'Valider définitivement'"></button>
             </div>
         </div>
     </div>

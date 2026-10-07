@@ -120,12 +120,12 @@
     "src": "node_modules/@fontsource/public-sans/files/public-sans-vietnamese-800-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-quqNAo7e.css",
+    "file": "assets/app-BlXIBe5a.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-hSHDo82g.js",
+    "file": "assets/app-CAxzeEhv.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

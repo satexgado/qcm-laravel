@@ -9,11 +9,11 @@
         <span class="flex items-center gap-1.5"><span class="size-3.5 rounded border-2 border-[#9aa8bf] bg-white"></span>Non répondue</span>
         <span class="flex items-center gap-1.5"><span class="size-3.5 rounded border-2 border-warn bg-warn-soft"></span>À revoir</span>
     </div>
-    <div class="grid grid-cols-5 gap-2">
+    <div class="grid grid-cols-5 gap-2.5">
         <template x-for="(r, i) in questions" :key="r.id">
             <button type="button" @click="go(i)"
                     :aria-label="'Question ' + (i + 1) + ' : ' + (flags[r.id] ? 'à revoir' : has(r) ? 'répondue' : 'non répondue') + (i === cur ? ' (question actuelle)' : '')"
-                    class="h-11 cursor-pointer rounded-lg border-2 text-[15px] font-bold"
+                    class="h-12 cursor-pointer rounded-lg border-2 text-[15px] font-bold"
                     :class="[
                         flags[r.id] ? 'border-warn bg-warn-soft text-warn-ink' : has(r) ? 'border-brand bg-brand text-white' : 'border-[#9aa8bf] bg-white text-ink',
                         i === cur ? 'shadow-[0_0_0_3px_#7fb2ff]' : ''
@@ -35,6 +35,6 @@
         </button>
     </template>
 </div>
-<div class="border-t border-[#e5eaf2] p-4">
-    <button type="button" @click="confirm = true; drawer = false" class="btn-ok min-h-[52px] w-full text-base">Terminer le QCM</button>
+<div class="border-t-2 border-[#e5eaf2] px-4 pb-4 pt-6">
+    <button type="button" @click="openConfirm()" class="btn-ok min-h-[52px] w-full text-base">Terminer le QCM</button>
 </div>

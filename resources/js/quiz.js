@@ -7,6 +7,7 @@
 import {
     restore, recordAnswer, recordFlag, recordPos, pendingCount, takeBatch, ack, reconcile, clockOffset, backoff, serialize,
 } from './sync';
+import { makeGate, undoFor } from './guard';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -37,8 +38,11 @@ export default (cfg) => ({
     syncState: 'saved',           // saved | saving | offline
     pendingN: 0,
     failures: 0,
+    undo: null,                   // { q, prev } : dernière réponse modifiée, annulable pendant 5 s
+    confirmWait: 0,               // compte à rebours avant que « Valider définitivement » soit actif
 
     init() {
+        this._navGate = makeGate(400);   // un double tap ne doit jamais faire sauter deux questions
         const key = 'qcm:a:' + cfg.token;
         this._key = key;
         // État du serveur + modifications locales jamais confirmées (page rechargée hors ligne, onglet fermé…)
@@ -67,6 +71,15 @@ export default (cfg) => ({
             if (!this.finished && pendingCount(this._st) > 0) { e.preventDefault(); e.returnValue = ''; }
         });
         window.addEventListener('pagehide', () => this.flushOnLeave());
+        // Bouton « Retour » du téléphone / geste de bord : on reste sur le test (la fermeture d'onglet reste possible).
+        try {
+            history.pushState({ qcm: 1 }, '');
+            window.addEventListener('popstate', () => {
+                if (this.finished) return;
+                try { history.pushState({ qcm: 1 }, ''); } catch { /* sans importance */ }
+                this.flash('Pour quitter le test, utilisez « Terminer le QCM ». Vos réponses sont enregistrées.');
+            });
+        } catch { /* historique indisponible */ }
 
         this.tick();
         if (pendingCount(this._st) > 0 || this._st.posDirty) this.sync(true);   // renvoie ce qui n'avait pas pu partir
@@ -139,6 +152,7 @@ export default (cfg) => ({
 
     go(i) {
         if (i < 0 || i >= this.total) return;
+        if (!this._navGate()) return;
         this.cur = i;
         this.drawer = false;
         recordPos(this._st, i);
@@ -157,12 +171,39 @@ export default (cfg) => ({
         if (this.expired || this.finished) return;
         const q = this.q;
         let cur = this.answers[q.id] || [];
+        const before = cur;
         cur = q.type === 'm' ? (cur.includes(optId) ? cur.filter((x) => x !== optId) : [...cur, optId]) : [optId];
+        // Réponse déjà donnée puis modifiée : proposer d'annuler (un tap involontaire ne doit pas écraser une bonne réponse).
+        const u = undoFor(q.id, before, cur);
+        if (u) { this.undo = u; clearTimeout(this._undoT); this._undoT = setTimeout(() => (this.undo = null), 5000); } else if (this.undo && this.undo.q !== q.id) { this.undo = null; }
+        try { navigator.vibrate?.(10); } catch { /* non pris en charge */ }
         recordAnswer(this._st, q.id, cur, this.ts());
         this.refresh();
         this.save();
         this.scheduleSync(300);
     },
+    /** Restaure la réponse d'avant le dernier changement (nouvel horodatage : elle l'emporte sur le changement). */
+    undoAnswer() {
+        const u = this.undo;
+        this.undo = null;
+        clearTimeout(this._undoT);
+        if (!u || this.expired || this.finished) return;
+        recordAnswer(this._st, u.q, u.prev, this.ts());
+        this.refresh();
+        this.save();
+        this.scheduleSync(300);
+    },
+    /** Ouvre la fenêtre de fin de test ; « Valider définitivement » n'est actif qu'après 1,5 s (un double tap ne peut pas valider). */
+    openConfirm() {
+        this.drawer = false;
+        this.confirm = true;
+        this.confirmWait = 2;
+        clearTimeout(this._cw1); clearTimeout(this._cw2);
+        this._cw1 = setTimeout(() => (this.confirmWait = 1), 750);
+        this._cw2 = setTimeout(() => (this.confirmWait = 0), 1500);
+    },
+    /** Fin de test sur mobile : jamais à la place de « Suivant » ; on passe par le récapitulatif. */
+    review() { this.drawer = true; },
     toggleFlag() {
         if (this.expired || this.finished) return;
         const q = this.q;
@@ -246,6 +287,7 @@ export default (cfg) => ({
     /** Validation : les dernières modifications en attente partent AVEC la validation (rien n'est perdu entre les deux). */
     async finish(mode) {
         if (this.submitting || this.finished) return;
+        if (mode === 'manuel' && this.confirmWait > 0) return;
         this.submitting = true;
         this.confirm = false;
         clearTimeout(this._syncT);
