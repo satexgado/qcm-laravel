@@ -1,0 +1,39 @@
+; php.ini DÉDIÉ au QCM (utilisé par Apache ET par les commandes artisan lancées par le script).
+; Volontairement minimal : pas de Xdebug (il ralentit PHP), seulement les extensions nécessaires.
+[PHP]
+extension_dir="{{PHP_DIR}}/ext"
+
+extension=curl
+extension=fileinfo
+extension=gd
+extension=intl
+extension=mbstring
+extension=openssl
+extension=pdo_sqlite
+extension=sqlite3
+extension=sockets
+extension=zip
+
+zend_extension="{{PHP_DIR}}/ext/php_opcache.dll"
+opcache.enable=1
+opcache.enable_cli=0
+opcache.memory_consumption=192
+opcache.interned_strings_buffer=16
+opcache.max_accelerated_files=20000
+; Le code ne change pas pendant une session : pas de revérification des fichiers à chaque requête (le script relance Apache à chaque démarrage).
+opcache.validate_timestamps=0
+opcache.jit=disable
+
+memory_limit=256M
+max_execution_time=60
+upload_max_filesize=64M
+post_max_size=70M
+realpath_cache_size=4096k
+realpath_cache_ttl=600
+
+expose_php=Off
+display_errors=Off
+display_startup_errors=Off
+log_errors=On
+error_log="{{LOGS}}/php-error.log"
+date.timezone="Africa/Dakar"

@@ -1,0 +1,82 @@
+# Configuration Apache DÉDIÉE au QCM (instance séparée de WAMP : autre port, autre config, autre php.ini).
+# Les {{...}} sont remplacés par le script de lancement. Ne modifiez pas ce fichier à la main : modifiez le modèle.
+
+Define SRVROOT "{{APACHE_DIR}}"
+ServerRoot "${SRVROOT}"
+Listen 0.0.0.0:{{PORT}}
+PidFile "{{RUNTIME}}/httpd.pid"
+ServerName localhost:{{PORT}}
+ServerTokens Prod
+ServerSignature Off
+
+LoadModule alias_module modules/mod_alias.so
+LoadModule authz_core_module modules/mod_authz_core.so
+LoadModule authz_host_module modules/mod_authz_host.so
+LoadModule deflate_module modules/mod_deflate.so
+LoadModule dir_module modules/mod_dir.so
+LoadModule env_module modules/mod_env.so
+LoadModule expires_module modules/mod_expires.so
+LoadModule filter_module modules/mod_filter.so
+LoadModule headers_module modules/mod_headers.so
+LoadModule log_config_module modules/mod_log_config.so
+LoadModule mime_module modules/mod_mime.so
+LoadModule rewrite_module modules/mod_rewrite.so
+LoadModule setenvif_module modules/mod_setenvif.so
+# IMPORTANT : WAMP copie le php8ts.dll de SA version PHP active dans le dossier bin d'Apache. On charge donc explicitement
+# celui de la version choisie AVANT le module, sinon Apache plante (mélange de versions de PHP).
+LoadFile "{{PHP_DIR}}/php8ts.dll"
+LoadModule php_module "{{PHP_DIR}}/php8apache2_4.dll"
+
+# --- Charge : ~200 threads dans un seul processus (Windows) ---
+<IfModule mpm_winnt_module>
+    ThreadsPerChild 200
+    MaxConnectionsPerChild 0
+</IfModule>
+Timeout 60
+# Connexions persistantes courtes : sinon chaque téléphone « garde » un thread inutilement.
+KeepAlive On
+KeepAliveTimeout 4
+MaxKeepAliveRequests 200
+AcceptFilter http none
+HostnameLookups Off
+LimitRequestBody 67108864
+
+# --- Journaux (le journal d'accès est volontairement désactivé : il coûte cher avec 100 téléphones) ---
+ErrorLog "{{LOGS}}/apache-error.log"
+LogLevel warn
+
+# --- Application Laravel ---
+DocumentRoot "{{DOCROOT}}"
+<Directory />
+    AllowOverride None
+    Require all denied
+</Directory>
+<Directory "{{DOCROOT}}">
+    Options -Indexes +FollowSymLinks
+    AllowOverride None
+    Require all granted
+
+    # Équivalent du .htaccess de Laravel, intégré ici (évite de relire .htaccess à chaque requête).
+    RewriteEngine On
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</Directory>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+DirectoryIndex index.php
+AddType application/x-httpd-php .php
+TypesConfig "${SRVROOT}/conf/mime.types"
+
+# Assets compilés (noms hachés par Vite) : cache long côté téléphone → très peu de requêtes pendant la session.
+<LocationMatch "^/build/">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+</LocationMatch>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+
+# PHP : php.ini dédié (sans Xdebug), fourni par le script de lancement.
+PHPIniDir "{{RUNTIME}}"
+SetEnv QCM_RUNTIME apache
