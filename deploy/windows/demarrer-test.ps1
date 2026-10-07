@@ -10,7 +10,9 @@ param(
     [string]$WampDir = 'C:\wamp64',
     [int]$Port = 0,
     [switch]$Stop,
-    [switch]$NoTest
+    [switch]$NoTest,
+    [string[]]$EnvVar = @(),   # ex. -EnvVar 'SESSION_DRIVER=database','APP_DEBUG=true' (prioritaires sur .env) : sert à comparer des profils
+    [switch]$Optimize          # met configuration, routes et vues en cache avant de démarrer (évite la relecture de .env à chaque requête)
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\common.ps1"
@@ -23,6 +25,8 @@ if ($Stop) {
         if ($p) { & taskkill.exe /PID $p /T /F | Out-Null }
         [IO.File]::Delete($pidFile)
         Write-Host 'Apache dédié arrêté.' -ForegroundColor Green
+        # Enlève les caches (sinon php artisan test ou une modification de code utiliseraient d'anciennes routes)
+        try { $w = Find-Wamp $WampDir; Invoke-QcmArtisan $w @('optimize:clear') | Out-Null } catch {}
     } else { Write-Host "Rien à arrêter (pas de fichier $pidFile)." }
     return
 }
@@ -51,6 +55,8 @@ Write-Host 'Configuration Apache : Syntax OK' -ForegroundColor Green
 # 2) Démarrage (fenêtre masquée) - le fichier .pid du lanceur sert à l'arrêt
 #    Le dossier de PHP passe en tête du PATH du processus : ses DLL (openssl, sqlite, icu...) doivent être celles de CETTE version.
 $env:PATH = "$($wamp.PhpDir);$env:PATH"
+foreach ($kv in $EnvVar) { $k, $v = $kv -split '=', 2; [Environment]::SetEnvironmentVariable($k, $v, 'Process'); Write-Host ('Variable : {0}={1}' -f $k, $v) }
+if ($Optimize) { Write-Host 'Mise en cache de la configuration, des routes et des vues...'; Invoke-QcmArtisan $wamp @('config:cache') | Out-Null; Invoke-QcmArtisan $wamp @('route:cache') | Out-Null; Invoke-QcmArtisan $wamp @('view:cache') | Out-Null }
 $proc = Start-Process -FilePath $wamp.HttpdExe -ArgumentList @('-f', "`"$conf`"", '-d', "`"$($wamp.ApacheDir)`"") `
     -WorkingDirectory $script:Project -WindowStyle Hidden -PassThru
 Set-Content -Path $pidFile -Value $proc.Id

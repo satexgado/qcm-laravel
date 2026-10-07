@@ -37,7 +37,10 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => 5000,
+            'busy_timeout' => 10000,
+            // IMMEDIATE : le verrou d'écriture est pris dès BEGIN. En mode par défaut (DEFERRED), une transaction qui lit puis écrit
+            // échoue AU PREMIER CONFLIT avec « database is locked » sans attendre busy_timeout (mesuré à 30-60 participants).
+            'transaction_mode' => env('DB_TRANSACTION_MODE', 'IMMEDIATE'),
             'journal_mode' => 'WAL',
             'synchronous' => 'NORMAL',
         ],

@@ -13,7 +13,7 @@ function Write-Utf8NoBom([string]$Path, [string]$Text) {
 # Chemin Windows -> chemin avec « / » (attendu par Apache et php.ini)
 function ConvertTo-Fwd([string]$Path) { return ($Path -replace '\\', '/') }
 
-# Retrouve Apache et PHP dans WAMP (PHP 8.3 de préférence = version de production, sinon 8.4).
+# Retrouve Apache et PHP dans WAMP. PHP 8.4 de préférence : sous PHP < 8.4, Laravel ignore 'transaction_mode' => 'IMMEDIATE' pour SQLite\n# et les écritures simultanées échouent avec « database is locked » (mesuré). PHP 8.3 reste un repli (avec avertissement).
 function Find-Wamp([string]$WampDir = 'C:\wamp64') {
     if (-not (Test-Path (Join-Path $WampDir 'bin\apache'))) {
         throw "WAMP introuvable dans '$WampDir'. Indiquez son dossier avec -WampDir (ex. -WampDir D:\wamp64)."
@@ -22,7 +22,7 @@ function Find-Wamp([string]$WampDir = 'C:\wamp64') {
     if (-not $apache -or -not (Test-Path (Join-Path $apache.FullName 'bin\httpd.exe'))) { throw "Apache introuvable dans WAMP ($WampDir)." }
 
     $php = $null
-    foreach ($v in 'php8.3*', 'php8.4*') {
+    foreach ($v in 'php8.4*', 'php8.3*') {
         $php = Get-ChildItem (Join-Path $WampDir 'bin\php') -Directory -Filter $v -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1
         if ($php -and (Test-Path (Join-Path $php.FullName 'php8apache2_4.dll'))) { break } else { $php = $null }
     }
@@ -101,4 +101,13 @@ function New-QcmConfig($Wamp, [int]$Port) {
         Write-Utf8NoBom (Join-Path $script:Runtime $pair[1]) $text
     }
     return (Join-Path $script:Runtime 'httpd-qcm.conf')
+}
+
+# Lance une commande artisan avec le PHP choisi et le php.ini dédié (sans Xdebug). Retourne la sortie texte.
+function Invoke-QcmArtisan($Wamp, [string[]]$Arguments) {
+    $ini = Join-Path $script:Runtime 'php.ini'
+    if (-not (Test-Path $ini)) { New-QcmConfig $Wamp 0 | Out-Null }   # génère php.ini si besoin
+    $oldPath = $env:PATH; $env:PATH = "$($Wamp.PhpDir);$env:PATH"
+    try { return (& $Wamp.PhpExe -c $ini (Join-Path $script:Project 'artisan') @Arguments 2>&1 | Out-String) }
+    finally { $env:PATH = $oldPath }
 }

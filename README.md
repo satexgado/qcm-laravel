@@ -47,3 +47,17 @@ Mises à jour de la banque : modifier `database/seeders/data/questions.json` pui
 - `app/Http/Controllers/` : parcours candidat (`ParticipantController`, `AttemptController`) et `Admin/*` (résultats, stats, banque, réglages, export).
 - `resources/js/quiz.js` : composant Alpine du QCM (chrono basé sur l'heure serveur, autosauvegarde, récap, raccourcis ←/→).
 - Sécurité : limitation des essais de code personnel (8 erreurs / 5 min / IP) et des démarrages d'entraînement (30 / 10 min / IP) et de la connexion formateur (5 / 5 min), tentative accessible uniquement depuis la session qui l'a démarrée (jeton ULID), en-têtes de sécurité, `no-store` sur les pages de tentative/admin, neutralisation des formules Excel.
+
+## Réseau local (salle de formation, sans internet)
+
+Profil de configuration : `.env.example` (sessions/cache en fichiers, `APP_DEBUG=false`, transactions SQLite `IMMEDIATE`).
+**PHP ≥ 8.4 obligatoire pour le serveur de salle** : sous PHP 8.3, Laravel ignore `transaction_mode` et les écritures simultanées échouent avec « database is locked » (voir `docs/charge-phase1.md`).
+
+Test de charge (sur un serveur réellement démarré, hors session réelle) :
+
+```bash
+php artisan qcm:loadtest --url=http://192.168.1.8:8080 --users=100 --scenario=all
+```
+
+Scénarios : `steady` (régime établi), `start-burst` (100 démarrages en 5 s), `submit-burst` (100 validations en 3 s). Le rapport est enregistré dans `storage/app/loadtest/`.
+Serveur de test Windows (Apache de WAMP) : `deploy/windows/demarrer-test.ps1 -Optimize` (la config en cache est retirée à l'arrêt, `-Stop`, car elle fausserait les tests).
