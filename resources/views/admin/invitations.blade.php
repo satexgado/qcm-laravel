@@ -149,23 +149,30 @@
 {{ $invitations->links() }}
 
 {{-- Fenêtre QR (styles en ligne : aucune nouvelle classe Tailwind à compiler) --}}
+<style>
+    .qr-box { width: min(260px, 38vh); min-width: 200px; max-width: 100%; }
+    .qr-box svg { display: block; width: 100%; height: auto; }   {{-- le SVG est généré en 360 px fixes : on le met à l'échelle --}}
+</style>
 <div x-show="open" x-cloak @keydown.escape.window="open = false" @click.self="open = false" role="dialog" aria-modal="true" aria-label="QR code du participant"
-     style="position:fixed;inset:0;z-index:60;background:rgba(15,31,61,.6);padding:16px;overflow:auto">
-  <div style="min-height:100%;display:flex;align-items:center;justify-content:center" @click.self="open = false">
-    <div class="panel flex flex-col items-center gap-3 text-center" style="max-width:420px;width:100%">
-        <template x-if="err"><div role="alert" class="field-err" x-text="err"></div></template>
-        <template x-if="!d && !err"><div class="text-muted">Chargement…</div></template>
-        <template x-if="d">
-            <div class="flex flex-col items-center gap-3">
-                <div><div class="text-lg font-extrabold text-navy" x-text="d.name"></div><div class="text-sm text-muted" x-text="d.type"></div></div>
-                <div x-show="d.svg" x-html="d.svg" style="width:280px;max-width:100%" aria-label="QR code personnel"></div>
-                <div x-show="!d.url" class="field-err">Aucun QR possible : adresse réseau du PC introuvable ou convocation terminée. Utilisez le code ci-dessous.</div>
-                <code class="rounded-md bg-[#f3f6fb] px-2 py-1 font-mono text-[17px] font-bold tracking-widest" x-text="d.code"></code>
-                <div class="break-all text-xs text-muted" x-show="d.url" x-text="d.url"></div>
-                <p class="text-xs leading-snug text-muted">Le QR contient l'adresse actuelle du PC. Si elle change, réimprimez : le code manuel reste valable.</p>
-            </div>
-        </template>
-        <div class="flex gap-2">
+     style="position:fixed;inset:0;z-index:60;background:rgba(15,31,61,.6);padding:16px">
+  <div style="height:100%;display:flex;align-items:center;justify-content:center" @click.self="open = false">
+    <div class="panel text-center" style="max-width:420px;width:100%;max-height:100%;display:flex;flex-direction:column;padding:0;overflow:hidden">
+        {{-- Contenu défilant ; les boutons restent toujours visibles en bas --}}
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 16px 8px" class="flex flex-col items-center gap-2.5">
+            <template x-if="err"><div role="alert" class="field-err" x-text="err"></div></template>
+            <template x-if="!d && !err"><div class="text-muted">Chargement…</div></template>
+            <template x-if="d">
+                <div class="flex w-full flex-col items-center gap-2.5">
+                    <div><div class="text-lg font-extrabold text-navy" x-text="d.name"></div><div class="text-sm text-muted" x-text="d.type"></div></div>
+                    <div x-show="d.svg" x-html="d.svg" class="qr-box" aria-label="QR code personnel"></div>
+                    <div x-show="!d.url" class="field-err">Aucun QR possible : adresse réseau du PC introuvable ou convocation terminée. Utilisez le code ci-dessous.</div>
+                    <code class="rounded-md bg-[#f3f6fb] px-2 py-1 font-mono text-[17px] font-bold tracking-widest" x-text="d.code"></code>
+                    <div class="break-all text-xs text-muted" x-show="d.url" x-text="d.url"></div>
+                    <p class="text-xs leading-snug text-muted">Le QR contient l'adresse actuelle du PC. Si elle change, réimprimez : le code manuel reste valable.</p>
+                </div>
+            </template>
+        </div>
+        <div class="flex justify-center gap-2" style="flex:none;padding:10px 16px;border-top:1px solid #e5eaf2;background:#fff">
             <a x-show="d && d.url" :href="'{{ route('admin.invitations.cards') }}?ids=' + (d ? d.id : '')" target="_blank" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">Imprimer la carte</a>
             <button type="button" class="btn btn-sm border-[1.5px] border-[#c5cfdf] bg-white text-muted" @click="open = false">Fermer</button>
         </div>
