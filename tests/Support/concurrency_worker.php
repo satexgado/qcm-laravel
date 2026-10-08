@@ -18,6 +18,14 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
+// Garde-fou : ce script CRÉE des questions, un thème et des tentatives. Si la configuration est en cache (serveur QCM lancé),
+// Laravel ignore DB_DATABASE et il écrirait dans la VRAIE base : on refuse, sauf si la base visée est bien celle demandée.
+$target = getenv('DB_DATABASE');
+if ($app->configurationIsCached() || ! $target || realpath((string) config('database.connections.sqlite.database')) !== realpath($target)) {
+    fwrite(STDERR, "REFUS : la base visée n'est pas celle du test (configuration en cache ?). Arrêtez le QCM (Arreter le QCM.bat) avant les tests.\n");
+    exit(2);
+}
+
 $mode = $argv[1] ?? '';
 
 if ($mode === 'prepare') {
