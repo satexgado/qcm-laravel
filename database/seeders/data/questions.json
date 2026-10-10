@@ -388,7 +388,7 @@
    "type": "u",
    "theme": "Histoire et valeurs de la JCI",
    "text": "Quel est le slogan historique de la JCI ?",
-   "explanation": "« Developing leaders for a changing world » : « Développer des leaders pour un monde en mutation ». Depuis la charte 2026, la signature de marque est « Become the Change ». Be Prepared = scouts, Service Above Self = Rotary, We Serve = Lions Club.",
+   "explanation": "« Developing leaders for a changing world » : « Développer des leaders pour un monde en mutation ». Depuis la charte 2026, la signature de marque est « Become the Change ».",
    "source": "Vérifié en ligne : site JCI international + JCI Philippines + JCI Malte + support CESAG",
    "options": [
     {
@@ -396,15 +396,15 @@
      "correct": true
     },
     {
-     "label": "Be Prepared",
+     "label": "Former des citoyens pour une Afrique qui avance",
      "correct": false
     },
     {
-     "label": "Service Above Self",
+     "label": "Unir la jeunesse pour bâtir un avenir commun",
      "correct": false
     },
     {
-     "label": "We Serve",
+     "label": "Servir la communauté avant ses propres intérêts",
      "correct": false
     }
    ]
@@ -628,15 +628,15 @@
      "correct": true
     },
     {
-     "label": "Être le principal réseau mondial de jeunes leaders",
+     "label": "Être le principal réseau mondial de jeunes leaders engagés pour un monde plus juste et plus prospère",
      "correct": false
     },
     {
-     "label": "Défendre les intérêts économiques des entreprises membres",
+     "label": "Rassembler les jeunes entrepreneurs du monde entier pour développer les échanges économiques entre nations",
      "correct": false
     },
     {
-     "label": "Former les futurs responsables politiques",
+     "label": "Former les jeunes aux responsabilités publiques afin qu'ils deviennent les décideurs de demain",
      "correct": false
     }
    ]
@@ -690,7 +690,7 @@
    "type": "m",
    "theme": "Mission, vision et domaines d'opportunité",
    "text": "Quels sont les quatre domaines d'opportunité de la JCI ?",
-   "explanation": "Les quatre domaines sont : individuel, communauté, affaires et international. Le divertissement n'en fait pas partie.",
+   "explanation": "Les quatre domaines sont : développement individuel, impact communautaire, affaires et entrepreneuriat, coopération internationale. « Éducation et formation » et « Croissance et développement » n'en font pas partie.",
    "source": "Vérifié en ligne : JCI USA + site JCI international + support Gestion de projet",
    "options": [
     {
@@ -710,7 +710,11 @@
      "correct": true
     },
     {
-     "label": "Divertissement",
+     "label": "Éducation et formation",
+     "correct": false
+    },
+    {
+     "label": "Croissance et développement",
      "correct": false
     }
    ]
@@ -758,15 +762,15 @@
      "correct": true
     },
     {
-     "label": "collecter des fonds pour l'organisation",
+     "label": "accompagner les membres dans leur recherche d'emploi",
      "correct": false
     },
     {
-     "label": "organiser des voyages entre membres",
+     "label": "renforcer la cohésion entre les membres par des activités",
      "correct": false
     },
     {
-     "label": "recruter le plus grand nombre de membres",
+     "label": "former les membres aux métiers de l'entrepreneuriat",
      "correct": false
     }
    ]
@@ -784,15 +788,15 @@
      "correct": true
     },
     {
-     "label": "organiser des activités réservées aux membres",
+     "label": "organiser des actions de solidarité ponctuelles au profit des membres",
      "correct": false
     },
     {
-     "label": "offrir des cadeaux aux autorités locales",
+     "label": "financer les projets des collectivités locales grâce aux cotisations",
      "correct": false
     },
     {
-     "label": "participer aux campagnes électorales locales",
+     "label": "représenter la jeunesse auprès des autorités locales et nationales",
      "correct": false
     }
    ]
@@ -810,15 +814,15 @@
      "correct": true
     },
     {
-     "label": "d'obtenir plus facilement un visa",
+     "label": "de participer en priorité aux missions des agences des Nations unies",
      "correct": false
     },
     {
-     "label": "de travailler pour les Nations unies",
+     "label": "d'obtenir des bourses d'études dans les pays membres de la JCI",
      "correct": false
     },
     {
-     "label": "de voter pour le président de leur pays",
+     "label": "de représenter officiellement leur pays dans les sommets internationaux",
      "correct": false
     }
    ]
@@ -836,15 +840,15 @@
      "correct": true
     },
     {
-     "label": "des prêts bancaires garantis par la JCI",
+     "label": "un accès privilégié aux financements et aux prêts accordés par des banques partenaires",
      "correct": false
     },
     {
-     "label": "un emploi dans une entreprise partenaire",
+     "label": "des contrats réservés auprès des entreprises qui soutiennent l'organisation",
      "correct": false
     },
     {
-     "label": "une exonération d'impôts",
+     "label": "un accompagnement juridique et fiscal gratuit pour créer leur propre entreprise",
      "correct": false
     }
    ]
@@ -880,15 +884,15 @@
      "correct": true
     },
     {
-     "label": "vote à toutes les élections",
+     "label": "participe à toutes les élections et encourage ses proches à voter",
      "correct": false
     },
     {
-     "label": "occupe un poste électif",
+     "label": "occupe une fonction élective au sein d'une association ou d'une collectivité",
      "correct": false
     },
     {
-     "label": "est membre d'au moins deux associations",
+     "label": "consacre une partie de ses revenus à des œuvres de bienfaisance",
      "correct": false
     }
    ]
@@ -980,15 +984,15 @@
      "correct": true
     },
     {
-     "label": "Délivrer des diplômes universitaires",
+     "label": "Délivrer des certificats reconnus par l'État pour faciliter l'accès à l'emploi",
      "correct": false
     },
     {
-     "label": "Préparer les membres aux concours administratifs",
+     "label": "Préparer les membres à occuper des postes de direction dans les entreprises",
      "correct": false
     },
     {
-     "label": "Sélectionner les futurs salariés de la JCI",
+     "label": "Sélectionner les membres qui pourront représenter l'OL au niveau national",
      "correct": false
     }
    ]
@@ -1024,15 +1028,15 @@
      "correct": true
     },
     {
-     "label": "En finançant des partis politiques",
+     "label": "En finançant directement les projets des associations partenaires",
      "correct": false
     },
     {
-     "label": "En se substituant aux services de l'État",
+     "label": "En plaidant auprès des gouvernements pour l'adoption de lois",
      "correct": false
     },
     {
-     "label": "En distribuant uniquement des dons",
+     "label": "En mobilisant des dons pour soutenir les populations vulnérables",
      "correct": false
     }
    ]
@@ -1080,15 +1084,15 @@
      "correct": true
     },
     {
-     "label": "Les objectifs commerciaux de l'OMC",
+     "label": "Les objectifs de l'Agenda 2063 de l'Union africaine",
      "correct": false
     },
     {
-     "label": "Les critères de convergence d'une union monétaire",
+     "label": "Les objectifs de la Déclaration de Paris sur l'aide",
      "correct": false
     },
     {
-     "label": "Les objectifs budgétaires du FMI",
+     "label": "Les priorités de développement fixées par l'UNESCO",
      "correct": false
     }
    ]
@@ -1124,15 +1128,15 @@
      "correct": true
     },
     {
-     "label": "Un club de loisirs pour jeunes cadres",
+     "label": "Une association internationale de jeunes cadres et entrepreneurs qui organisent des rencontres d'affaires et de réseautage",
      "correct": false
     },
     {
-     "label": "Un mouvement politique de jeunes",
+     "label": "Une organisation de jeunesse rattachée aux chambres de commerce, qui forme les futurs responsables économiques",
      "correct": false
     },
     {
-     "label": "Une organisation réservée aux chefs d'entreprise",
+     "label": "Un mouvement international de jeunes bénévoles qui collecte des fonds pour des œuvres humanitaires",
      "correct": false
     }
    ]
@@ -1294,15 +1298,15 @@
      "correct": true
     },
     {
-     "label": "Europe",
+     "label": "Afrique et Europe du Sud",
      "correct": false
     },
     {
-     "label": "Amériques",
+     "label": "Afrique de l'Ouest et Centrale",
      "correct": false
     },
     {
-     "label": "Asie-Pacifique",
+     "label": "Europe, Afrique et Méditerranée",
      "correct": false
     }
    ]
@@ -1346,15 +1350,15 @@
      "correct": true
     },
     {
-     "label": "Une commission de l'organisation nationale",
+     "label": "La commission de l'organisation nationale chargée de coordonner les projets d'une région",
      "correct": false
     },
     {
-     "label": "Le bureau de la JCI mondiale",
+     "label": "Le bureau régional de la JCI mondiale qui représente l'organisation dans une ville",
      "correct": false
     },
     {
-     "label": "Un comité de zone",
+     "label": "Le comité qui regroupe les présidents de plusieurs organisations d'une même zone",
      "correct": false
     }
    ]
@@ -1372,15 +1376,15 @@
      "correct": true
     },
     {
-     "label": "L'OL universitaire n'a pas de comité directeur",
+     "label": "L'OL universitaire dépend de l'administration de son université et non de l'organisation nationale",
      "correct": false
     },
     {
-     "label": "L'OL universitaire n'est pas soumise à la constitution",
+     "label": "L'OL universitaire ne peut pas présenter de candidats aux postes du comité directeur national",
      "correct": false
     },
     {
-     "label": "L'OL universitaire ne paie aucune cotisation",
+     "label": "L'OL universitaire est dispensée de cotisation nationale car ses membres sont des étudiants",
      "correct": false
     }
    ]
@@ -1442,15 +1446,15 @@
      "correct": true
     },
     {
-     "label": "Le Président mondial de la JCI",
+     "label": "Le Président de zone, avec les présidents nationaux",
      "correct": false
     },
     {
-     "label": "Le président de la zone",
+     "label": "Le Président du Sénat national, avec les sénateurs",
      "correct": false
     },
     {
-     "label": "Le plus ancien des présidents locaux",
+     "label": "Le Conseil national, avec les présidents des OL",
      "correct": false
     }
    ]
@@ -1512,15 +1516,15 @@
      "correct": true
     },
     {
-     "label": "La fusion de deux OL en une seule",
+     "label": "Un rapprochement entre deux OL d'une même ville qui décident de fusionner leurs comités directeurs",
      "correct": false
     },
     {
-     "label": "Le transfert des membres d'une OL vers une autre",
+     "label": "Un programme par lequel une OL expérimentée parraine une nouvelle OL jusqu'à son affiliation",
      "correct": false
     },
     {
-     "label": "L'obligation pour deux OL de tenir leurs réunions ensemble",
+     "label": "Un échange de membres entre deux OL pour permettre aux postulants de compléter leur formation",
      "correct": false
     }
    ]
@@ -1582,15 +1586,15 @@
      "correct": true
     },
     {
-     "label": "Une réunion du comité exécutif local",
+     "label": "Une réunion annuelle des présidents nationaux avec le Président mondial",
      "correct": false
     },
     {
-     "label": "Une réunion de quartier entre membres",
+     "label": "Une formation régionale réservée aux membres des comités directeurs",
      "correct": false
     },
     {
-     "label": "Une formation réservée aux présidents nationaux",
+     "label": "Une assemblée des organisations locales d'un même pays pour élire leur bureau",
      "correct": false
     }
    ]
@@ -1638,15 +1642,15 @@
      "correct": true
     },
     {
-     "label": "Élire les présidents locaux",
+     "label": "Élire chaque année le Président mondial et les membres du comité directeur mondial",
      "correct": false
     },
     {
-     "label": "Rédiger les constitutions des organisations locales",
+     "label": "Rédiger et faire appliquer la constitution de chaque organisation locale",
      "correct": false
     },
     {
-     "label": "Encaisser directement les cotisations des membres",
+     "label": "Collecter directement les cotisations de tous les membres de la JCI",
      "correct": false
     }
    ]
@@ -1682,15 +1686,15 @@
      "correct": true
     },
     {
-     "label": "L'assemblée de tous les membres",
+     "label": "L'assemblée de tous les membres actifs, qui prend les décisions importantes de l'OL",
      "correct": false
     },
     {
-     "label": "Le groupe des sénateurs de l'OL",
+     "label": "Le groupe des anciens présidents et sénateurs qui conseille l'OL sur ses orientations",
      "correct": false
     },
     {
-     "label": "L'équipe de la zone",
+     "label": "L'équipe nommée par l'organisation nationale pour superviser les activités de l'OL",
      "correct": false
     }
    ]
@@ -1708,15 +1712,15 @@
      "correct": true
     },
     {
-     "label": "L'ensemble des membres de l'OL",
+     "label": "L'organe chargé de contrôler les comptes de l'OL et de les présenter à l'assemblée générale",
      "correct": false
     },
     {
-     "label": "L'organe de contrôle des comptes",
+     "label": "Le comité des anciens présidents qui veille au respect de la constitution et des valeurs",
      "correct": false
     },
     {
-     "label": "Un comité d'anciens présidents",
+     "label": "L'ensemble des directeurs de commission qui pilotent les projets de l'année",
      "correct": false
     }
    ]
@@ -1782,15 +1786,15 @@
      "correct": true
     },
     {
-     "label": "Pour remplacer l'assemblée générale",
+     "label": "Pour adopter le budget et le plan d'action à la place de l'assemblée générale",
      "correct": false
     },
     {
-     "label": "Pour élire le président",
+     "label": "Pour désigner le président lorsque le poste devient vacant en cours de mandat",
      "correct": false
     },
     {
-     "label": "Pour modifier seul la constitution",
+     "label": "Pour modifier la constitution sans attendre la prochaine assemblée générale",
      "correct": false
     }
    ]
@@ -1808,15 +1812,15 @@
      "correct": true
     },
     {
-     "label": "Diriger l'OL à la place du président en exercice",
+     "label": "Diriger l'OL lorsque le président en exercice est absent",
      "correct": false
     },
     {
-     "label": "Contrôler le dépouillement des votes",
+     "label": "Superviser le travail des vice-présidents et des directeurs",
      "correct": false
     },
     {
-     "label": "Gérer la trésorerie",
+     "label": "Contrôler les comptes avant leur présentation à l'AG",
      "correct": false
     }
    ]
@@ -1834,15 +1838,15 @@
      "correct": true
     },
     {
-     "label": "Le Président national",
+     "label": "Le Président local nommé par l'organisation nationale",
      "correct": false
     },
     {
-     "label": "Le parrain le plus ancien",
+     "label": "Le Vice-président exécutif élu par le comité directeur",
      "correct": false
     },
     {
-     "label": "Le trésorier",
+     "label": "Le Président sortant, pendant toute l'année qui suit",
      "correct": false
     }
    ]
@@ -1912,15 +1916,15 @@
      "correct": true
     },
     {
-     "label": "Pour rémunérer le président",
+     "label": "Pour constituer une réserve qui permet de financer seule tous les projets de l'année",
      "correct": false
     },
     {
-     "label": "Pour payer d'éventuelles amendes",
+     "label": "Pour couvrir les frais de déplacement des membres du comité directeur aux événements",
      "correct": false
     },
     {
-     "label": "Ce n'est pas obligatoire",
+     "label": "Pour obtenir l'agrément de l'État, qui exige un montant minimum de cotisations",
      "correct": false
     }
    ]
@@ -1974,15 +1978,15 @@
      "correct": true
     },
     {
-     "label": "À accéder gratuitement aux transports",
+     "label": "À prouver qu'on est à jour de sa cotisation lors des assemblées",
      "correct": false
     },
     {
-     "label": "À servir de carte de vote",
+     "label": "À distinguer les membres du comité directeur des autres membres",
      "correct": false
     },
     {
-     "label": "À remplacer la carte de membre officielle",
+     "label": "À donner accès aux événements internationaux sans inscription",
      "correct": false
     }
    ]
@@ -2018,15 +2022,15 @@
      "correct": true
     },
     {
-     "label": "Un sponsor qui finance sa cotisation",
+     "label": "Un membre du comité directeur qui évalue le postulant lors de son intronisation",
      "correct": false
     },
     {
-     "label": "Le président de l'OL",
+     "label": "Un ancien membre qui prend en charge sa cotisation pendant la première année",
      "correct": false
     },
     {
-     "label": "Un formateur extérieur à la JCI",
+     "label": "Un formateur désigné par l'OL pour lui enseigner la procédure parlementaire",
      "correct": false
     }
    ]
@@ -2088,15 +2092,15 @@
      "correct": true
     },
     {
-     "label": "Pour les sélectionner selon leurs revenus",
+     "label": "Pour vérifier qu'ils ont le niveau requis avant de leur permettre de payer leur cotisation",
      "correct": false
     },
     {
-     "label": "Pour les dispenser de participer aux projets",
+     "label": "Pour les préparer à occuper un poste au comité directeur dès leur première année",
      "correct": false
     },
     {
-     "label": "Pour remplacer l'assemblée générale",
+     "label": "Pour respecter une obligation imposée par l'organisation nationale à chaque OL",
      "correct": false
     }
    ]
@@ -2162,15 +2166,15 @@
      "correct": true
     },
     {
-     "label": "Le postulant paie une cotisation plus élevée",
+     "label": "Le membre actif a plus de deux ans d'ancienneté ; le postulant est membre depuis moins de deux ans",
      "correct": false
     },
     {
-     "label": "Il n'y a aucune différence",
+     "label": "Le membre actif occupe un poste au comité directeur ; le postulant n'exerce aucune responsabilité",
      "correct": false
     },
     {
-     "label": "Le postulant peut être élu président mais pas le membre actif",
+     "label": "Le membre actif a déjà dirigé un projet ; le postulant n'a encore participé à aucun projet",
      "correct": false
     }
    ]
@@ -2188,15 +2192,15 @@
      "correct": true
     },
     {
-     "label": "Avoir assisté à la dernière réunion",
+     "label": "Avoir participé à la majorité des réunions de l'année",
      "correct": false
     },
     {
-     "label": "Avoir parrainé un nouveau membre",
+     "label": "Avoir suivi toutes les formations obligatoires de l'OL",
      "correct": false
     },
     {
-     "label": "Avoir participé à un projet",
+     "label": "Avoir payé au moins la moitié de sa cotisation annuelle",
      "correct": false
     }
    ]
@@ -2232,15 +2236,15 @@
      "correct": true
     },
     {
-     "label": "En attendant que le comité directeur fasse tout",
+     "label": "En assistant à toutes les réunions, même sans prendre de responsabilité",
      "correct": false
     },
     {
-     "label": "En assistant uniquement aux soirées",
+     "label": "En recrutant le plus grand nombre possible de nouveaux postulants",
      "correct": false
     },
     {
-     "label": "En critiquant les responsables en dehors des réunions",
+     "label": "En laissant le comité directeur décider et en suivant ses consignes",
      "correct": false
     }
    ]
@@ -2302,15 +2306,15 @@
      "correct": true
     },
     {
-     "label": "Porter le pins en permanence",
+     "label": "La récitation du Credo au début de chaque réunion",
      "correct": false
     },
     {
-     "label": "Citer le Credo à chaque réunion",
+     "label": "Le port du pins lors de toutes les activités",
      "correct": false
     },
     {
-     "label": "Recruter un maximum de membres",
+     "label": "Le recrutement régulier de nouveaux membres",
      "correct": false
     }
    ]
@@ -2328,15 +2332,15 @@
      "correct": true
     },
     {
-     "label": "Sa candidature est acceptée automatiquement",
+     "label": "Sa candidature est acceptée, mais il ne pourra pas voter lors de l'élection",
      "correct": false
     },
     {
-     "label": "Il doit payer une double cotisation",
+     "label": "Sa candidature est soumise à l'accord préalable du comité directeur sortant",
      "correct": false
     },
     {
-     "label": "Le président décide seul",
+     "label": "Sa candidature est automatiquement rejetée, même s'il paie avant l'élection",
      "correct": false
     }
    ]
@@ -2416,15 +2420,15 @@
      "correct": true
     },
     {
-     "label": "Le règlement intérieur de l'Assemblée nationale",
+     "label": "Le règlement inspiré de l'Assemblée nationale qui fixe la durée et la fréquence des réunions",
      "correct": false
     },
     {
-     "label": "Une procédure judiciaire",
+     "label": "L'ensemble des règles qui permettent au président de diriger seul les débats de l'assemblée",
      "correct": false
     },
     {
-     "label": "Un mode de scrutin",
+     "label": "La procédure qui définit les modes de scrutin lors des élections du comité directeur",
      "correct": false
     }
    ]
@@ -2442,15 +2446,15 @@
      "correct": true
     },
     {
-     "label": "Un discours d'ouverture",
+     "label": "Une déclaration du président qui fixe l'ordre des points à traiter en réunion",
      "correct": false
     },
     {
-     "label": "Le résultat d'un vote",
+     "label": "Une question posée à l'orateur pour obtenir une précision sur son intervention",
      "correct": false
     },
     {
-     "label": "Une plainte contre le président",
+     "label": "Un avis écrit présenté par une commission avant le vote de l'assemblée",
      "correct": false
     }
    ]
@@ -2494,15 +2498,15 @@
      "correct": true
     },
     {
-     "label": "Qu'elle soit votée",
+     "label": "Qu'elle soit acceptée par le président de séance",
      "correct": false
     },
     {
-     "label": "Que le président l'amende",
+     "label": "Qu'elle soit inscrite par écrit par le secrétaire",
      "correct": false
     },
     {
-     "label": "Que le secrétaire la valide",
+     "label": "Qu'elle soit approuvée par le comité directeur",
      "correct": false
     }
    ]
@@ -2520,15 +2524,15 @@
      "correct": true
     },
     {
-     "label": "Le retrait d'une motion",
+     "label": "Une motion qui demande de reporter l'examen d'une motion à une prochaine réunion",
      "correct": false
     },
     {
-     "label": "Un second vote sur la même motion",
+     "label": "Une motion qui annule une décision déjà adoptée lors d'une réunion précédente",
      "correct": false
     },
     {
-     "label": "Une sanction contre un membre",
+     "label": "Une motion qui renvoie l'examen d'une question à une commission pour étude",
      "correct": false
     }
    ]
@@ -2590,15 +2594,15 @@
      "correct": true
     },
     {
-     "label": "Retirer définitivement une motion",
+     "label": "Réexaminer une motion déjà votée pour modifier la décision prise",
      "correct": false
     },
     {
-     "label": "Voter deux fois sur la même motion",
+     "label": "Présenter à nouveau une motion qui avait été rejetée par l'assemblée",
      "correct": false
     },
     {
-     "label": "Reformuler sa propre motion avant le vote",
+     "label": "Reformuler sa propre motion avant qu'elle ne soit mise aux voix",
      "correct": false
     }
    ]
@@ -2616,15 +2620,15 @@
      "correct": true
     },
     {
-     "label": "Rejeter définitivement une motion",
+     "label": "Renvoyer définitivement une motion sans qu'elle puisse être examinée à nouveau",
      "correct": false
     },
     {
-     "label": "Adopter une motion sans vote",
+     "label": "Transmettre la motion au comité directeur pour qu'il décide à la place de l'AG",
      "correct": false
     },
     {
-     "label": "Transmettre la motion à l'organisation nationale",
+     "label": "Limiter la durée du débat sur une motion avant de la mettre aux voix",
      "correct": false
     }
    ]
@@ -2642,15 +2646,15 @@
      "correct": true
     },
     {
-     "label": "Poser une question à l'orateur",
+     "label": "Reporter le débat à une date fixée par l'assemblée",
      "correct": false
     },
     {
-     "label": "Reporter la réunion",
+     "label": "Demander au président une précision sur la procédure",
      "correct": false
     },
     {
-     "label": "Vérifier le quorum",
+     "label": "Vérifier que le quorum est atteint avant de voter",
      "correct": false
     }
    ]
@@ -2686,7 +2690,7 @@
    "type": "m",
    "theme": "Procédure parlementaire",
    "text": "Quelles demandes peuvent interrompre un orateur qui a la parole ?",
-   "explanation": "Ces demandes urgentes peuvent interrompre l'orateur ; motions principales et amendements attendent qu'on ait la parole.",
+   "explanation": "Motion d'ordre, question relative à la prérogative et appel de la décision du président peuvent interrompre l'orateur ; la question préalable et la levée de séance ne le peuvent pas.",
    "source": "Vérifié en ligne : Robert's Rules of Order (tableau des motions) + support Procédure parlementaire 2025",
    "options": [
     {
@@ -2702,11 +2706,11 @@
      "correct": true
     },
     {
-     "label": "Une nouvelle motion principale",
+     "label": "La question préalable (clôture du débat)",
      "correct": false
     },
     {
-     "label": "Un amendement",
+     "label": "La motion de levée de la séance",
      "correct": false
     }
    ]
@@ -2716,7 +2720,7 @@
    "type": "m",
    "theme": "Procédure parlementaire",
    "text": "Quelles demandes n'ont pas besoin d'être appuyées ?",
-   "explanation": "Motion d'ordre, point d'information et division n'ont pas besoin d'appui ; l'amendement et la levée de séance doivent être appuyés.",
+   "explanation": "Motion d'ordre, point d'information et division n'ont pas besoin d'appui ; le renvoi à une commission et la levée de séance doivent être appuyés.",
    "source": "Vérifié en ligne : Robert's Rules of Order (tableau des motions) + support Procédure parlementaire 2025",
    "options": [
     {
@@ -2732,11 +2736,11 @@
      "correct": true
     },
     {
-     "label": "Un amendement",
+     "label": "La motion de renvoi à une commission",
      "correct": false
     },
     {
-     "label": "La levée de la séance",
+     "label": "La motion de levée de la séance",
      "correct": false
     }
    ]
@@ -2754,15 +2758,15 @@
      "correct": true
     },
     {
-     "label": "Lorsqu'il n'est pas d'accord avec son avis",
+     "label": "Lorsque l'orateur exprime un avis opposé à la position du comité directeur sur la motion",
      "correct": false
     },
     {
-     "label": "Lorsque l'orateur est un nouveau membre",
+     "label": "Lorsque l'orateur n'est pas encore membre de plein droit ou n'est pas à jour de cotisation",
      "correct": false
     },
     {
-     "label": "Jamais, en aucun cas",
+     "label": "Lorsqu'un membre plus ancien ou du comité directeur demande à prendre la parole",
      "correct": false
     }
    ]
@@ -2806,15 +2810,15 @@
      "correct": true
     },
     {
-     "label": "Exiger la démission du président",
+     "label": "Demander au conseiller juridique d'annuler la décision",
      "correct": false
     },
     {
-     "label": "Rien, la décision du président est sans recours",
+     "label": "Soulever une question de privilège pour suspendre la séance",
      "correct": false
     },
     {
-     "label": "Saisir un tribunal",
+     "label": "Saisir l'organisation nationale pour qu'elle tranche le litige",
      "correct": false
     }
    ]
@@ -2858,15 +2862,15 @@
      "correct": true
     },
     {
-     "label": "Toujours le membre le plus ancien",
+     "label": "Les membres du comité directeur en priorité, puis les autres membres dans l'ordre où ils ont levé la main",
      "correct": false
     },
     {
-     "label": "Les membres du comité directeur",
+     "label": "Le membre le plus ancien de l'organisation, puis les autres membres selon leur ancienneté dans l'OL",
      "correct": false
     },
     {
-     "label": "Celui qui parle le plus fort",
+     "label": "Les membres qui soutiennent la motion d'abord, puis ceux qui s'y opposent, pour clore le débat plus vite",
      "correct": false
     }
    ]
@@ -2920,15 +2924,15 @@
      "correct": true
     },
     {
-     "label": "Une question réservée au président",
+     "label": "Une question réservée aux anciens présidents, qui peuvent prendre la parole avant les autres membres",
      "correct": false
     },
     {
-     "label": "Un vote à bulletin secret",
+     "label": "Une demande de précision sur la procédure, adressée au président de séance ou au conseiller juridique",
      "correct": false
     },
     {
-     "label": "Une priorité de parole pour les anciens présidents",
+     "label": "Une demande de vote à bulletin secret présentée par un membre qui souhaite protéger son choix",
      "correct": false
     }
    ]
@@ -3016,15 +3020,15 @@
      "correct": true
     },
     {
-     "label": "Des motions sans lien avec l'ordre du jour",
+     "label": "Des motions qui font respecter les règles de procédure pendant le débat (motion d'ordre, appel…)",
      "correct": false
     },
     {
-     "label": "Des motions portant sur les finances",
+     "label": "Des motions qui permettent d'obtenir une décision immédiate ou une information (point d'information…)",
      "correct": false
     },
     {
-     "label": "Des motions présentées par des invités",
+     "label": "Des motions qui introduisent un nouveau sujet à l'ordre du jour (examen d'un rapport, d'un budget…)",
      "correct": false
     }
    ]
@@ -3042,15 +3046,15 @@
      "correct": true
     },
     {
-     "label": "Le nombre de voix favorables",
+     "label": "Le nombre minimum de voix favorables nécessaires pour qu'une motion soit adoptée",
      "correct": false
     },
     {
-     "label": "La majorité des deux tiers",
+     "label": "La proportion de membres à jour de cotisation qui peuvent voter lors d'une assemblée",
      "correct": false
     },
     {
-     "label": "Le nombre d'orateurs inscrits",
+     "label": "Le nombre maximum de membres autorisés à prendre la parole sur une même motion",
      "correct": false
     }
    ]
@@ -3086,15 +3090,15 @@
      "correct": true
     },
     {
-     "label": "Il passe directement au vote",
+     "label": "Il fait approuver le procès-verbal avant de vérifier les présences",
      "correct": false
     },
     {
-     "label": "Il lit uniquement le Credo",
+     "label": "Il donne la parole aux invités avant d'annoncer l'ordre du jour",
      "correct": false
     },
     {
-     "label": "Il fait élire un nouveau président",
+     "label": "Il attend que tous les membres soient arrivés pour ouvrir la séance",
      "correct": false
     }
    ]
@@ -3112,15 +3116,15 @@
      "correct": true
     },
     {
-     "label": "Délibérer quand même",
+     "label": "Délibérer quand même et faire valider les décisions à la séance suivante",
      "correct": false
     },
     {
-     "label": "Laisser le président voter seul",
+     "label": "Laisser le comité directeur prendre les décisions à la place de l'assemblée",
      "correct": false
     },
     {
-     "label": "Annuler le mandat du comité directeur",
+     "label": "Voter uniquement sur les points urgents, à la majorité des présents",
      "correct": false
     }
    ]
@@ -3138,15 +3142,15 @@
      "correct": true
     },
     {
-     "label": "Une décision adoptée par les deux tiers",
+     "label": "Une décision adoptée par plus de la moitié des membres inscrits",
      "correct": false
     },
     {
-     "label": "Une décision adoptée par tous les membres",
+     "label": "Une décision adoptée par les deux tiers des voix exprimées",
      "correct": false
     },
     {
-     "label": "Une décision adoptée par le président",
+     "label": "Une décision adoptée par le plus grand nombre de voix, même sans majorité",
      "correct": false
     }
    ]
@@ -3164,15 +3168,15 @@
      "correct": true
     },
     {
-     "label": "Plus de la moitié des votants sont d'accord",
+     "label": "Plus de la moitié des votants se prononcent dans le même sens",
      "correct": false
     },
     {
-     "label": "Les deux tiers des votants sont d'accord",
+     "label": "Les deux tiers des votants se prononcent dans le même sens",
      "correct": false
     },
     {
-     "label": "Le président et le bureau sont d'accord",
+     "label": "Les membres du bureau votent tous dans le même sens",
      "correct": false
     }
    ]
@@ -3234,8 +3238,8 @@
    "type": "m",
    "theme": "Réunions, votes et quorum",
    "text": "Quels modes de vote peuvent être utilisés en réunion ?",
-   "explanation": "Le tirage au sort n'est pas un mode de vote.",
-   "source": "Test pour les candidats 22",
+   "explanation": "Main levée, bulletin secret, appel nominal et consentement unanime sont des modes de vote reconnus (Robert's Rules). Le support JCI prévoit le vote à bulletin secret sur simple demande individuelle et l'appel nominal. Le tirage au sort n'est pas un vote : il ne recueille pas l'avis des membres.",
+   "source": "Vérifié en ligne : Robert's Rules (Dummies, Université du Wisconsin) + Associathèque + support « Procédure parlementaire 2025 »",
    "options": [
     {
      "label": "À main levée",
@@ -3298,15 +3302,15 @@
      "correct": true
     },
     {
-     "label": "Accepter le résultat sans discuter",
+     "label": "Demander l'annulation du vote et le report de la motion à plus tard",
      "correct": false
     },
     {
-     "label": "Annuler la réunion",
+     "label": "Demander au président de trancher en faisant usage de sa voix",
      "correct": false
     },
     {
-     "label": "Laisser le président trancher sans compter",
+     "label": "Demander que le vote soit refait à main levée par le secrétaire",
      "correct": false
     }
    ]
@@ -3350,15 +3354,15 @@
      "correct": true
     },
     {
-     "label": "La liste des absents",
+     "label": "Le résumé informel des échanges, rédigé pour les absents",
      "correct": false
     },
     {
-     "label": "Le budget de l'année",
+     "label": "La convocation officielle envoyée avant chaque réunion",
      "correct": false
     },
     {
-     "label": "La convocation à la réunion",
+     "label": "La liste des présents et des absents signée par le président",
      "correct": false
     }
    ]
@@ -3376,15 +3380,15 @@
      "correct": true
     },
     {
-     "label": "Le trésorier",
+     "label": "Le trésorier général",
      "correct": false
     },
     {
-     "label": "Le président",
+     "label": "Le vice-président exécutif",
      "correct": false
     },
     {
-     "label": "Le jurisconsulte",
+     "label": "Le conseiller juridique",
      "correct": false
     }
    ]
@@ -3468,15 +3472,15 @@
      "correct": true
     },
     {
-     "label": "Divers, rapports, ouverture, vote, levée",
+     "label": "Ouverture, approbation du PV, rapports, vérification du quorum, points prévus, adoption de l'ordre du jour, levée",
      "correct": false
     },
     {
-     "label": "Vote, ouverture, rapports, divers",
+     "label": "Ouverture et quorum, rapports, points prévus, adoption de l'ordre du jour, divers, approbation du PV, levée",
      "correct": false
     },
     {
-     "label": "Rapports, levée, ouverture, approbation du PV",
+     "label": "Adoption de l'ordre du jour, ouverture et quorum, divers, rapports, approbation du PV, points prévus, levée",
      "correct": false
     }
    ]
@@ -3512,15 +3516,15 @@
      "correct": true
     },
     {
-     "label": "Prendre la parole sans y être autorisé",
+     "label": "Présenter une motion de clôture du débat pour obliger le président à passer au vote",
      "correct": false
     },
     {
-     "label": "Quitter la réunion",
+     "label": "Demander un point d'information pour obtenir la liste des orateurs inscrits",
      "correct": false
     },
     {
-     "label": "Voter contre toutes les motions",
+     "label": "Faire appel au conseiller juridique pour qu'il prenne la direction des débats",
      "correct": false
     }
    ]
@@ -3538,15 +3542,15 @@
      "correct": true
     },
     {
-     "label": "Désigner le président de séance",
+     "label": "Résumer les décisions prises lors de la réunion précédente",
      "correct": false
     },
     {
-     "label": "Indiquer le résultat des votes",
+     "label": "Désigner les membres qui prendront la parole sur chaque point",
      "correct": false
     },
     {
-     "label": "Lister les membres absents",
+     "label": "Indiquer le temps de parole accordé à chaque intervenant",
      "correct": false
     }
    ]
@@ -3582,15 +3586,15 @@
      "correct": true
     },
     {
-     "label": "En parlant plus fort que l'orateur",
+     "label": "En s'adressant directement à l'orateur lorsqu'il a terminé sa phrase",
      "correct": false
     },
     {
-     "label": "En interrompant l'orateur",
+     "label": "En s'inscrivant auprès du secrétaire avant le début de la réunion",
      "correct": false
     },
     {
-     "label": "En envoyant un message au secrétaire",
+     "label": "En se levant et en annonçant son nom à voix haute à l'assemblée",
      "correct": false
     }
    ]
@@ -3608,15 +3612,15 @@
      "correct": true
     },
     {
-     "label": "Voter contre la motion",
+     "label": "Voter blanc pour exprimer un désaccord",
      "correct": false
     },
     {
-     "label": "Voter nul volontairement",
+     "label": "Quitter la salle au moment du vote",
      "correct": false
     },
     {
-     "label": "Être absent de la réunion",
+     "label": "Laisser le président voter à sa place",
      "correct": false
     }
    ]
@@ -3652,15 +3656,15 @@
      "correct": true
     },
     {
-     "label": "Le comité directeur",
+     "label": "Le comité directeur de l'OL",
      "correct": false
     },
     {
-     "label": "Le président",
+     "label": "Le conseil des anciens présidents",
      "correct": false
     },
     {
-     "label": "Le comité exécutif",
+     "label": "Le comité exécutif de l'OL",
      "correct": false
     }
    ]
@@ -3704,15 +3708,15 @@
      "correct": true
     },
     {
-     "label": "Organiser une fête de fin d'année",
+     "label": "Réunir les membres et les invités pour célébrer la fin du mandat, remettre les distinctions et présenter les projets réalisés",
      "correct": false
     },
     {
-     "label": "Former les nouveaux postulants",
+     "label": "Réunir le comité directeur et les directeurs de commission pour préparer le plan d'action et le budget de l'année suivante",
      "correct": false
     },
     {
-     "label": "Recevoir les organisations jumelées",
+     "label": "Réunir les organisations sœurs et jumelées pour échanger sur leurs projets et préparer la convention nationale",
      "correct": false
     }
    ]
@@ -3730,15 +3734,15 @@
      "correct": true
     },
     {
-     "label": "Élire le Président mondial",
+     "label": "Réunir les présidents locaux et l'équipe nationale pour suivre l'exécution du plan d'action en cours d'année",
      "correct": false
     },
     {
-     "label": "Remplacer les conventions locales",
+     "label": "Réunir les délégués nationaux pour désigner les représentants du pays au Congrès mondial et à la conférence de zone",
      "correct": false
     },
     {
-     "label": "Organiser la conférence de zone",
+     "label": "Réunir les comités directeurs locaux pour harmoniser les constitutions des organisations locales du pays",
      "correct": false
     }
    ]
@@ -3756,15 +3760,15 @@
      "correct": true
     },
     {
-     "label": "Élire le Président mondial",
+     "label": "Réunir tous les membres du pays en assemblée statutaire pour élire le Président national et adopter le budget",
      "correct": false
     },
     {
-     "label": "Sanctionner les membres",
+     "label": "Réunir les anciens présidents nationaux et les sénateurs pour conseiller le Président national en exercice",
      "correct": false
     },
     {
-     "label": "Rédiger les statuts des OL",
+     "label": "Réunir les délégués des OL pour examiner les candidatures et les demandes d'affiliation de nouvelles OL",
      "correct": false
     }
    ]
@@ -3782,15 +3786,15 @@
      "correct": true
     },
     {
-     "label": "Chaque OL a le même nombre de voix",
+     "label": "En fonction du nombre total de membres inscrits, à jour ou non",
      "correct": false
     },
     {
-     "label": "En fonction de l'ancienneté de l'OL",
+     "label": "En fonction du nombre de projets réalisés pendant l'année",
      "correct": false
     },
     {
-     "label": "En fonction de son budget",
+     "label": "En fonction de l'ancienneté de l'OL et de son nombre de sénateurs",
      "correct": false
     }
    ]
@@ -3808,15 +3812,15 @@
      "correct": true
     },
     {
-     "label": "L'annoncer oralement en réunion",
+     "label": "Le présenter oralement en assemblée générale, le faire appuyer par un membre et l'adopter à la majorité simple des présents",
      "correct": false
     },
     {
-     "label": "Le faire valider par le président seul",
+     "label": "Le faire approuver par le comité directeur, puis le publier auprès des membres pour une entrée en vigueur immédiate",
      "correct": false
     },
     {
-     "label": "Le transmettre par téléphone au Président national",
+     "label": "Le transmettre au Président national, qui l'approuve après avis du conseiller juridique national et le notifie aux OL",
      "correct": false
     }
    ]
@@ -3978,15 +3982,15 @@
      "correct": true
     },
     {
-     "label": "Par le président seul, la veille de la convention",
+     "label": "À partir des priorités fixées par le président élu, en reprenant les projets qui ont le mieux réussi lors des mandats précédents",
      "correct": false
     },
     {
-     "label": "En reprenant sans changement celui de l'année précédente",
+     "label": "À partir du budget disponible et des attentes des sponsors, en limitant le nombre de projets pour garantir leur financement",
      "correct": false
     },
     {
-     "label": "Par les sponsors de l'OL",
+     "label": "À partir du plan d'action de l'organisation nationale, que chaque OL doit appliquer sans adaptation à son contexte local",
      "correct": false
     }
    ]
@@ -4022,15 +4026,15 @@
      "correct": true
     },
     {
-     "label": "Un autre nom de la constitution",
+     "label": "Un texte qui remplace la constitution lorsque celle-ci ne prévoit pas un cas",
      "correct": false
     },
     {
-     "label": "Le procès-verbal de l'AG",
+     "label": "Un texte adopté chaque année par le comité directeur pour fixer ses priorités",
      "correct": false
     },
     {
-     "label": "Le plan d'action annuel",
+     "label": "Un texte qui fixe les sanctions applicables aux membres en cas de manquement",
      "correct": false
     }
    ]
@@ -4078,15 +4082,15 @@
      "correct": true
     },
     {
-     "label": "L'organisation locale est dissoute",
+     "label": "Le Vice-président exécutif devient automatiquement président jusqu'à la fin du mandat",
      "correct": false
     },
     {
-     "label": "Le trésorier devient automatiquement président",
+     "label": "Le Président sortant reprend la présidence jusqu'à la prochaine convention locale",
      "correct": false
     },
     {
-     "label": "Le poste reste vacant jusqu'à la fin du mandat",
+     "label": "L'organisation nationale nomme un administrateur provisoire pour diriger l'OL",
      "correct": false
     }
    ]
@@ -4122,15 +4126,15 @@
      "correct": true
     },
     {
-     "label": "Le règlement d'une compétition",
+     "label": "Le document annuel qui fixe les objectifs, les projets et le budget de l'organisation pour le mandat en cours",
      "correct": false
     },
     {
-     "label": "Le programme d'un projet",
+     "label": "Le recueil des décisions prises par les assemblées générales successives depuis la création de l'organisation",
      "correct": false
     },
     {
-     "label": "La liste des partenaires",
+     "label": "Le texte adopté par l'organisation nationale qui s'applique à toutes les OL sans possibilité d'adaptation",
      "correct": false
     }
    ]
@@ -4192,15 +4196,15 @@
      "correct": true
     },
     {
-     "label": "N'importe quel membre",
+     "label": "Le secrétaire général, sur simple demande d'un membre à jour",
      "correct": false
     },
     {
-     "label": "L'organisation nationale",
+     "label": "Le conseiller juridique, après avis de l'organisation nationale",
      "correct": false
     },
     {
-     "label": "Le trésorier",
+     "label": "Le Président sortant, qui veille au respect de la constitution",
      "correct": false
     }
    ]
@@ -4244,15 +4248,15 @@
      "correct": true
     },
     {
-     "label": "Elle n'a qu'une valeur symbolique",
+     "label": "Elle permet au trésorier de clôturer les comptes et de préparer le rapport financier annuel",
      "correct": false
     },
     {
-     "label": "Elle fixe la date de la convention",
+     "label": "Elle fixe la date à partir de laquelle les postulants peuvent être intronisés comme membres",
      "correct": false
     },
     {
-     "label": "Elle sert uniquement à établir le budget des soirées",
+     "label": "Elle conditionne l'organisation de la convention locale et le choix de sa date",
      "correct": false
     }
    ]
@@ -4296,15 +4300,15 @@
      "correct": true
     },
     {
-     "label": "Rechercher des sponsors",
+     "label": "Développer : imaginer des solutions et faire une analyse SWOT",
      "correct": false
     },
     {
-     "label": "Lancer la communication",
+     "label": "Exécuter : mobiliser l'équipe et les partenaires pour agir",
      "correct": false
     },
     {
-     "label": "Réserver la salle",
+     "label": "Planifier : fixer le budget, le calendrier et les responsables",
      "correct": false
     }
    ]
@@ -4348,15 +4352,15 @@
      "correct": true
     },
     {
-     "label": "Pour sanctionner l'équipe",
+     "label": "Pour justifier les dépenses auprès des sponsors et obtenir leur soutien l'année suivante",
      "correct": false
     },
     {
-     "label": "Pour justifier les dépenses uniquement",
+     "label": "Pour désigner les membres qui ont le plus contribué et leur attribuer une distinction",
      "correct": false
     },
     {
-     "label": "Ce n'est pas utile si le projet est terminé",
+     "label": "Pour respecter une obligation de l'organisation nationale avant de clôturer le mandat",
      "correct": false
     }
    ]
@@ -4400,15 +4404,15 @@
      "correct": true
     },
     {
-     "label": "Ce sont deux noms pour le même document",
+     "label": "Les TDR fixent le budget et le calendrier du projet ; le cahier des charges décrit le contexte, les objectifs et les résultats attendus de la mission",
      "correct": false
     },
     {
-     "label": "Les TDR sont un document comptable",
+     "label": "Les TDR sont rédigés par le prestataire pour présenter son offre ; le cahier des charges est le contrat signé à la fin de la négociation",
      "correct": false
     },
     {
-     "label": "Le cahier des charges est rédigé à la fin du projet",
+     "label": "Les TDR concernent uniquement les projets financés par l'État ; le cahier des charges s'utilise pour les projets financés par des entreprises",
      "correct": false
     }
    ]
@@ -4434,7 +4438,11 @@
      "correct": true
     },
     {
-     "label": "Tout contrôler soi-même",
+     "label": "Valider soi-même chaque tâche avant qu'elle soit réalisée",
+     "correct": false
+    },
+    {
+     "label": "Répartir les tâches à parts égales, quelles que soient les compétences",
      "correct": false
     }
    ]
@@ -4452,15 +4460,15 @@
      "correct": true
     },
     {
-     "label": "Le Président mondial",
+     "label": "Le président local, avec le comité directeur",
      "correct": false
     },
     {
-     "label": "Le Président national",
+     "label": "Le vice-président chargé du domaine concerné",
      "correct": false
     },
     {
-     "label": "Le trésorier de l'OL",
+     "label": "Le comité exécutif, avec le trésorier de l'OL",
      "correct": false
     }
    ]
@@ -4522,15 +4530,15 @@
      "correct": true
     },
     {
-     "label": "Le budget du projet",
+     "label": "Un tableau qui répartit le budget entre les activités du projet",
      "correct": false
     },
     {
-     "label": "La liste des participants",
+     "label": "Un schéma qui présente l'organisation et les rôles de l'équipe",
      "correct": false
     },
     {
-     "label": "Le rapport final",
+     "label": "Un document qui mesure les résultats obtenus après le projet",
      "correct": false
     }
    ]
@@ -4548,15 +4556,15 @@
      "correct": true
     },
     {
-     "label": "La liste des sponsors contactés",
+     "label": "Le relevé des dépenses réellement engagées à la fin du projet",
      "correct": false
     },
     {
-     "label": "Le montant des cotisations de l'OL",
+     "label": "La liste des contributions promises par les sponsors du projet",
      "correct": false
     },
     {
-     "label": "Le bilan financier de l'année précédente",
+     "label": "Le montant que l'OL réserve chaque année à ses projets",
      "correct": false
     }
    ]
@@ -4592,15 +4600,15 @@
      "correct": true
     },
     {
-     "label": "Un projet qui dure plus d'un an",
+     "label": "Un projet qui se déroule sur plusieurs mandats successifs, sous la responsabilité de plusieurs directeurs de projet",
      "correct": false
     },
     {
-     "label": "Un projet financé par un seul sponsor",
+     "label": "Un projet financé sur plusieurs années par un même partenaire, ce qui garantit la continuité de ses activités",
      "correct": false
     },
     {
-     "label": "Un projet répété chaque année à l'identique",
+     "label": "Un projet reconduit chaque année à l'identique, parce qu'il a déjà fait ses preuves auprès des bénéficiaires",
      "correct": false
     }
    ]
@@ -4648,15 +4656,15 @@
      "correct": true
     },
     {
-     "label": "Uniquement les sponsors",
+     "label": "Toute personne ou organisation qui contribue financièrement à la réalisation du projet",
      "correct": false
     },
     {
-     "label": "Uniquement les membres de l'équipe",
+     "label": "Tout membre de l'OL qui participe à l'organisation ou à l'exécution du projet",
      "correct": false
     },
     {
-     "label": "Uniquement les bénéficiaires",
+     "label": "Toute personne qui bénéficie directement des activités réalisées par le projet",
      "correct": false
     }
    ]
@@ -4692,15 +4700,15 @@
      "correct": true
     },
     {
-     "label": "Organiser immédiatement un forum de l'emploi",
+     "label": "Organiser un forum de l'emploi avec les entreprises partenaires",
      "correct": false
     },
     {
-     "label": "Chercher un sponsor",
+     "label": "Rechercher des sponsors pour financer des stages aux étudiants",
      "correct": false
     },
     {
-     "label": "Communiquer dans la presse",
+     "label": "Lancer une campagne de communication sur l'insertion des jeunes",
      "correct": false
     }
    ]
@@ -4718,15 +4726,15 @@
      "correct": true
     },
     {
-     "label": "Recenser les besoins de la communauté",
+     "label": "Recenser les besoins de la communauté et découvrir la cause du problème",
      "correct": false
     },
     {
-     "label": "Mesurer les résultats obtenus",
+     "label": "Comparer les résultats aux objectifs et recueillir les avis des participants",
      "correct": false
     },
     {
-     "label": "Rechercher des idées de projet",
+     "label": "Imaginer plusieurs solutions et choisir la plus adaptée aux ressources",
      "correct": false
     }
    ]
@@ -4770,15 +4778,15 @@
      "correct": true
     },
     {
-     "label": "Pour qu'elle finance l'intégralité du projet",
+     "label": "Pour réduire les coûts du projet grâce à sa participation bénévole",
      "correct": false
     },
     {
-     "label": "Pour réduire le nombre de membres impliqués",
+     "label": "Pour faciliter l'obtention de financements auprès des autorités",
      "correct": false
     },
     {
-     "label": "Pour éviter d'avoir à évaluer le projet",
+     "label": "Pour augmenter la visibilité de l'OL dans les médias locaux",
      "correct": false
     }
    ]
@@ -4814,15 +4822,15 @@
      "correct": true
     },
     {
-     "label": "Souscrire une assurance pour chaque membre",
+     "label": "Souscrire des assurances pour couvrir les membres et le matériel pendant le projet",
      "correct": false
     },
     {
-     "label": "Annuler le projet au premier problème",
+     "label": "Réserver une partie du budget pour faire face aux dépenses imprévues uniquement",
      "correct": false
     },
     {
-     "label": "Confier le projet à une entreprise",
+     "label": "Confier les activités les plus délicates à des prestataires extérieurs expérimentés",
      "correct": false
     }
    ]
@@ -4840,15 +4848,15 @@
      "correct": true
     },
     {
-     "label": "Les archiver sans les lire",
+     "label": "Les transmettre uniquement aux sponsors dans le rapport final",
      "correct": false
     },
     {
-     "label": "Les garder pour le directeur de projet",
+     "label": "Les conserver dans les archives de l'OL pour l'audit annuel",
      "correct": false
     },
     {
-     "label": "Les supprimer si elles sont négatives",
+     "label": "Les présenter au comité directeur pour évaluer l'équipe",
      "correct": false
     }
    ]
@@ -4858,7 +4866,7 @@
    "type": "m",
    "theme": "Cadre d'action et gestion de projet",
    "text": "Que fait l'équipe lors de l'étape « Développer des solutions » ?",
-   "explanation": "Développer : consulter les parties prenantes, faire un brainstorming, une analyse SWOT, fixer objectifs et plan. Le rapport final vient à l'étape Revue.",
+   "explanation": "Développer : consulter les parties prenantes, imaginer et choisir des solutions (brainstorming, SWOT), fixer objectifs et plan. Comparer les résultats relève de la Revue ; mobiliser les partenaires pour agir relève de l'Exécution.",
    "source": "Vérifié en ligne : JCI USA + site JCI international + support Gestion de projet",
    "options": [
     {
@@ -4874,7 +4882,11 @@
      "correct": true
     },
     {
-     "label": "Publier le rapport final",
+     "label": "Comparer les résultats obtenus aux objectifs",
+     "correct": false
+    },
+    {
+     "label": "Mobiliser les partenaires pour mettre en œuvre les activités",
      "correct": false
     }
    ]
@@ -4892,15 +4904,15 @@
      "correct": true
     },
     {
-     "label": "Son numéro d'enregistrement officiel",
+     "label": "L'ensemble des informations légales (nom, statuts, numéro d'enregistrement) qui l'identifient auprès de l'État",
      "correct": false
     },
     {
-     "label": "La liste de ses membres",
+     "label": "L'ensemble des documents officiels (constitution, règlement intérieur, procès-verbaux) qui encadrent son fonctionnement",
      "correct": false
     },
     {
-     "label": "Son compte bancaire",
+     "label": "L'ensemble des personnes (dirigeants, membres, partenaires) qui la représentent auprès du public",
      "correct": false
     }
    ]
@@ -4936,15 +4948,15 @@
      "correct": true
     },
     {
-     "label": "Uniquement pour éviter des sanctions",
+     "label": "Pour protéger juridiquement la marque JCI contre toute utilisation commerciale",
      "correct": false
     },
     {
-     "label": "Pour réduire les coûts d'impression",
+     "label": "Pour permettre à chaque OL de se distinguer des autres organisations sœurs",
      "correct": false
     },
     {
-     "label": "Pour se distinguer des autres OL",
+     "label": "Pour réduire les coûts de conception et d'impression des supports de l'OL",
      "correct": false
     }
    ]
@@ -4962,15 +4974,15 @@
      "correct": true
     },
     {
-     "label": "Improviser longuement",
+     "label": "Présenter en détail l'histoire de la JCI depuis 1915, ses structures et l'ensemble de ses programmes mondiaux",
      "correct": false
     },
     {
-     "label": "Refuser de répondre",
+     "label": "Laisser le président national répondre seul, car seuls les dirigeants nationaux peuvent parler aux journalistes",
      "correct": false
     },
     {
-     "label": "Critiquer les autres associations",
+     "label": "Remettre une brochure de présentation et éviter de répondre aux questions pour ne pas faire d'erreur",
      "correct": false
     }
    ]
@@ -4988,15 +5000,15 @@
      "correct": true
     },
     {
-     "label": "Ignorer complètement la rumeur",
+     "label": "Ne pas réagir publiquement, car répondre à une rumeur risque de lui donner plus d'importance et de visibilité",
      "correct": false
     },
     {
-     "label": "Répondre de façon agressive",
+     "label": "Publier un démenti officiel signé par le Président national et demander aux membres de ne plus en parler",
      "correct": false
     },
     {
-     "label": "Rendre les activités plus discrètes",
+     "label": "Limiter la communication sur les activités internes et ne diffuser que les projets réalisés avec des partenaires",
      "correct": false
     }
    ]
@@ -5084,15 +5096,15 @@
      "correct": true
     },
     {
-     "label": "Comme le fait de détenir un titre",
+     "label": "Comme la capacité à prendre seul les décisions importantes pour l'organisation",
      "correct": false
     },
     {
-     "label": "Comme le fait de donner des ordres",
+     "label": "Comme une responsabilité confiée aux membres élus au comité directeur",
      "correct": false
     },
     {
-     "label": "Comme un privilège réservé aux présidents",
+     "label": "Comme un talent naturel que la JCI aide à repérer chez certains membres",
      "correct": false
     }
    ]
@@ -5128,15 +5140,15 @@
      "correct": true
     },
     {
-     "label": "En lui promettant un emploi",
+     "label": "En lui présentant la liste complète des programmes et des formations de la JCI",
      "correct": false
     },
     {
-     "label": "En lui disant que c'est obligatoire pour réussir",
+     "label": "En lui expliquant que l'adhésion lui ouvrira les portes d'un réseau d'employeurs",
      "correct": false
     },
     {
-     "label": "En évoquant uniquement les soirées",
+     "label": "En l'invitant directement à payer sa cotisation pour découvrir l'organisation",
      "correct": false
     }
    ]
@@ -5154,15 +5166,15 @@
      "correct": true
     },
     {
-     "label": "Elle n'intervient qu'à la fin du projet",
+     "label": "Annoncer le projet au lancement et remercier les sponsors à la fin",
      "correct": false
     },
     {
-     "label": "Elle sert uniquement à remercier les sponsors",
+     "label": "Rédiger le rapport final et le transmettre à l'organisation nationale",
      "correct": false
     },
     {
-     "label": "Elle remplace l'évaluation",
+     "label": "Promouvoir l'image du directeur de projet auprès des partenaires",
      "correct": false
     }
    ]
@@ -5254,15 +5266,15 @@
      "correct": true
     },
     {
-     "label": "Ignorer le conflit",
+     "label": "Laisser le président de l'OL trancher seul pour éviter que le conflit ne s'aggrave",
      "correct": false
     },
     {
-     "label": "Exclure la personne la plus bruyante",
+     "label": "Organiser un vote de l'équipe pour désigner la partie qui a raison",
      "correct": false
     },
     {
-     "label": "Laisser le conflit se régler en public",
+     "label": "Séparer les personnes concernées en les affectant à des projets différents",
      "correct": false
     }
    ]
@@ -5280,15 +5292,15 @@
      "correct": true
     },
     {
-     "label": "Une critique faite devant tout le monde",
+     "label": "Un retour qui souligne uniquement les points positifs pour motiver",
      "correct": false
     },
     {
-     "label": "Un compliment vague",
+     "label": "Un retour donné en réunion pour que toute l'équipe en profite",
      "correct": false
     },
     {
-     "label": "Un reproche anonyme",
+     "label": "Un retour écrit et anonyme transmis par le directeur de projet",
      "correct": false
     }
    ]
@@ -5324,15 +5336,15 @@
      "correct": true
     },
     {
-     "label": "Non, jamais",
+     "label": "Oui, mais seulement lorsqu'il porte le pins ou une tenue de la JCI",
      "correct": false
     },
     {
-     "label": "Seulement s'il porte le pins",
+     "label": "Non, il ne représente la JCI que lors des activités officielles",
      "correct": false
     },
     {
-     "label": "Seulement s'il est président",
+     "label": "Non, seuls les membres du comité directeur représentent la JCI",
      "correct": false
     }
    ]
@@ -5350,15 +5362,15 @@
      "correct": true
     },
     {
-     "label": "Un long rapport écrit",
+     "label": "Un document écrit qui présente le budget et le calendrier d'un projet",
      "correct": false
     },
     {
-     "label": "Un débat contradictoire",
+     "label": "Une séance de questions-réponses entre un porteur de projet et un jury",
      "correct": false
     },
     {
-     "label": "Un vote rapide",
+     "label": "Un échange informel entre membres pour faire émerger de nouvelles idées",
      "correct": false
     }
    ]
@@ -5424,15 +5436,15 @@
      "correct": true
     },
     {
-     "label": "Les avantages matériels",
+     "label": "Le réseau professionnel et les opportunités d'emploi garanties",
      "correct": false
     },
     {
-     "label": "Le prestige social",
+     "label": "Le prestige social et la visibilité auprès des autorités",
      "correct": false
     },
     {
-     "label": "Les soirées entre membres",
+     "label": "Les voyages et les rencontres internationales entre membres",
      "correct": false
     }
    ]
@@ -5450,15 +5462,15 @@
      "correct": true
     },
     {
-     "label": "donner son opinion politique personnelle",
+     "label": "donner son avis personnel en précisant qu'il n'engage pas l'organisation",
      "correct": false
     },
     {
-     "label": "improviser sur tous les sujets",
+     "label": "obtenir l'accord du comité directeur après la publication de l'interview",
      "correct": false
     },
     {
-     "label": "critiquer les autorités",
+     "label": "répondre à toutes les questions, même hors du domaine d'action de l'OL",
      "correct": false
     }
    ]
@@ -5598,15 +5610,15 @@
      "correct": true
     },
     {
-     "label": "Au Congrès mondial de Mexico en 2015",
+     "label": "Au Congrès mondial de Nagoya, en novembre 2026, pour lancer le nouveau plan",
      "correct": false
     },
     {
-     "label": "À Saint-Louis en 2004",
+     "label": "À la conférence de zone Afrique et Moyen-Orient, en mai 2025, à Abidjan",
      "correct": false
     },
     {
-     "label": "À Panama City en 1946",
+     "label": "Au siège mondial de Saint-Louis, en octobre 2025, pour les 110 ans du mouvement",
      "correct": false
     }
    ]
@@ -5702,15 +5714,15 @@
      "correct": true
     },
     {
-     "label": "Analyser les besoins",
+     "label": "Analyser : comprendre le besoin et ses causes réelles",
      "correct": false
     },
     {
-     "label": "Concevoir le projet",
+     "label": "Concevoir : construire un projet crédible et mesurable",
      "correct": false
     },
     {
-     "label": "Exécuter",
+     "label": "Impliquer : mobiliser les personnes et les partenaires",
      "correct": false
     }
    ]
@@ -5772,15 +5784,15 @@
      "correct": true
     },
     {
-     "label": "Valider",
+     "label": "Valider (Validate)",
      "correct": false
     },
     {
-     "label": "Évaluer",
+     "label": "Concevoir (Design)",
      "correct": false
     },
     {
-     "label": "Analyser",
+     "label": "Exécuter (Execute)",
      "correct": false
     }
    ]
@@ -5798,15 +5810,15 @@
      "correct": true
     },
     {
-     "label": "Le règlement intérieur d'une organisation locale",
+     "label": "L'ensemble des usages qui fixent le déroulement, la durée et l'ordre du jour des réunions et assemblées d'une organisation",
      "correct": false
     },
     {
-     "label": "Le compte rendu officiel d'une cérémonie",
+     "label": "L'ensemble des règles de courtoisie que doivent respecter les membres dans leurs échanges écrits et oraux au quotidien",
      "correct": false
     },
     {
-     "label": "La liste des invités d'une manifestation",
+     "label": "L'ensemble des documents officiels qui encadrent l'organisation d'une cérémonie : invitations, programme et liste des invités",
      "correct": false
     }
    ]
@@ -5850,15 +5862,15 @@
      "correct": true
     },
     {
-     "label": "Le badge nominatif d'un invité",
+     "label": "L'ordre officiel dans lequel les personnalités sont placées et prennent la parole",
      "correct": false
     },
     {
-     "label": "L'ordre de passage des orateurs",
+     "label": "Le code vestimentaire indiqué sur les invitations pour une manifestation officielle",
      "correct": false
     },
     {
-     "label": "Le code vestimentaire imposé aux membres",
+     "label": "L'ensemble des titres et formules à employer pour présenter une personnalité",
      "correct": false
     }
    ]
@@ -5876,15 +5888,15 @@
      "correct": true
     },
     {
-     "label": "Le droit de présider toutes les réunions",
+     "label": "Le droit de présider une réunion lorsque le président en exercice est absent",
      "correct": false
     },
     {
-     "label": "L'ancienneté d'un membre dans l'organisation",
+     "label": "Le droit pour un ancien président de conserver son titre après son mandat",
      "correct": false
     },
     {
-     "label": "La priorité de parole donnée aux invités",
+     "label": "Le droit de prendre la parole en premier lors d'une cérémonie officielle",
      "correct": false
     }
    ]
@@ -6284,15 +6296,15 @@
      "correct": true
     },
     {
-     "label": "Par ordre alphabétique",
+     "label": "L'hôte principal à droite de la table, puis les autres de droite à gauche par ordre de préséance",
      "correct": false
     },
     {
-     "label": "Par ordre d'arrivée",
+     "label": "Les invités d'honneur au centre, puis les officiers de l'OL de part et d'autre selon leur ancienneté",
      "correct": false
     },
     {
-     "label": "Les plus âgés au centre",
+     "label": "Le président de séance au centre, puis les autres selon leur ordre d'arrivée dans la salle",
      "correct": false
     }
    ]
@@ -6310,15 +6322,15 @@
      "correct": true
     },
     {
-     "label": "L'officier de moindre rang",
+     "label": "L'officier de moindre rang, puis les autres jusqu'à l'hôte principal",
      "correct": false
     },
     {
-     "label": "Les invités d'honneur",
+     "label": "L'invité d'honneur, accompagné du président de séance",
      "correct": false
     },
     {
-     "label": "Tous en même temps",
+     "label": "Tous les occupants ensemble, avant l'arrivée des autres invités",
      "correct": false
     }
    ]
@@ -6390,15 +6402,15 @@
      "correct": true
     },
     {
-     "label": "Toujours à l'extrémité gauche",
+     "label": "À droite si le nombre de drapeaux est impair, au centre s'il est pair",
      "correct": false
     },
     {
-     "label": "Toujours derrière les autres drapeaux",
+     "label": "Toujours à l'extrémité gauche de la rangée, quel que soit leur nombre",
      "correct": false
     },
     {
-     "label": "Au hasard, s'il est le plus grand",
+     "label": "Au centre et plus bas que les autres, par courtoisie envers les invités",
      "correct": false
     }
    ]
@@ -6452,15 +6464,15 @@
      "correct": true
     },
     {
-     "label": "Assis, en silence",
+     "label": "Debout, la main sur le cœur, en chantant avec l'ensemble de l'assistance",
      "correct": false
     },
     {
-     "label": "Debout, en continuant de discuter à voix basse",
+     "label": "Assis et silencieux, sauf si un chef d'État ou son représentant est présent",
      "correct": false
     },
     {
-     "label": "Chacun fait comme il le souhaite",
+     "label": "Debout, tourné vers l'hôte principal ou vers la table officielle",
      "correct": false
     }
    ]
@@ -6478,15 +6490,15 @@
      "correct": true
     },
     {
-     "label": "Uniquement lors du Congrès mondial",
+     "label": "Uniquement lors des intronisations et des rentrées solennelles",
      "correct": false
     },
     {
-     "label": "Uniquement lors des intronisations",
+     "label": "Uniquement lorsque des membres de l'organisation nationale sont présents",
      "correct": false
     },
     {
-     "label": "Jamais en présence de non-membres",
+     "label": "Au début des réunions statutaires, mais jamais devant des non-membres",
      "correct": false
     }
    ]
@@ -6504,15 +6516,15 @@
      "correct": true
     },
     {
-     "label": "Par taille",
+     "label": "Les invités d'honneur au centre, puis les officiers de l'OL de part et d'autre selon leur ancienneté",
      "correct": false
     },
     {
-     "label": "Les invités au centre, les officiels aux extrémités",
+     "label": "L'hôte principal à droite, puis les autres alignés vers la gauche par ordre de préséance décroissant",
      "correct": false
     },
     {
-     "label": "Librement",
+     "label": "Les personnalités au premier rang par ordre alphabétique, les membres derrière selon leur taille",
      "correct": false
     }
    ]
@@ -6530,15 +6542,15 @@
      "correct": true
     },
     {
-     "label": "Le t-shirt de l'OL obligatoirement",
+     "label": "La tenue officielle de l'OL (t-shirt ou polo), pour affirmer l'identité de l'organisation",
      "correct": false
     },
     {
-     "label": "Une tenue de sport",
+     "label": "Un costume sombre pour les hommes et une robe longue pour les femmes, sans exception",
      "correct": false
     },
     {
-     "label": "Aucune recommandation n'est faite",
+     "label": "Une tenue décontractée, la rentrée solennelle étant d'abord un moment de convivialité",
      "correct": false
     }
    ]
@@ -6556,15 +6568,15 @@
      "correct": true
     },
     {
-     "label": "Le faire asseoir au dernier rang",
+     "label": "Placer son invité selon son ancienneté dans l'organisation, quel que soit son rôle",
      "correct": false
     },
     {
-     "label": "Le présenter en dernier",
+     "label": "Faire passer les officiers de l'OL avant les invités, puisqu'ils reçoivent chez eux",
      "correct": false
     },
     {
-     "label": "Le laisser choisir sa place",
+     "label": "Laisser l'invité choisir sa place pour qu'il se sente libre et à l'aise",
      "correct": false
     }
    ]
@@ -6582,15 +6594,15 @@
      "correct": true
     },
     {
-     "label": "Laisser les invités s'installer librement",
+     "label": "Annoncer au micro la place de chaque personnalité au moment où elle entre dans la salle",
      "correct": false
     },
     {
-     "label": "Annoncer les places au micro uniquement",
+     "label": "Remettre à chaque invité un plan de table imprimé avec sa place indiquée à l'avance",
      "correct": false
     },
     {
-     "label": "Placer tout le monde par ordre d'arrivée",
+     "label": "Confier à un membre du protocole la tâche d'accompagner chaque invité jusqu'à son siège",
      "correct": false
     }
    ]
@@ -6620,7 +6632,11 @@
      "correct": true
     },
     {
-     "label": "Son âge",
+     "label": "Son numéro de sénateur",
+     "correct": false
+    },
+    {
+     "label": "Son organisation locale d'origine",
      "correct": false
     }
    ]
@@ -6690,15 +6706,15 @@
      "correct": true
     },
     {
-     "label": "Le registre officiel des membres",
+     "label": "L'ensemble des règles qui fixent la composition, le rôle et le mode d'élection des organes de la JCI, des ON et des OL",
      "correct": false
     },
     {
-     "label": "Le logo d'une organisation locale",
+     "label": "L'ensemble des usages qui fixent l'ordre de préséance et le déroulement des cérémonies officielles de la JCI",
      "correct": false
     },
     {
-     "label": "Le statut juridique de la JCI",
+     "label": "L'ensemble des valeurs et principes du Credo que chaque membre s'engage à respecter dans sa vie quotidienne",
      "correct": false
     }
    ]
@@ -6834,15 +6850,15 @@
      "correct": true
     },
     {
-     "label": "Le nombre de fondateurs du mouvement",
+     "label": "La protection des membres ; ses quatre éléments évoquent les 4 valeurs fondamentales du Credo",
      "correct": false
     },
     {
-     "label": "La protection juridique des membres",
+     "label": "L'unité du mouvement ; ses quatre éléments évoquent les 4 étapes de l'ancien Cadre d'action",
      "correct": false
     },
     {
-     "label": "Les quatre continents où la JCI est née",
+     "label": "La force de la jeunesse ; ses quatre éléments évoquent les 4 continents où la JCI est née",
      "correct": false
     }
    ]
@@ -6938,15 +6954,15 @@
      "correct": true
     },
     {
-     "label": "Pour organiser le Congrès mondial",
+     "label": "Pour accompagner les jeunes entrepreneurs face au chômage après la crise de 2008",
      "correct": false
     },
     {
-     "label": "Pour remplacer le Cadre d'action",
+     "label": "Pour encourager les membres à agir pour le climat et la transition écologique",
      "correct": false
     },
     {
-     "label": "Pour former les présidents nationaux",
+     "label": "Pour célébrer le centenaire du mouvement par des projets d'impact en 2015",
      "correct": false
     }
    ]
@@ -7124,15 +7140,15 @@
      "correct": true
     },
     {
-     "label": "Le Credo de la JCI",
+     "label": "Le Cadre d'action en 6 étapes",
      "correct": false
     },
     {
-     "label": "Le programme TOYP",
+     "label": "Le programme JCI RISE",
      "correct": false
     },
     {
-     "label": "La charte graphique",
+     "label": "Le plan stratégique mondial",
      "correct": false
     }
    ]
@@ -7180,11 +7196,11 @@
      "correct": false
     },
     {
-     "label": "Les objectifs de l'OMC",
+     "label": "Les objectifs de l'Agenda 2063 de l'Union africaine",
      "correct": false
     },
     {
-     "label": "Les objectifs du FMI",
+     "label": "Les objectifs de la Déclaration de Paris sur l'aide",
      "correct": false
     }
    ]
@@ -7202,15 +7218,15 @@
      "correct": true
     },
     {
-     "label": "Il n'y a aucune différence",
+     "label": "La mission décrit l'état futur souhaité ; la vision décrit ce qu'il faut faire pour l'atteindre",
      "correct": false
     },
     {
-     "label": "La mission est à long terme, la vision à court terme",
+     "label": "La vision est fixée par la JCI mondiale ; la mission est définie par chaque organisation locale",
      "correct": false
     },
     {
-     "label": "La vision concerne les membres, la mission les partenaires",
+     "label": "La vision s'adresse aux membres ; la mission s'adresse aux partenaires et au grand public",
      "correct": false
     }
    ]
@@ -7264,7 +7280,7 @@
    "type": "m",
    "theme": "Histoire et valeurs de la JCI",
    "text": "Lesquels sont des programmes de la JCI ?",
-   "explanation": "Erasmus+ est un programme de l'Union européenne, pas de la JCI.",
+   "explanation": "TOYP, CYE, JCI RISE et le Championnat mondial de prise de parole en public sont des programmes JCI ; les deux autres propositions n'existent pas.",
    "source": "Vérifié en ligne : jci.cc « What we do » + Wikipédia (TOYP) + support CESAG",
    "options": [
     {
@@ -7284,7 +7300,11 @@
      "correct": true
     },
     {
-     "label": "Erasmus+",
+     "label": "Le Championnat mondial de leadership (World Leadership Cup)",
+     "correct": false
+    },
+    {
+     "label": "Le Prix Jeunesse Citoyenne des Nations unies",
      "correct": false
     }
    ]
@@ -7350,7 +7370,7 @@
    "source": "Vérifié en ligne : Facebook JCI Sénégal + support CESAG",
    "options": [
     {
-     "label": "Feu le Sénateur Pape Ndiambe Sène",
+     "label": "Pape Ndiambé Sène",
      "correct": true
     },
     {
@@ -7358,11 +7378,11 @@
      "correct": false
     },
     {
-     "label": "Henry Giessenbier Jr.",
+     "label": "Abdoul Sow",
      "correct": false
     },
     {
-     "label": "Gary Nagao",
+     "label": "Moussa Fara Diop",
      "correct": false
     }
    ]
@@ -7598,7 +7618,7 @@
    "type": "m",
    "theme": "Membres : droits, devoirs et cotisations",
    "text": "Quelles sont les conditions pour adhérer à la JCI ?",
-   "explanation": "Aucun diplôme n'est exigé.",
+   "explanation": "Il faut être parrainé par un membre de plein droit ; ni une participation préalable à un projet ni la recommandation du président ne sont exigées.",
    "source": "Supports CESAG + « Connaissance du Mouvement JCI » (Dakar Alliance)",
    "options": [
     {
@@ -7618,7 +7638,11 @@
      "correct": true
     },
     {
-     "label": "Être diplômé de l'université",
+     "label": "Avoir déjà participé à au moins un projet de l'organisation",
+     "correct": false
+    },
+    {
+     "label": "Être recommandé par le président de l'organisation locale",
      "correct": false
     }
    ]
@@ -7646,7 +7670,7 @@
    "type": "m",
    "theme": "Membres : droits, devoirs et cotisations",
    "text": "Quels modules les postulants suivent-ils avant l'intronisation ?",
-   "explanation": "La comptabilité générale ne fait pas partie du parcours d'intronisation.",
+   "explanation": "Le parcours couvre la connaissance du mouvement, les droits et devoirs, le protocole et l'identité corporative, la gestion de projet et la procédure parlementaire ; ni la comptabilité ni la collecte de fonds n'en font partie.",
    "source": "Support CESAG (JCI U Dakar Prestige) — aucune source en ligne",
    "options": [
     {
@@ -7666,7 +7690,11 @@
      "correct": true
     },
     {
-     "label": "Comptabilité générale",
+     "label": "Comptabilité associative et gestion budgétaire",
+     "correct": false
+    },
+    {
+     "label": "Techniques de collecte de fonds auprès des sponsors",
      "correct": false
     }
    ]
@@ -7680,7 +7708,7 @@
    "source": "Supports CESAG + « Connaissance du Mouvement JCI » (Dakar Alliance)",
    "options": [
     {
-     "label": "Edson A. Kodama, ancien Secrétaire général de la JCI",
+     "label": "Edson A. Kodama",
      "correct": true
     },
     {
@@ -7692,7 +7720,7 @@
      "correct": false
     },
     {
-     "label": "Diderot",
+     "label": "C. William Brownfield",
      "correct": false
     }
    ]
@@ -7710,15 +7738,15 @@
      "correct": true
     },
     {
-     "label": "créer des entreprises prospères",
+     "label": "servir leur communauté avec dévouement, sens du devoir et humilité",
      "correct": false
     },
     {
-     "label": "servir leur pays avant tout",
+     "label": "bâtir des entreprises prospères au service du progrès de leur nation",
      "correct": false
     },
     {
-     "label": "rejoindre la Jeune Chambre",
+     "label": "rejoindre ce mouvement pour devenir les leaders responsables de demain",
      "correct": false
     }
    ]
@@ -7840,7 +7868,7 @@
    "type": "m",
    "theme": "Membres : droits, devoirs et cotisations",
    "text": "Quels sont les quatre grands droits du membre JCI ?",
-   "explanation": "Les responsables JCI sont bénévoles ; être rémunéré n'est pas un droit.",
+   "explanation": "Les quatre droits sont : être formé, prendre des responsabilités, avoir des opportunités, prendre part aux décisions. Il n'existe ni exonération de cotisation ni élection automatique.",
    "source": "Support « Droits & devoirs du membre »",
    "options": [
     {
@@ -7860,7 +7888,11 @@
      "correct": true
     },
     {
-     "label": "Être rémunéré",
+     "label": "Être exonéré de cotisation après deux ans",
+     "correct": false
+    },
+    {
+     "label": "Être élu au comité directeur après son intronisation",
      "correct": false
     }
    ]
@@ -8038,15 +8070,15 @@
      "correct": true
     },
     {
-     "label": "Une activité répétée chaque semaine",
+     "label": "Un ensemble d'activités permanentes menées chaque année par une même équipe",
      "correct": false
     },
     {
-     "label": "Le budget annuel de l'OL",
+     "label": "Un plan d'action annuel qui regroupe toutes les activités d'une organisation",
      "correct": false
     },
     {
-     "label": "Une réunion du comité directeur",
+     "label": "Une idée validée par le comité directeur et inscrite au budget de l'année",
      "correct": false
     }
    ]
@@ -8064,15 +8096,15 @@
      "correct": true
     },
     {
-     "label": "La comptabilité du projet uniquement",
+     "label": "La tenue des comptes du projet et le suivi des dépenses engagées par rapport au budget prévu",
      "correct": false
     },
     {
-     "label": "La recherche de sponsors",
+     "label": "La recherche des partenaires et des sponsors qui financeront les activités prévues par le projet",
      "correct": false
     },
     {
-     "label": "La rédaction du rapport final",
+     "label": "La rédaction des termes de référence et du rapport final transmis à l'organisation nationale",
      "correct": false
     }
    ]
@@ -8082,7 +8114,7 @@
    "type": "m",
    "theme": "Cadre d'action et gestion de projet",
    "text": "Quels sont les « indispensables » pour gérer un projet JCI ?",
-   "explanation": "Un projet peut avoir plusieurs partenaires ; le sponsor unique n'est pas un indispensable.",
+   "explanation": "Les indispensables sont le Cadre d'action, la feuille de route (TDR) et l'équipe de projet ; un sponsor principal ou l'accord écrit de l'organisation nationale ne sont pas exigés.",
    "source": "Support « Gestion de projet » (Dakar Alliance, 2025)",
    "options": [
     {
@@ -8098,7 +8130,11 @@
      "correct": true
     },
     {
-     "label": "Un sponsor unique",
+     "label": "Un sponsor principal qui finance l'ensemble du projet",
+     "correct": false
+    },
+    {
+     "label": "L'accord écrit de l'organisation nationale",
      "correct": false
     }
    ]
@@ -8310,15 +8346,15 @@
      "correct": true
     },
     {
-     "label": "Avant de connaître les besoins",
+     "label": "Dès le lancement de l'idée, pour que l'équipe participe elle-même à l'analyse des besoins",
      "correct": false
     },
     {
-     "label": "Le jour du lancement",
+     "label": "Après avoir trouvé les sponsors, pour adapter la taille de l'équipe au budget obtenu",
      "correct": false
     },
     {
-     "label": "Après l'évaluation",
+     "label": "Pendant l'exécution, en recrutant les volontaires au fur et à mesure des besoins",
      "correct": false
     }
    ]
@@ -8348,7 +8384,11 @@
      "correct": true
     },
     {
-     "label": "Être individualiste",
+     "label": "Être composée uniquement de membres expérimentés",
+     "correct": false
+    },
+    {
+     "label": "Être dirigée par un membre du comité directeur",
      "correct": false
     }
    ]
@@ -8426,15 +8466,15 @@
      "correct": true
     },
     {
-     "label": "la chance et du talent",
+     "label": "la confiance en soi, de la persévérance et du soutien de ses proches",
      "correct": false
     },
     {
-     "label": "l'argent et du réseau",
+     "label": "la vision, du courage et de la capacité à saisir les opportunités",
      "correct": false
     },
     {
-     "label": "l'autorité du chef",
+     "label": "la discipline, de l'écoute et de la capacité à travailler en équipe",
      "correct": false
     }
    ]
@@ -8452,15 +8492,15 @@
      "correct": true
     },
     {
-     "label": "Est-ce le bon projet à entreprendre ?",
+     "label": "Est-ce le bon projet à entreprendre et est-il aligné sur nos priorités ?",
      "correct": false
     },
     {
-     "label": "Qui doit être impliqué ?",
+     "label": "Qui doit être impliqué et sommes-nous prêts à aller de l'avant ?",
      "correct": false
     },
     {
-     "label": "Qu'est-ce qui a changé ?",
+     "label": "Qu'est-ce qui a changé et que devrait-il se passer ensuite ?",
      "correct": false
     }
    ]
@@ -8478,15 +8518,15 @@
      "correct": true
     },
     {
-     "label": "Un rapport final",
+     "label": "Une définition claire du problème, des besoins et des causes",
      "correct": false
     },
     {
-     "label": "Des partenaires signés",
+     "label": "Une équipe et des partenaires alignés, avec des rôles confirmés",
      "correct": false
     },
     {
-     "label": "Des activités réalisées",
+     "label": "Une logique d'impact claire, avec objectifs et indicateurs",
      "correct": false
     }
    ]
@@ -8586,15 +8626,15 @@
      "correct": true
     },
     {
-     "label": "Une seule question par réunion",
+     "label": "Une seule motion examinée par séance de travail",
      "correct": false
     },
     {
-     "label": "Une seule motion par membre",
+     "label": "Un seul tour de parole pour chaque membre présent",
      "correct": false
     },
     {
-     "label": "Une seule réponse possible au vote",
+     "label": "Une seule question posée par membre au président",
      "correct": false
     }
    ]
@@ -8638,15 +8678,15 @@
      "correct": true
     },
     {
-     "label": "Voter toujours comme le président",
+     "label": "Respecter l'ordre du jour et ne jamais aborder un sujet qui n'y est pas inscrit",
      "correct": false
     },
     {
-     "label": "Ne jamais contredire un ancien",
+     "label": "Accorder le même temps de parole à chaque membre, quelle que soit sa position",
      "correct": false
     },
     {
-     "label": "Parler le plus longtemps possible",
+     "label": "S'abstenir de voter sur une motion lorsqu'on n'a pas participé au débat",
      "correct": false
     }
    ]
@@ -8682,15 +8722,15 @@
      "correct": true
     },
     {
-     "label": "Un seul vote pour et un seul contre suffisent",
+     "label": "Chaque membre ne peut intervenir qu'une fois, pour ou contre",
      "correct": false
     },
     {
-     "label": "Chaque membre ne peut voter qu'une fois",
+     "label": "Une motion est adoptée dès qu'il y a plus de pour que de contre",
      "correct": false
     },
     {
-     "label": "Le président vote en dernier",
+     "label": "Le président désigne un orateur pour et un orateur contre seulement",
      "correct": false
     }
    ]
@@ -8878,15 +8918,15 @@
      "correct": true
     },
     {
-     "label": "Doit être appuyée, débattue et votée à la majorité",
+     "label": "Doit être appuyée, n'est pas débattue, ne peut être amendée, adoptée à la majorité",
      "correct": false
     },
     {
-     "label": "Doit être appuyée et votée aux deux tiers",
+     "label": "Pas besoin d'appui, peut être débattue, pas d'amendement, adoptée aux deux tiers",
      "correct": false
     },
     {
-     "label": "Ne peut être présentée que par le président",
+     "label": "Doit être appuyée, peut être débattue et amendée, tranchée par le président",
      "correct": false
     }
    ]
@@ -8904,15 +8944,15 @@
      "correct": true
     },
     {
-     "label": "À la majorité simple",
+     "label": "Il est adopté à la majorité simple des présents",
      "correct": false
     },
     {
-     "label": "Aux deux tiers",
+     "label": "Il est tranché par le président de séance",
      "correct": false
     },
     {
-     "label": "À l'unanimité",
+     "label": "Il est adopté s'il est appuyé par un membre",
      "correct": false
     }
    ]
@@ -8930,15 +8970,15 @@
      "correct": true
     },
     {
-     "label": "Qui est d'accord avec moi ?",
+     "label": "Qui est pour ? Qui est contre ? Qui demande la parole ?",
      "correct": false
     },
     {
-     "label": "Qui veut parler ?",
+     "label": "Qui appuie la motion ? Qui s'y oppose ? Qui l'amende ?",
      "correct": false
     },
     {
-     "label": "Qui est présent ?",
+     "label": "Qui est pour ? Qui est contre ? Qui demande un report ?",
      "correct": false
     }
    ]
@@ -8982,15 +9022,15 @@
      "correct": true
     },
     {
-     "label": "Elle n'a pas besoin d'appui",
+     "label": "Elle n'a pas besoin d'être soutenue, peut être débattue et amendée, et s'adopte aux deux tiers",
      "correct": false
     },
     {
-     "label": "Elle exige l'unanimité",
+     "label": "Elle doit être soutenue, ne peut pas être débattue ni amendée, et s'adopte à la majorité simple",
      "correct": false
     },
     {
-     "label": "Elle ne peut pas être amendée",
+     "label": "Elle doit être soutenue, peut être débattue mais pas amendée, et s'adopte à l'unanimité",
      "correct": false
     }
    ]
@@ -9038,15 +9078,15 @@
      "correct": true
     },
     {
-     "label": "Voter pour la motion",
+     "label": "Indiquer qu'on votera en faveur de la motion lors du vote",
      "correct": false
     },
     {
-     "label": "Être l'auteur de la motion",
+     "label": "Indiquer qu'on accepte d'en devenir le coauteur",
      "correct": false
     },
     {
-     "label": "Demander le retrait de la motion",
+     "label": "Indiquer qu'on demande la clôture immédiate du débat",
      "correct": false
     }
    ]
@@ -9064,15 +9104,15 @@
      "correct": true
     },
     {
-     "label": "Il n'y a aucune différence",
+     "label": "Le compte rendu est un document officiel des décisions, approuvé et signé ; le procès-verbal est un résumé informatif destiné aux membres absents",
      "correct": false
     },
     {
-     "label": "Le compte rendu est signé par le président, pas le procès-verbal",
+     "label": "Le procès-verbal est rédigé pour les réunions de comité ; le compte rendu est obligatoire pour les assemblées générales et doit être signé par le président",
      "correct": false
     },
     {
-     "label": "Le procès-verbal est facultatif pour une assemblée générale",
+     "label": "Le procès-verbal reprend mot pour mot toutes les interventions ; le compte rendu ne retient que les décisions et n'a pas besoin d'être approuvé",
      "correct": false
     }
    ]
@@ -9090,15 +9130,15 @@
      "correct": true
     },
     {
-     "label": "Ce sont deux noms pour la même chose",
+     "label": "Le quorum est le nombre minimum de voix pour adopter une motion ; le droit de vote est accordé à toute personne présente dans la salle de réunion",
      "correct": false
     },
     {
-     "label": "Le quorum est le nombre de voix pour",
+     "label": "Le quorum est le nombre de membres à jour de cotisation ; le droit de vote est réservé aux membres du comité directeur lors des assemblées",
      "correct": false
     },
     {
-     "label": "Le droit de vote est accordé à toute personne présente",
+     "label": "Le quorum fixe la majorité requise pour chaque type de motion ; le droit de vote dépend de l'ancienneté du membre dans l'organisation",
      "correct": false
     }
    ]
@@ -9116,15 +9156,15 @@
      "correct": true
     },
     {
-     "label": "Un don facultatif",
+     "label": "La contribution volontaire que chaque membre verse librement pour soutenir les projets de son organisation",
      "correct": false
     },
     {
-     "label": "Les frais d'une activité ponctuelle",
+     "label": "Les frais demandés aux postulants pour suivre les formations obligatoires avant leur intronisation",
      "correct": false
     },
     {
-     "label": "La contribution des sponsors",
+     "label": "La contribution que chaque OL verse à l'organisation nationale en fonction de son budget annuel",
      "correct": false
     }
    ]
@@ -9142,15 +9182,15 @@
      "correct": true
     },
     {
-     "label": "La liste des membres présents",
+     "label": "Un document qui présente les activités prévues, leur budget et leur calendrier pour l'année",
      "correct": false
     },
     {
-     "label": "L'invitation à une activité",
+     "label": "Un document officiel qui consigne les décisions prises lors d'une réunion de l'assemblée",
      "correct": false
     },
     {
-     "label": "Le budget prévisionnel",
+     "label": "Un document qui définit le contexte, les objectifs et la méthodologie d'une mission",
      "correct": false
     }
    ]
@@ -9168,15 +9208,15 @@
      "correct": true
     },
     {
-     "label": "Une fête entre membres",
+     "label": "Un point à examiner, un sujet à débattre ou une affaire à traiter par une assemblée lors d'une séance",
      "correct": false
     },
     {
-     "label": "Un échange informel sans objectif",
+     "label": "Une proposition formelle qui permet à un groupe de passer à l'action après avoir été débattue et votée",
      "correct": false
     },
     {
-     "label": "Une formation obligatoire",
+     "label": "Un ensemble de techniques qui permettent de tenir des réunions efficaces et de protéger la minorité",
      "correct": false
     }
    ]
@@ -9194,15 +9234,15 @@
      "correct": true
     },
     {
-     "label": "Du nom complet « Junior Chamber International » seul",
+     "label": "Du nom complet « Junior Chamber International » placé sous un globe",
      "correct": false
     },
     {
-     "label": "D'un globe terrestre et du sigle JCI",
+     "label": "D'un écusson aux couleurs JCI Gold et Aqua surmonté du sigle JCI",
      "correct": false
     },
     {
-     "label": "D'une couronne de lauriers",
+     "label": "Du sigle « JCI » entouré de quatre cercles concentriques bleus",
      "correct": false
     }
    ]
@@ -9246,15 +9286,15 @@
      "correct": true
     },
     {
-     "label": "Les quatre zones géographiques",
+     "label": "Les quatre zones géographiques de la JCI réunies autour d'un même centre",
      "correct": false
     },
     {
-     "label": "Les années d'existence de la JCI",
+     "label": "Les quatre étapes de l'ancien Cadre d'action, du besoin jusqu'à l'évaluation",
      "correct": false
     },
     {
-     "label": "Les ondes radio de la communication",
+     "label": "Plus d'un siècle d'histoire, chaque cercle représentant une génération de membres",
      "correct": false
     }
    ]
@@ -9272,15 +9312,15 @@
      "correct": true
     },
     {
-     "label": "Un carré et un triangle",
+     "label": "Quatre arcs de cercle de même épaisseur",
      "correct": false
     },
     {
-     "label": "Quatre rectangles superposés",
+     "label": "Deux triangles superposés et inversés",
      "correct": false
     },
     {
-     "label": "Une étoile à six branches",
+     "label": "Les lettres J, C et I entrelacées en carré",
      "correct": false
     }
    ]
@@ -9298,15 +9338,15 @@
      "correct": true
     },
     {
-     "label": "Pour toutes les publications sur les réseaux sociaux",
+     "label": "Pour toutes les publications sur les réseaux sociaux et les affiches d'événements, afin d'être mieux reconnu par le grand public",
      "correct": false
     },
     {
-     "label": "Uniquement lors du Congrès mondial",
+     "label": "Uniquement lors des événements internationaux (Congrès mondial, conférences de zone) où plusieurs langues sont utilisées",
      "correct": false
     },
     {
-     "label": "Jamais : il est interdit",
+     "label": "Uniquement par la JCI mondiale ; les organisations nationales et locales doivent toujours utiliser le logo principal",
      "correct": false
     }
    ]
@@ -9350,19 +9390,19 @@
    "source": "JCI Brand Guide v1.4 (18 décembre 2025), publié sur jci.cc",
    "options": [
     {
-     "label": "Le générateur de logo de la JCI (jci.cc/logo-generator)",
+     "label": "Le générateur de logo officiel de la JCI (jci.cc/logo-generator)",
      "correct": true
     },
     {
-     "label": "Un logiciel de retouche quelconque",
+     "label": "Un modèle Canva fourni par l'organisation nationale à chaque OL",
      "correct": false
     },
     {
-     "label": "Le logo est dessiné librement par chaque OL",
+     "label": "Une demande adressée au bureau mondial, qui envoie le fichier final",
      "correct": false
     },
     {
-     "label": "La boutique JCI uniquement",
+     "label": "Le kit graphique remis à chaque OL lors de son affiliation",
      "correct": false
     }
    ]
@@ -9380,15 +9420,15 @@
      "correct": true
     },
     {
-     "label": "Sur toutes les affiches",
+     "label": "Sur tous les supports imprimés, dès lors que le nom de l'organisation locale apparaît ailleurs sur la page",
      "correct": false
     },
     {
-     "label": "Sur le papier à en-tête",
+     "label": "Sur les documents officiels et administratifs, pour donner un aspect plus sobre et plus professionnel",
      "correct": false
     },
     {
-     "label": "Jamais, en aucun cas",
+     "label": "Uniquement sur les produits de la boutique officielle de la JCI, comme les pin's et les tee-shirts",
      "correct": false
     }
    ]
@@ -9406,15 +9446,15 @@
      "correct": true
     },
     {
-     "label": "Un centimètre, quelle que soit la taille",
+     "label": "La hauteur totale du logo, sur chaque côté",
      "correct": false
     },
     {
-     "label": "La hauteur totale du logo",
+     "label": "Un centimètre, quelle que soit la taille du logo",
      "correct": false
     },
     {
-     "label": "Aucune zone n'est imposée",
+     "label": "La largeur de la lettre « J », en haut et en bas",
      "correct": false
     }
    ]
@@ -9566,15 +9606,15 @@
      "correct": true
     },
     {
-     "label": "Comme couleur de fond principale",
+     "label": "Comme couleur principale des fonds, pour attirer l'attention du public",
      "correct": false
     },
     {
-     "label": "Pour le nom des OL sous le logo",
+     "label": "Pour écrire le nom des organisations locales sous le logo de la JCI",
      "correct": false
     },
     {
-     "label": "Pour tous les textes",
+     "label": "Pour tous les titres, en alternance avec JCI Blue et JCI Navy",
      "correct": false
     }
    ]
@@ -9666,19 +9706,19 @@
    "source": "JCI Brand Guide v1.4 (18 décembre 2025), publié sur jci.cc",
    "options": [
     {
-     "label": "Uniquement aux grandes citations et encadrés éditoriaux",
+     "label": "Uniquement pour les grandes citations et encadrés éditoriaux",
      "correct": true
     },
     {
-     "label": "À tous les textes courants",
+     "label": "Pour les textes courants, lorsque Plus Jakarta Sans manque",
      "correct": false
     },
     {
-     "label": "Au nom des OL sous le logo",
+     "label": "Pour le nom des organisations locales sous le logo",
      "correct": false
     },
     {
-     "label": "Aux textes en arabe",
+     "label": "Pour les textes en écritures non latines (arabe, chinois…)",
      "correct": false
     }
    ]
@@ -9696,15 +9736,15 @@
      "correct": true
     },
     {
-     "label": "Au centre de la page",
+     "label": "En bas à gauche ou en bas à droite",
      "correct": false
     },
     {
-     "label": "En bas au centre",
+     "label": "Au centre, en haut ou en bas de la page",
      "correct": false
     },
     {
-     "label": "N'importe où",
+     "label": "Au centre de la page, au-dessus du titre",
      "correct": false
     }
    ]
@@ -9722,15 +9762,15 @@
      "correct": true
     },
     {
-     "label": "Be Prepared",
+     "label": "Be the Leader",
      "correct": false
     },
     {
-     "label": "One Future",
+     "label": "Lead the Change",
      "correct": false
     },
     {
-     "label": "Rise Up",
+     "label": "Better Together",
      "correct": false
     }
    ]
@@ -9822,15 +9862,15 @@
      "correct": true
     },
     {
-     "label": "Des carrés emboîtés",
+     "label": "Des anneaux concentriques divisés en trois tiers, chacun tourné de 30° par rapport au précédent",
      "correct": false
     },
     {
-     "label": "Des lignes droites parallèles",
+     "label": "Des anneaux concentriques pleins, de couleurs différentes, espacés de la largeur du bouclier",
      "correct": false
     },
     {
-     "label": "Des cercles pleins de couleurs aléatoires",
+     "label": "Des arcs de cercle disposés en spirale, chacun deux fois plus épais que le précédent",
      "correct": false
     }
    ]
@@ -9936,15 +9976,15 @@
      "correct": true
     },
     {
-     "label": "La jeunesse au cœur de la transition écologique",
+     "label": "La jeunesse engagée au service d'un Sénégal solidaire, inclusif et durable",
      "correct": false
     },
     {
-     "label": "Le leadership féminin au service de la paix",
+     "label": "Le leadership des jeunes au service de la paix, de la cohésion sociale et de la citoyenneté active",
      "correct": false
     },
     {
-     "label": "La citoyenneté active par le numérique",
+     "label": "L'insertion professionnelle des jeunes par la formation, le numérique et l'économie verte",
      "correct": false
     }
    ]
@@ -9962,15 +10002,15 @@
      "correct": true
     },
     {
-     "label": "Lead – Connect – Evolve",
+     "label": "Servir – Unir – Bâtir",
      "correct": false
     },
     {
-     "label": "Be Better",
+     "label": "Former – Agir – Transformer",
      "correct": false
     },
     {
-     "label": "Become the Change",
+     "label": "Unir – Servir – Grandir",
      "correct": false
     }
    ]
@@ -10096,7 +10136,7 @@
      "correct": true
     },
     {
-     "label": "Le championnat de débat",
+     "label": "Le championnat de prise de parole en public",
      "correct": false
     },
     {
@@ -10118,15 +10158,15 @@
      "correct": true
     },
     {
-     "label": "À Mbour, en avril 2026",
+     "label": "À la Mairie de la ville de Thiès, les 12 et 13 juin 2026",
      "correct": false
     },
     {
-     "label": "À Saint-Louis, en juin 2026",
+     "label": "À l'Université Cheikh Anta Diop de Dakar, les 23 et 24 mai 2026",
      "correct": false
     },
     {
-     "label": "À Thiès, en décembre 2026",
+     "label": "Au Centre international de conférences de Diamniadio, en juin 2026",
      "correct": false
     }
    ]
@@ -10196,15 +10236,15 @@
      "correct": true
     },
     {
-     "label": "À élire le Président national",
+     "label": "À distinguer les jeunes personnalités les plus remarquables du pays",
      "correct": false
     },
     {
-     "label": "À attribuer le titre de Sénateur",
+     "label": "À récompenser les jeunes entrepreneurs les plus créatifs du Sénégal",
      "correct": false
     },
     {
-     "label": "À sélectionner les délégués au Congrès mondial",
+     "label": "À désigner les membres qui recevront le titre de Sénateur JCI",
      "correct": false
     }
    ]
@@ -10270,11 +10310,11 @@
    "source": "Support CESAG (JCI U Dakar Prestige) — aucune source en ligne",
    "options": [
     {
-     "label": "Mamadou Lamine Fissirou Aidara",
+     "label": "Mamadou L. F. Aidara",
      "correct": true
     },
     {
-     "label": "Adama Sidibé",
+     "label": "Mamadou C. Diallo",
      "correct": false
     },
     {

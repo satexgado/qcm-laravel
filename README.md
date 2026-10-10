@@ -39,7 +39,7 @@ Extensions PHP : `pdo_sqlite`, `sqlite3`, `mbstring`, `xml`, `dom`, `zip`, `gd`,
 8. Cron (clôture automatique des tentatives abandonnées) : `* * * * * cd /chemin/projet && php artisan schedule:run >> /dev/null 2>&1`
 9. Sauvegarde : copier `database/database.sqlite` (idéalement via `sqlite3 database.sqlite ".backup sauvegarde.sqlite"`) et `storage/app/public/` (logo).
 
-Mises à jour de la banque : modifier `database/seeders/data/questions.json` puis `php artisan db:seed --class=QuestionsSeeder` — l'import est idempotent, ne supprime aucune option (donc aucune réponse déjà donnée) et conserve l'état actif/inactif des questions.
+Mises à jour de la banque : à partir d'un `questions.js` révisé, `node database/seeders/data/convert-questions.mjs <questions.js>` régénère `database/seeders/data/questions.json` (et refuse d'écrire si un contrôle d'intégrité échoue) ; relire le `git diff`, **arrêter le QCM**, faire une sauvegarde (`php artisan qcm:backup`), puis `php artisan db:seed --class=QuestionsSeeder --force` (`--force` est obligatoire en production, sinon la commande attend une confirmation) — l'import est idempotent, ne supprime aucune option (donc aucune réponse déjà donnée) et conserve l'état actif/inactif des questions.
 
 ## Architecture
 
