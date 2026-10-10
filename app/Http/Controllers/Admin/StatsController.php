@@ -54,12 +54,12 @@ class StatsController extends Controller
                 ->where('a.status', Attempt::DONE)
                 ->tap(fn ($q) => TypeFilter::apply($q, $filter, 'a.type'))
                 ->groupBy('q.id', 'q.code', 'q.text', 't.name')
-                ->selectRaw('q.code, q.text, t.name as theme, count(*) as n, sum(case when aq.is_correct = 1 then 1 else 0 end) as ok')
+                ->selectRaw('q.code, q.text, t.name as theme, count(*) as n, sum(coalesce(aq.points, case when aq.is_correct = 1 then 1.0 else 0.0 end)) as ok')
                 ->get();
 
             $missed = $perQuestion->map(fn ($r) => [
                 'code' => $r->code, 'text' => $r->text, 'fail' => (int) round(($r->n - $r->ok) / $r->n * 100),
-                'meta' => $r->theme.' · '.($r->n - $r->ok).' erreur(s) sur '.$r->n.' présentation(s)', 'n' => $r->n,
+                'meta' => $r->theme.' · '.\App\Services\Scorer::format($r->n - $r->ok).' point(s) perdu(s) sur '.$r->n.' présentation(s)', 'n' => $r->n,
             ])->sortBy([['fail', 'desc'], ['n', 'desc']])->take(10)->values()->all();
 
             $themeStats = $perQuestion->groupBy('theme')->map(function ($rows, $theme) use ($threshold) {

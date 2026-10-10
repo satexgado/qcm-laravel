@@ -26,6 +26,8 @@ class AttemptReport
                 'given' => $opts->whereIn('id', $given)->pluck('label')->implode(' ; ') ?: 'Sans réponse',
                 'correct' => $opts->where('is_correct', true)->pluck('label')->implode(' ; '),
                 'ok' => $it->is_correct, // null tant que la tentative est en cours
+                'points' => $it->points,
+                'state' => Scorer::state($it->points ?? ($it->is_correct === null ? null : ($it->is_correct ? 1.0 : 0.0))), // full | partial | none
             ];
         });
     }

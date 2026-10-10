@@ -270,24 +270,10 @@ class AttemptService
             }
 
             $items = $attempt->items()->with(['answers', 'question.options'])->get();
-            $score = 0;
-            $okIds = [];
-            $badIds = [];
-            foreach ($items as $item) {
-                $correct = $item->question->options->where('is_correct', true)->pluck('id')->all();
-                if (Scorer::isCorrect($item->answers->pluck('question_option_id')->all(), $correct)) {
-                    $okIds[] = $item->id;
-                    $score++;
-                } else {
-                    $badIds[] = $item->id;
-                }
-            }
-            // Deux UPDATE au lieu d'un par question : le verrou d'écriture est tenu beaucoup moins longtemps (validation groupée).
-            if ($okIds) {
-                AttemptQuestion::whereIn('id', $okIds)->update(['is_correct' => true]);
-            }
-            if ($badIds) {
-                AttemptQuestion::whereIn('id', $badIds)->update(['is_correct' => false]);
+            ['score' => $score, 'byPoints' => $byPoints] = $this->scoreItems($items);
+            // Quelques UPDATE au lieu d'un par question : le verrou d'écriture est tenu très peu de temps (validation groupée).
+            foreach ($byPoints as $pts => $ids) {
+                AttemptQuestion::whereIn('id', $ids)->update(['points' => (float) $pts, 'is_correct' => (float) $pts >= 0.999]);
             }
 
             $total = $items->count();
@@ -302,5 +288,56 @@ class AttemptService
 
             return $attempt->refresh();
         });
+    }
+
+    /**
+     * Notation d'une tentative : points par question (voir Scorer::points) et score total arrondi à 2 décimales.
+     * Les lignes doivent être chargées avec `answers` et `question.options`.
+     *
+     * @param  \Illuminate\Support\Collection<int, AttemptQuestion>  $items
+     * @return array{score: float, byPoints: array<string, array<int>>}  byPoints : points => ids des lignes
+     */
+    public function scoreItems($items): array
+    {
+        $score = 0.0;
+        $byPoints = [];
+        foreach ($items as $item) {
+            $correct = $item->question->options->where('is_correct', true)->pluck('id')->all();
+            $pts = Scorer::points($item->answers->pluck('question_option_id')->all(), $correct, $item->question->type);
+            $byPoints[(string) $pts][] = $item->id;
+            $score += $pts;
+        }
+
+        return ['score' => round($score, 2), 'byPoints' => $byPoints];
+    }
+
+    /**
+     * Recalcule une tentative TERMINÉE avec la règle actuelle (points partiels) à partir des réponses enregistrées.
+     * Utilise le seuil figé de la tentative. Retourne l'avant/après ; n'écrit que si $apply.
+     *
+     * @return array{before: array<string, mixed>, after: array<string, mixed>, changed: bool}
+     */
+    public function rescore(Attempt $attempt, bool $apply): array
+    {
+        $items = $attempt->items()->with(['answers', 'question.options'])->get();
+        ['score' => $score, 'byPoints' => $byPoints] = $this->scoreItems($items);
+        $total = $items->count();
+        $pct = $total ? (int) round($score / $total * 100) : 0;
+        $admis = $pct >= (int) $attempt->threshold;
+
+        $before = ['score' => (float) $attempt->score, 'pct' => (int) $attempt->pct, 'admis' => (bool) $attempt->admis];
+        $after = ['score' => $score, 'pct' => $pct, 'admis' => $admis];
+        $changed = $before !== $after || $items->contains(fn ($i) => $i->points === null);
+
+        if ($apply && $changed) {
+            DB::transaction(function () use ($attempt, $byPoints, $score, $pct, $admis) {
+                foreach ($byPoints as $pts => $ids) {
+                    AttemptQuestion::whereIn('id', $ids)->update(['points' => (float) $pts, 'is_correct' => (float) $pts >= 0.999]);
+                }
+                $attempt->update(['score' => $score, 'pct' => $pct, 'admis' => $admis]);
+            });
+        }
+
+        return compact('before', 'after', 'changed');
     }
 }

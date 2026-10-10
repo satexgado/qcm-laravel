@@ -48,7 +48,7 @@
 </td>
 <td valign="top" width="230">
     <div class="score" style="border-color:{{ $col }};background:{{ $tint }};color:{{ $col }}">
-        <div class="big">{{ $attempt->score }} / {{ $attempt->total }}</div>
+        <div class="big">{{ rtrim(rtrim(number_format((float) ($attempt->score), 2, ',', ''), '0'), ',') }} / {{ $attempt->total }}</div>
         <div style="font-size:13px;font-weight:bold">{{ $attempt->pct }} %</div>
         <div style="font-size:15px;font-weight:bold;margin-top:3px">{{ $attempt->admis ? 'ADMIS' : 'NON ADMIS' }}</div>
         <div style="font-size:8px;color:#475569;margin-top:3px">Seuil de réussite : {{ $attempt->threshold }} %</div>
@@ -65,7 +65,8 @@
             <td>{{ $it['text'] }}<div class="expl">Explication : {{ $it['explanation'] }}</div></td>
             <td>{{ $it['given'] }}</td>
             <td>{{ $it['correct'] }}</td>
-            <td class="{{ $it['ok'] ? 'ok' : 'ko' }}">{{ $it['ok'] ? 'Correct' : 'Incorrect' }}</td>
+            @php $st = $it['state'] ?? ($it['ok'] ? 'full' : 'none'); @endphp
+            <td class="{{ $st === 'full' ? 'ok' : 'ko' }}">{{ $st === 'full' ? 'Correct' : ($st === 'partial' ? 'Partiel ('.rtrim(rtrim(number_format((float) ($it['points']), 2, ',', ''), '0'), ',').' pt)' : 'Incorrect') }}</td>
         </tr>
     @endforeach
     </tbody>

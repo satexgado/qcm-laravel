@@ -202,3 +202,15 @@ Les journaux techniques sont dans `storage\logs` (`laravel.log`, `apache-error.l
 - **Requêtes lentes** : toute requête de plus de 300 ms est notée « Requête lente » dans `storage\logs\laravel.log` (seuil réglable avec `QCM_SLOW_MS` dans `.env`, 0 pour désactiver).
 - **Copie de travail pour la salle** (sans outils de développement) : `composer install --no-dev --optimize-autoloader --classmap-authoritative` accélère le chargement des fichiers PHP.
 - **Marge mesurée** : 200 participants simultanés sans erreur (voir `docs/RAPPORT-CHARGE.md`). Le Wi-Fi reste le vrai facteur limitant.
+
+---
+
+## 15. Comment le score est calculé
+
+- **Choix unique et vrai/faux** : 1 point si la réponse est juste, 0 sinon.
+- **Choix multiples** : chaque bonne réponse cochée rapporte une part du point (1 ÷ nombre de bonnes réponses) ; **chaque mauvaise réponse cochée en retire une part** ; une question ne peut pas donner moins de 0. Cocher toutes les propositions ne rapporte donc jamais le point complet.
+  - Exemple, 3 bonnes réponses : les 3 cochées = **1** ; 2 bonnes = **0,67** ; 2 bonnes + 1 mauvaise = **0,33** ; 1 bonne + 1 mauvaise = **0** ; rien coché = **0**.
+- Le score est la somme des points (ex. « 27,5 / 30 »), le pourcentage en est déduit et comparé au seuil d'admission du type de test.
+- Dans le détail d'une tentative, une question à moitié juste porte le badge **« Partiel · 0,5 pt »** ; l'export Excel a une colonne « Points ».
+- **Recalculer d'anciennes tentatives** (après un changement de règle, ou après avoir restauré une ancienne sauvegarde) : arrêter le QCM, puis `php artisan qcm:rescore` (simulation : affiche avant/après sans rien écrire), puis `php artisan qcm:rescore --apply`.
+

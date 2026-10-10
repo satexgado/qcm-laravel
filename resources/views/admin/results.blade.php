@@ -62,7 +62,7 @@
                 <td class="whitespace-nowrap px-3 py-2.5"><span class="chip">{{ $a->typeLabel() }}</span></td>
                 <td class="whitespace-nowrap px-3 py-2.5">{{ $a->started_at->format('d/m/Y H:i') }}</td>
                 <td class="px-3 py-2.5">{{ $a->number }}</td>
-                <td class="px-3 py-2.5 font-bold tabular-nums">{{ $done ? $a->score.' / '.$a->total : '—' }}</td>
+                <td class="px-3 py-2.5 font-bold tabular-nums">{{ $done ? rtrim(rtrim(number_format((float) ($a->score), 2, ',', ''), '0'), ',').' / '.$a->total : '—' }}</td>
                 <td class="px-3 py-2.5 tabular-nums">{{ $done ? $a->pct.' %' : '—' }}</td>
                 <td class="px-3 py-2.5">
                     @if (! $done)<span class="badge-open">En cours</span>@elseif ($a->admis)<span class="badge-ok">Admis</span>@else<span class="badge-bad">Non admis</span>@endif

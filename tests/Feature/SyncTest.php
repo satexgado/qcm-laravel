@@ -246,7 +246,7 @@ class SyncTest extends QcmTestCase
         $done = $this->postJson(route('attempt.submit', $a->token), ['ops' => []])->assertOk();
         $a->refresh();
         $this->assertSame('auto', $a->submit_mode);
-        $this->assertSame(1, $a->score, 'Seule la réponse donnée avant la fin compte.');
+        $this->assertEquals(1, $a->score, 'Seule la réponse donnée avant la fin compte.');
         $this->assertSame($a->limit_min * 60, $a->duration_sec, "Heure de fin plafonnée à l'échéance.");
     }
 
@@ -262,7 +262,7 @@ class SyncTest extends QcmTestCase
         $a->refresh();
         $this->assertTrue($a->isDone());
         $this->assertSame('auto', $a->submit_mode);
-        $this->assertSame(1, $a->score);
+        $this->assertEquals(1, $a->score);
     }
 
     public function test_grace_zero_is_strict(): void
@@ -272,7 +272,7 @@ class SyncTest extends QcmTestCase
         $it = $this->item($a);
         $this->travelTo($a->deadline_at->copy()->addSeconds(1));
         $this->sync($a, [['q' => $it->question_id, 'opts' => $this->good($it), 'ts' => $a->deadline_at->getTimestampMs() - 5000]])->assertStatus(409);
-        $this->assertSame(0, $a->fresh()->score);
+        $this->assertEquals(0, $a->fresh()->score);
     }
 
     public function test_close_expired_command_waits_for_the_grace_period(): void
@@ -296,7 +296,7 @@ class SyncTest extends QcmTestCase
         $this->postJson(route('attempt.submit', $a->token), ['ops' => $ops])->assertOk();
 
         $a->refresh();
-        $this->assertSame([7, 'manuel'], [$a->score, $a->submit_mode]);
+        $this->assertEquals([7, 'manuel'], [$a->score, $a->submit_mode]);
     }
 
     public function test_grace_setting_is_editable_and_validated(): void

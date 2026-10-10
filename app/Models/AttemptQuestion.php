@@ -10,9 +10,9 @@ class AttemptQuestion extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['attempt_id', 'question_id', 'position', 'option_order', 'flagged', 'is_correct', 'answer_ts', 'flag_ts'];
+    protected $fillable = ['attempt_id', 'question_id', 'position', 'option_order', 'flagged', 'is_correct', 'points', 'answer_ts', 'flag_ts'];
 
-    protected $casts = ['option_order' => 'array', 'flagged' => 'boolean', 'is_correct' => 'boolean'];
+    protected $casts = ['option_order' => 'array', 'flagged' => 'boolean', 'is_correct' => 'boolean', 'points' => 'float'];
 
     public function attempt(): BelongsTo
     {

@@ -13,7 +13,7 @@
         </span>
     </div>
     <div class="flex flex-wrap items-center gap-2.5">
-        <span class="text-[22px] font-extrabold tabular-nums">{{ $done ? $attempt->score.' / '.$attempt->total.' · '.$attempt->pct.' %' : 'Tentative en cours' }}</span>
+        <span class="text-[22px] font-extrabold tabular-nums">{{ $done ? rtrim(rtrim(number_format((float) ($attempt->score), 2, ',', ''), '0'), ',').' / '.$attempt->total.' · '.$attempt->pct.' %' : 'Tentative en cours' }}</span>
         @if ($done)
             <span class="rounded-full px-3 py-1 text-sm font-extrabold text-white {{ $attempt->admis ? 'bg-ok' : 'bg-bad' }}">{{ $attempt->admis ? 'Admis' : 'Non admis' }}</span>
         @else
@@ -42,7 +42,8 @@
         <li class="flex flex-col gap-1.5 border-b border-[#eef1f6] py-3.5 last:border-0">
             <div class="flex items-start justify-between gap-2.5">
                 <span class="text-[15px] font-bold leading-snug">{{ $it['num'] }}. {{ $it['text'] }}</span>
-                @if ($it['ok'] === true)<span class="badge-ok flex-none !text-xs">Correct</span>@elseif ($it['ok'] === false)<span class="badge-bad flex-none !text-xs">Incorrect</span>@endif
+                @php $state = $it['state'] ?? ($it['ok'] === null ? null : ($it['ok'] ? 'full' : 'none')); @endphp
+                @if ($state === 'full')<span class="badge-ok flex-none !text-xs">Correct</span>@elseif ($state === 'partial')<span class="flex-none rounded-full bg-warn-soft px-2.5 py-1 text-xs font-extrabold text-warn-ink">Partiel · {{ rtrim(rtrim(number_format((float) ($it['points']), 2, ',', ''), '0'), ',') }} pt</span>@elseif ($state === 'none')<span class="badge-bad flex-none !text-xs">Incorrect</span>@endif
             </div>
             <div class="text-sm leading-snug"><span class="text-muted">Réponse donnée : </span><strong>{{ $it['given'] }}</strong></div>
             <div class="text-sm leading-snug"><span class="text-muted">Bonne réponse : </span><strong class="text-ok-ink">{{ $it['correct'] }}</strong></div>

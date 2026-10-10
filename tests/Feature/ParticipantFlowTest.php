@@ -44,7 +44,7 @@ class ParticipantFlowTest extends QcmTestCase
         $a = Attempt::firstOrFail();
         $this->assertTrue($a->isDone());
         $this->assertSame('auto', $a->submit_mode);
-        $this->assertSame(0, $a->score);
+        $this->assertEquals(0, $a->score);
     }
 
     public function test_double_submit_does_not_rescore(): void
@@ -56,7 +56,7 @@ class ParticipantFlowTest extends QcmTestCase
         $svc->submit($a, 'manuel');
         $this->answerAll($a); // refusé : terminée
         $svc->submit($a->fresh(), 'manuel');
-        $this->assertSame(5, $a->fresh()->score);
+        $this->assertEquals(5, $a->fresh()->score);
         $this->assertSame(20, AttemptQuestion::where('attempt_id', $a->id)->whereNotNull('is_correct')->count());
     }
 
@@ -118,7 +118,7 @@ class ParticipantFlowTest extends QcmTestCase
         $this->postJson(route('attempt.submit', $a->token))->assertOk();
         $a->refresh();
         $this->assertTrue($a->isDone());
-        $this->assertSame([14, 70, true, 'manuel'], [$a->score, $a->pct, $a->admis, $a->submit_mode]);
+        $this->assertEquals([14, 70, true, 'manuel'], [$a->score, $a->pct, $a->admis, $a->submit_mode]);
         $this->assertSame(Invitation::USED, $inv->fresh()->status());
 
         $this->get(route('attempt.result', $a->token))->assertOk()->assertSee('ADMIS');

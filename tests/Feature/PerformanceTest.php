@@ -66,7 +66,7 @@ class PerformanceTest extends QcmTestCase
         $this->postJson(route('attempt.submit', $a->token), ['ops' => []])->assertOk();
         $a->refresh();
         $this->assertSame(Attempt::DONE, $a->status);
-        $this->assertSame($a->items()->where('is_correct', true)->count(), $a->score);
+        $this->assertEquals($a->items()->where('is_correct', true)->count(), $a->score);
         $this->assertSame(0, $a->items()->whereNull('is_correct')->count());
     }
 

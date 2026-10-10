@@ -47,7 +47,10 @@
                             x-text="flags[q.id] ? 'Marquée « À revoir »' : 'Marquer « À revoir »'"></button>
                 </div>
                 <h2 id="q-title" class="text-[22px] font-bold leading-[1.45] text-pretty" x-text="q.text"></h2>
-                <p x-show="isMulti" class="-mt-1.5 text-[15px] font-bold text-brand">Plusieurs réponses possibles</p>
+                <div x-show="isMulti" class="-mt-1.5 flex flex-col gap-0.5">
+                    <p class="text-[15px] font-bold text-brand">Plusieurs réponses possibles</p>
+                    <p class="text-[13px] leading-snug text-muted">Chaque bonne réponse cochée rapporte une part du point ; chaque mauvaise réponse cochée en retire une part.</p>
+                </div>
                 <div role="group" aria-labelledby="q-title" class="flex flex-col gap-3.5">
                     <template x-for="(o, k) in q.options" :key="q.id + '-' + o.id">
                         <button type="button" @click="select(o.id)" :disabled="expired" :aria-pressed="isSel(o.id)"

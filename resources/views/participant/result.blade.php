@@ -16,7 +16,7 @@
                 <p role="status" class="rounded-[10px] bg-warn-soft px-3.5 py-3 text-[15px] leading-normal text-warn-ink">Le temps est écoulé : votre QCM a été soumis automatiquement avec les réponses déjà données.</p>
             @endif
             <div class="flex flex-col items-center gap-1.5 rounded-[14px] border-2 p-[22px] text-center {{ $ok ? 'border-ok bg-ok-soft text-ok-ink' : 'border-bad bg-bad-soft text-bad-ink' }}">
-                <div class="text-[46px] font-extrabold leading-none tabular-nums">{{ $attempt->score }} / {{ $attempt->total }}</div>
+                <div class="text-[46px] font-extrabold leading-none tabular-nums">{{ rtrim(rtrim(number_format((float) ($attempt->score), 2, ',', ''), '0'), ',') }} / {{ $attempt->total }}</div>
                 <div class="text-[19px] font-bold">{{ $attempt->pct }} %</div>
                 <div class="mt-1.5 rounded-full px-4 py-1.5 text-base font-extrabold tracking-wide text-white {{ $ok ? 'bg-ok' : 'bg-bad' }}">{{ $ok ? 'ADMIS' : 'NON ADMIS' }}</div>
             </div>

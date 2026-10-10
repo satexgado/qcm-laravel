@@ -22,6 +22,7 @@ class Attempt extends Model
         'deadline_at' => 'datetime',
         'ended_at' => 'datetime',
         'admis' => 'boolean',
+        'score' => 'float',
         'type' => TestType::class,
     ];
 
