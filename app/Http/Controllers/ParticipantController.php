@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\TestType;
 use App\Models\Attempt;
+use App\Models\Setting;
 use App\Services\AttemptService;
 use App\Services\InvitationService;
 use Illuminate\Http\Request;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class ParticipantController extends Controller
 {
+    private const LOCKED_MESSAGE = 'Les départs sont verrouillés par le formateur : patientez, il vous donnera le signal.';
+
     public function home(Request $request, AttemptService $attempts)
     {
         // Test en cours dans cette session (entraînement ou évaluation) : proposer de le reprendre.
@@ -67,6 +70,10 @@ class ParticipantController extends Controller
             return back()->withErrors(['code' => 'Ce code a déjà été utilisé. Si vous devez repasser le test, demandez une nouvelle convocation au formateur.']);
         }
 
+        if (Setting::startsLocked()) {   // le formateur donne le signal de départ : les reprises restent possibles, pas les nouveaux départs
+            return back()->withErrors(['code' => self::LOCKED_MESSAGE]);
+        }
+
         return $this->enter($request, $attempts->start($invitation->participant, $invitation->type, $invitation));
     }
 
@@ -94,6 +101,8 @@ class ParticipantController extends Controller
                 if (! $resume) {
                     $error = 'Ce code a déjà été utilisé. Si vous devez repasser le test, demandez une nouvelle convocation au formateur.';
                 }
+            } elseif (Setting::startsLocked()) {
+                $error = self::LOCKED_MESSAGE;
             }
         }
 
@@ -105,6 +114,10 @@ class ParticipantController extends Controller
     /** Entraînement libre : aucune saisie, aucun participant, jamais bloqué. */
     public function training(Request $request, AttemptService $attempts)
     {
+        if (Setting::startsLocked()) {
+            return back()->withErrors(['training' => self::LOCKED_MESSAGE]);
+        }
+
         $key = 'training:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 30)) {
             $min = (int) ceil(RateLimiter::availableIn($key) / 60);

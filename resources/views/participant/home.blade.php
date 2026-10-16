@@ -13,6 +13,9 @@
         </div>
 
         <div class="flex flex-col gap-6 p-7">
+            @if (\App\Models\Setting::startsLocked())
+                <div role="status" class="rounded-xl border-2 border-warn bg-warn-soft p-4 text-[15px] font-bold text-warn-ink">Les départs sont verrouillés par le formateur : patientez, il vous donnera le signal.</div>
+            @endif
             {{-- Test en cours retrouvé sur cet appareil (sans cookie de session) --}}
             <div x-data="resumeLocal({{ $resume ? 'true' : 'false' }})" x-show="found" x-cloak role="status" class="flex flex-col gap-2.5 rounded-xl border-2 border-warn bg-warn-soft p-4">
                 <div class="text-[15px] font-bold text-warn-ink">Vous avez un test en cours sur cet appareil.</div>

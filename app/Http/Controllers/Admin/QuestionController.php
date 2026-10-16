@@ -278,6 +278,7 @@ class QuestionController extends Controller
             }
         });
         QuestionImportStore::delete($token);
+        \App\Services\Audit::log('bank_import', $staged['file'] ?? null, ['creees' => $created, 'mises_a_jour' => $updated]);
 
         $skipped = count($staged['rows']) - count($rows);
 

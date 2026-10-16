@@ -14,7 +14,7 @@ class Attempt extends Model
 
     protected $fillable = [
         'token', 'participant_id', 'invitation_id', 'type', 'number', 'started_at', 'deadline_at', 'ended_at', 'status', 'submit_mode',
-        'limit_min', 'current_index', 'late_sync_count', 'duration_sec', 'score', 'total', 'pct', 'threshold', 'admis', 'leave_count', 'away_seconds',
+        'limit_min', 'current_index', 'late_sync_count', 'duration_sec', 'score', 'total', 'pct', 'threshold', 'admis', 'leave_count', 'away_seconds', 'extra_minutes',
     ];
 
     protected $casts = [
@@ -75,6 +75,8 @@ class Attempt extends Model
 
     public function modeLabel(): string
     {
-        return $this->submit_mode === 'auto' ? 'Automatique (fin du temps)' : 'Manuelle';
+        return match ($this->submit_mode) {
+            'auto' => 'Automatique (fin du temps)', 'admin' => 'Terminée par le formateur', default => 'Manuelle',
+        };
     }
 }

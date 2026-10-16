@@ -37,6 +37,32 @@
     </div>
 @endif
 
+@if ($canAddTime || $canReopen || ($attempt->isDone() && $reopenWindow > 0))
+    <div class="panel flex flex-wrap items-center gap-3 !p-4">
+        @if ($canAddTime)
+            <strong class="text-sm text-navy">Ajouter du temps à ce test :</strong>
+            @foreach ([1, 5, 10, 15] as $m)
+                <form method="POST" action="{{ route('admin.attempts.time', $attempt) }}">@csrf<input type="hidden" name="minutes" value="{{ $m }}"><button class="btn btn-sm border-[1.5px] border-brand bg-white text-brand">+{{ $m }} min</button></form>
+            @endforeach
+            <form method="POST" action="{{ route('admin.attempts.time', $attempt) }}" class="flex items-center gap-1.5">@csrf
+                <input name="minutes" type="number" min="1" max="120" placeholder="min" required class="input-sm !w-[72px]" aria-label="Minutes à ajouter"><button class="btn btn-sm border-[1.5px] border-[#c5cfdf] bg-white text-brand">Ajouter</button>
+            </form>
+            @if ($attempt->extra_minutes > 0)<span class="text-[13px] text-muted">Déjà ajouté : {{ $attempt->extra_minutes }} min</span>@endif
+        @elseif ($attempt->isDone())
+            @if ($canReopen)
+                <form method="POST" action="{{ route('admin.attempts.reopen', $attempt) }}" class="flex flex-wrap items-center gap-2" onsubmit="return confirm('Rouvrir ce test ? Le résultat actuel sera effacé et recalculé à la prochaine validation.')">@csrf
+                    <strong class="text-sm text-navy">Rouvrir le test avec</strong>
+                    <input name="minutes" type="number" min="1" max="60" value="5" required class="input-sm !w-[72px]" aria-label="Minutes restantes"><span class="text-sm">min restantes</span>
+                    <button class="btn btn-sm bg-brand text-white">Rouvrir le test</button>
+                    <span class="text-[13px] text-muted">possible jusqu'à {{ $reopenUntil->format('H:i') }}</span>
+                </form>
+            @else
+                <span class="text-sm text-muted">Réouverture impossible : {{ $reopenWindow > 0 ? 'plus de '.$reopenWindow.' minutes depuis la validation.' : 'désactivée dans les réglages.' }}</span>
+            @endif
+        @endif
+    </div>
+@endif
+
 @if (! empty($leaves['items']))
     @php $fmt = fn (int $s) => intdiv($s, 60).' min '.str_pad((string) ($s % 60), 2, '0', STR_PAD_LEFT).' s'; @endphp
     <div class="panel flex flex-col gap-2.5 {{ $leaves['count'] ? '!border-warn !bg-warn-soft' : '' }}">

@@ -57,6 +57,15 @@
             </div>
         </fieldset>
         <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
+            <legend class="px-1.5 text-base font-extrabold text-navy">Réouverture d'un test validé</legend>
+            <div class="flex flex-col gap-1.5">
+                <label for="s-reopen" class="text-[13px] font-semibold">Un test validé peut être rouvert pendant (minutes après sa validation)</label>
+                <input id="s-reopen" name="reopen_window_minutes" type="number" min="0" max="240" required value="{{ old('reopen_window_minutes', $reopenWindow) }}" class="input-sm">
+                <span class="text-[13px] text-muted">0 = réouverture désactivée. Utile après un clic « Valider » par erreur ou un incident technique ; l'action est notée dans le journal.</span>
+                @error('reopen_window_minutes')<div role="alert" class="field-err">{{ $message }}</div>@enderror
+            </div>
+        </fieldset>
+        <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
             <legend class="px-1.5 text-base font-extrabold text-navy">Sorties de la page pendant un test</legend>
             <label class="flex items-start gap-3 text-[15px] font-semibold">
                 <input type="hidden" name="track_leaves" value="0">

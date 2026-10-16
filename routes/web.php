@@ -33,6 +33,8 @@ Route::prefix('attempt/{token}')->name('attempt.')->group(function () use ($stat
     // API JSON du quiz : le jeton de tentative suffit. Sans session ni cookies (aucun fichier de session lu/écrit par requête).
     Route::put('sync', [AttemptController::class, 'sync'])->name('sync')->withoutMiddleware($stateless);
     Route::post('submit', [AttemptController::class, 'submit'])->name('submit')->withoutMiddleware($stateless);
+    // Statut seul (la page de résultat revient au quiz si le formateur rouvre le test)
+    Route::get('status', [AttemptController::class, 'status'])->name('status')->withoutMiddleware($stateless);
     Route::get('result', [AttemptController::class, 'result'])->name('result');
     Route::get('pdf', [AttemptController::class, 'pdf'])->name('pdf');
 });
@@ -87,6 +89,13 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::get('backups/{name}/download', [Admin\BackupController::class, 'download'])->name('backups.download');
         Route::post('backups/{name}/restore', [Admin\BackupController::class, 'restore'])->name('backups.restore');
         Route::delete('backups/{name}', [Admin\BackupController::class, 'destroy'])->name('backups.destroy');
+
+        Route::post('results/{attempt}/time', [Admin\AttemptControlController::class, 'addTime'])->name('attempts.time');
+        Route::post('results/{attempt}/reopen', [Admin\AttemptControlController::class, 'reopen'])->name('attempts.reopen');
+        Route::post('session/time', [Admin\AttemptControlController::class, 'addTimeAll'])->name('session.time');
+        Route::post('session/close-all', [Admin\AttemptControlController::class, 'closeAll'])->name('session.close');
+        Route::post('session/lock', [Admin\AttemptControlController::class, 'lock'])->name('session.lock');
+        Route::get('journal', [Admin\JournalController::class, 'index'])->name('journal');
 
         Route::get('accounts', [Admin\AccountController::class, 'index'])->name('accounts');
         Route::post('accounts', [Admin\AccountController::class, 'store'])->name('accounts.store');

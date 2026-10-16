@@ -68,7 +68,13 @@ class ResultsController extends Controller
         $end = ($attempt->ended_at ?? now())->getTimestampMs();
         $leaves = \App\Services\AttemptEventSummary::compute($attempt->id, $attempt->started_at->getTimestampMs(), $end);
 
-        return view('admin.detail', ['attempt' => $attempt, 'items' => AttemptReport::items($attempt), 'leaves' => $leaves]);
+        $ctl = app(\App\Services\AttemptAdmin::class);
+
+        return view('admin.detail', [
+            'attempt' => $attempt, 'items' => AttemptReport::items($attempt), 'leaves' => $leaves,
+            'canAddTime' => $ctl->canAddTime($attempt), 'canReopen' => $ctl->canReopen($attempt), 'reopenWindow' => $ctl->reopenWindow(),
+            'reopenUntil' => $attempt->ended_at && $ctl->reopenWindow() > 0 ? $attempt->ended_at->copy()->addMinutes($ctl->reopenWindow()) : null,
+        ]);
     }
 
     public function pdf(Attempt $attempt, ResultPdf $pdf)

@@ -74,6 +74,8 @@ class BackupController extends Controller
             return back()->with('status', 'Restauration impossible : '.$e->getMessage());
         }
 
+        \App\Services\Audit::log('backup_restored', $name);
+
         return back()->with('status', 'Restauration terminée ('.$r['counts']['attempts'].' tentative(s), '.$r['counts']['invitations'].' convocation(s)). L\'état précédent est conservé dans '.$r['safety'].'.');
     }
 

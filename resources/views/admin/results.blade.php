@@ -7,6 +7,8 @@
     $dur = fn ($s) => intdiv($s, 60).' min '.str_pad((string) ($s % 60), 2, '0', STR_PAD_LEFT).' s';
 @endphp
 
+@include('admin._session-controls')
+
 <form method="GET" action="{{ route('admin.results') }}" class="panel flex flex-wrap items-end gap-3">
     <div class="flex flex-[2_1_240px] flex-col gap-1.5">
         <label for="a-search" class="text-[13px] font-bold text-[#334155]">Rechercher un participant</label>

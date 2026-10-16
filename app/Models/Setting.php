@@ -46,6 +46,18 @@ class Setting extends Model
         return (string) static::get('admin.local_only', '1') !== '0';
     }
 
+    /** Départs verrouillés par le formateur : aucun NOUVEAU test ne peut démarrer (les tests en cours continuent). */
+    public static function startsLocked(): bool
+    {
+        return (string) static::get('starts_locked', '0') === '1';
+    }
+
+    /** Un test validé peut être rouvert pendant N minutes après sa validation (0 = désactivé, 30 par défaut). */
+    public static function reopenWindowMinutes(): int
+    {
+        return max(0, min(240, (int) static::get('reopen_window_minutes', 30)));
+    }
+
     /** Enregistrer les sorties de la page pendant un test (activé par défaut). */
     public static function trackLeaves(): bool
     {

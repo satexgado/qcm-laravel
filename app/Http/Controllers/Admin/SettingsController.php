@@ -19,7 +19,7 @@ class SettingsController extends Controller
     {
         return view('admin.settings', [
             'types' => TestType::cases(), 'activeCount' => Question::where('is_active', true)->count(), 'title' => Setting::get('title'),
-            'logo' => Setting::get('logo_path'), 'grace' => Setting::graceSeconds(), 'adminLocalOnly' => Setting::adminLocalOnly(), 'adminIdle' => Setting::adminIdleMinutes(), 'trackLeaves' => Setting::trackLeaves(), 'leaveMin' => Setting::leaveMinSeconds(), 'isLocal' => $this->net->isLocalRequest(request()->server('REMOTE_ADDR')), 'candidates' => $this->net->candidates(), 'roomIp' => Setting::get('room.selected_ip'), 'roomWifi' => Setting::get('room.wifi_name', ''), 'detectedWifi' => \App\Services\NetworkInfo::windowsSsid(),
+            'logo' => Setting::get('logo_path'), 'grace' => Setting::graceSeconds(), 'adminLocalOnly' => Setting::adminLocalOnly(), 'adminIdle' => Setting::adminIdleMinutes(), 'trackLeaves' => Setting::trackLeaves(), 'reopenWindow' => Setting::reopenWindowMinutes(), 'leaveMin' => Setting::leaveMinSeconds(), 'isLocal' => $this->net->isLocalRequest(request()->server('REMOTE_ADDR')), 'candidates' => $this->net->candidates(), 'roomIp' => Setting::get('room.selected_ip'), 'roomWifi' => Setting::get('room.wifi_name', ''), 'detectedWifi' => \App\Services\NetworkInfo::windowsSsid(),
         ]);
     }
 
@@ -27,7 +27,7 @@ class SettingsController extends Controller
     {
         $maxQuestions = max(1, min(200, Question::where('is_active', true)->count()));
 
-        $rules = ['title' => ['required', 'string', 'max:120'], 'grace_seconds' => ['sometimes', 'integer', 'between:0,600'], 'admin_local_only' => ['sometimes', 'boolean'], 'admin_idle_minutes' => ['sometimes', 'integer', 'between:1,240'], 'track_leaves' => ['sometimes', 'boolean'], 'leave_min_seconds' => ['sometimes', 'integer', 'between:0,120'], 'room_ip' => ['sometimes', 'nullable', 'string', 'max:45'], 'room_wifi' => ['sometimes', 'nullable', 'string', 'max:60']];
+        $rules = ['title' => ['required', 'string', 'max:120'], 'grace_seconds' => ['sometimes', 'integer', 'between:0,600'], 'admin_local_only' => ['sometimes', 'boolean'], 'admin_idle_minutes' => ['sometimes', 'integer', 'between:1,240'], 'track_leaves' => ['sometimes', 'boolean'], 'reopen_window_minutes' => ['sometimes', 'integer', 'between:0,240'], 'leave_min_seconds' => ['sometimes', 'integer', 'between:0,120'], 'room_ip' => ['sometimes', 'nullable', 'string', 'max:45'], 'room_wifi' => ['sometimes', 'nullable', 'string', 'max:60']];
         $request->merge(['admin_local_only' => $request->has('admin_local_only') ? filter_var($request->input('admin_local_only'), FILTER_VALIDATE_BOOLEAN) : null]);
         if ($request->input('admin_local_only') === null) {
             $request->request->remove('admin_local_only');
@@ -66,6 +66,9 @@ class SettingsController extends Controller
         }
         if (array_key_exists('track_leaves', $d)) {
             Setting::set('track_leaves', $d['track_leaves'] ? '1' : '0');
+        }
+        if (isset($d['reopen_window_minutes'])) {
+            Setting::set('reopen_window_minutes', $d['reopen_window_minutes']);
         }
         if (isset($d['leave_min_seconds'])) {
             Setting::set('leave_min_seconds', $d['leave_min_seconds']);

@@ -118,6 +118,12 @@ class AttemptController extends Controller
     {
         return response()->json(['status' => Attempt::DONE, 'result_url' => route('attempt.result', $token)], 409);
     }
+    /** Statut seul d'une tentative (token uniquement) : sert à la page de résultat pour détecter une réouverture par le formateur. */
+    public function status(string $token): JsonResponse
+    {
+        return response()->json(['status' => $this->find($token)->status])->header('Cache-Control', 'no-store');
+    }
+
     public function result(string $token)
     {
         $attempt = $this->find($token);

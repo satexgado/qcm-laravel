@@ -248,3 +248,15 @@ Après avoir validé, le candidat voit directement sur la page de résultat : sa
 - On ne peut ni supprimer son propre compte, ni le dernier compte.
 - **Mot de passe oublié** (personne ne peut se connecter) : sur le PC serveur, `php artisan qcm:make-admin votre@email` (voir le dépannage). L'espace formateur n'étant ouvert qu'au PC serveur et l'application étant hors ligne, il n'y a pas de lien « mot de passe oublié » par e-mail.
 - Les actions sensibles sont notées dans un **journal d'audit** (qui, quoi, quand, depuis quelle adresse) ; aucun mot de passe n'y figure.
+
+---
+
+## 20. Incidents pendant une session
+
+**Résultats › panneau « Session en cours »** (et détail d'un résultat) :
+- **Ajouter du temps** à un test en cours (+1, +5, +10, +15 min ou durée libre, 120 min au plus par action) ou **à tous les tests en cours** (incident collectif : Wi-Fi, panne de courant…). Le navigateur du candidat adopte la nouvelle échéance en moins de 20 secondes.
+- **Rouvrir un test validé** (clic « Valider » par erreur, incident technique) pendant N minutes après sa validation (30 par défaut, réglable dans *Réglages › Réouverture d'un test validé*, 0 = désactivé). Le test redevient « en cours » avec le temps restant que vous choisissez ; les réponses et le journal des sorties sont conservés ; la note est effacée puis recalculée à la prochaine validation. La page de résultat du candidat revient au quiz toute seule.
+- **Terminer tous les tests en cours** : valide et note tous les tests avec les réponses déjà données (mention « Terminée par le formateur »).
+- **Verrouiller les nouveaux départs** : plus aucun nouveau test (évaluation, entraînement, lien personnel) ne démarre tant que c'est verrouillé ; les tests en cours et les reprises ne sont pas affectés. Pratique pour donner un signal de départ commun.
+
+Toutes ces actions sont notées dans l'onglet **Journal** (qui, quoi, quand, depuis quelle adresse). Elles ne sont possibles que depuis le PC serveur, connecté comme formateur.

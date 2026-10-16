@@ -31,6 +31,7 @@
             </dl>
             <a href="{{ route('attempt.pdf', $attempt->token) }}" class="btn-primary min-h-[56px] text-[17px]">Télécharger mon résultat (PDF)</a>
             <a href="{{ route('home') }}" class="btn-outline min-h-[50px] text-base">Retour à l'accueil</a>
+            <p class="text-center text-[13px] leading-snug text-muted">Si le formateur rouvre votre test, vous y serez ramené automatiquement.</p>
         </div>
     </div>
     @if (! empty($themes))
@@ -90,4 +91,17 @@
         </section>
     @endif
 </main>
+<script>
+    // Test rouvert par le formateur : on revient au quiz. Interrogation légère (statut seul), arrêtée après 40 minutes.
+    (function () {
+        var url = @js(route('attempt.status', $attempt->token)), started = Date.now();
+        var timer = setInterval(function () {
+            if (document.visibilityState !== 'visible') return;
+            if (Date.now() - started > 40 * 60 * 1000) { clearInterval(timer); return; }
+            fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+                if (d && d.status === 'en_cours') { clearInterval(timer); window.location.reload(); }
+            }).catch(function () {});
+        }, 20000);
+    })();
+</script>
 @endsection
