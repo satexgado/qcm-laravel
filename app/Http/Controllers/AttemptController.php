@@ -46,6 +46,7 @@ class AttemptController extends Controller
             return redirect()->route('attempt.result', $token);
         }
 
+        \App\Services\LiveBoard::touch($attempt->id);
         $items = $attempt->items()->with(['question.theme', 'question.options', 'answers'])->get();
 
         $questions = $items->map(function (AttemptQuestion $it) {
@@ -89,6 +90,7 @@ class AttemptController extends Controller
         if (! $attempt->isOpen()) {
             return $this->closed($token);
         }
+        \App\Services\LiveBoard::touch($attempt->id);   // « dernière vue » (cache fichier, aucune écriture en base)
         $data = $request->validate(self::OPS_RULES);
         $r = $this->service->sync($attempt, $data['ops'], $data['pos'] ?? null, $data['events'] ?? []);
         if ($r['closed']) {

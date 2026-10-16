@@ -96,6 +96,8 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::post('session/close-all', [Admin\AttemptControlController::class, 'closeAll'])->name('session.close');
         Route::post('session/lock', [Admin\AttemptControlController::class, 'lock'])->name('session.lock');
         Route::get('journal', [Admin\JournalController::class, 'index'])->name('journal');
+        Route::get('live', [Admin\LiveController::class, 'index'])->name('live');
+        Route::get('live/data', [Admin\LiveController::class, 'data'])->name('live.data');
 
         Route::get('accounts', [Admin\AccountController::class, 'index'])->name('accounts');
         Route::post('accounts', [Admin\AccountController::class, 'store'])->name('accounts.store');

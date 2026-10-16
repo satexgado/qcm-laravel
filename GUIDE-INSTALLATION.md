@@ -260,3 +260,12 @@ Après avoir validé, le candidat voit directement sur la page de résultat : sa
 - **Verrouiller les nouveaux départs** : plus aucun nouveau test (évaluation, entraînement, lien personnel) ne démarre tant que c'est verrouillé ; les tests en cours et les reprises ne sont pas affectés. Pratique pour donner un signal de départ commun.
 
 Toutes ces actions sont notées dans l'onglet **Journal** (qui, quoi, quand, depuis quelle adresse). Elles ne sont possibles que depuis le PC serveur, connecté comme formateur.
+
+---
+
+## 21. Tableau de bord en direct (onglet « En direct »)
+
+Pendant une session, l'onglet **En direct** (actualisé toutes les 5 secondes) montre : le nombre de tests en cours, d'appareils **en ligne / instables / déconnectés**, la progression moyenne, puis une ligne par test en cours : candidat, **temps restant** (orange sous 10 min, rouge sous 1 min), **progression** (questions répondues / total), questions « à revoir », **sorties de la page** (et « hors de la page » si le candidat n'est pas sur le quiz à cet instant), état de connexion (« en ligne · il y a 5 s »), et les actions **+5 min** et **Détail**. En bas : les 10 derniers tests terminés. Les commandes de session (temps pour tous, terminer tous les tests, verrouiller les départs) sont reprises en haut de la page.
+
+- **État de connexion** : un appareil est « en ligne » s'il a donné signe de vie depuis moins de 35 s, « instable » entre 35 et 90 s, « déconnecté » au-delà. Un candidat dont l'écran est verrouillé ou qui est sur une autre application n'envoie plus de signal : il apparaît instable puis déconnecté (cela ne veut pas dire que ses réponses sont perdues : elles sont gardées sur son appareil et renvoyées à son retour).
+- Le tableau de bord ne charge pas le serveur : le signal de vie est gardé dans un petit cache, sans écriture dans la base de données.
