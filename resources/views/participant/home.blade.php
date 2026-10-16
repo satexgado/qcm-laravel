@@ -58,7 +58,7 @@
                 <button type="submit" class="btn-outline min-h-[52px] text-base">Commencer l'entraînement</button>
             </form>
 
-            <div class="rounded-[10px] bg-[#f3f6fb] px-3.5 py-3 text-sm leading-normal text-muted">Le chronomètre démarre dès que vous commencez. Vous pourrez naviguer entre les questions et modifier vos réponses jusqu'à la validation finale. Questions à choix multiples : chaque bonne réponse cochée rapporte une part du point, chaque mauvaise réponse cochée en retire une part.</div>
+            <div class="rounded-[10px] bg-[#f3f6fb] px-3.5 py-3 text-sm leading-normal text-muted">Le chronomètre démarre dès que vous commencez. Vous pourrez naviguer entre les questions et modifier vos réponses jusqu'à la validation finale. Questions à choix multiples : chaque bonne réponse cochée rapporte une part du point, chaque mauvaise réponse cochée en retire une part. Pendant un test, quitter la page (autre onglet ou application, écran verrouillé) est enregistré et visible du formateur.</div>
         </div>
     </div>
     @if ($showAdmin)<a href="{{ route('admin.login') }}" class="p-2.5 text-sm text-muted underline">Espace formateur</a>@endif

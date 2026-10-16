@@ -14,7 +14,7 @@ class Attempt extends Model
 
     protected $fillable = [
         'token', 'participant_id', 'invitation_id', 'type', 'number', 'started_at', 'deadline_at', 'ended_at', 'status', 'submit_mode',
-        'limit_min', 'current_index', 'late_sync_count', 'duration_sec', 'score', 'total', 'pct', 'threshold', 'admis',
+        'limit_min', 'current_index', 'late_sync_count', 'duration_sec', 'score', 'total', 'pct', 'threshold', 'admis', 'leave_count', 'away_seconds',
     ];
 
     protected $casts = [

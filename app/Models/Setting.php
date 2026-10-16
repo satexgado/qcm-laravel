@@ -46,6 +46,18 @@ class Setting extends Model
         return (string) static::get('admin.local_only', '1') !== '0';
     }
 
+    /** Enregistrer les sorties de la page pendant un test (activé par défaut). */
+    public static function trackLeaves(): bool
+    {
+        return (string) static::get('track_leaves', '1') !== '0';
+    }
+
+    /** Absence « significative » : à partir de N secondes hors de la page (5 par défaut). */
+    public static function leaveMinSeconds(): int
+    {
+        return max(0, min(120, (int) static::get('leave_min_seconds', 5)));
+    }
+
     /** Déconnexion de l'espace formateur après N minutes sans action (20 par défaut). */
     public static function adminIdleMinutes(): int
     {

@@ -220,3 +220,13 @@ Les journaux techniques sont dans `storage\logs` (`laravel.log`, `apache-error.l
 ## 16. Modifier la banque de questions
 
 Onglet **Banque de questions** : modifier une question, ajouter une question, **exporter** toute la banque en Excel, ou **importer** un fichier Excel corrigé (avec un aperçu que vous pouvez corriger avant d'enregistrer ; une sauvegarde est faite automatiquement). Détails et règles : `docs/BANQUE-DE-QUESTIONS.md`.
+
+---
+
+## 17. Sorties de la page pendant un test
+
+Quand un candidat change d'onglet ou d'application, verrouille son écran ou recharge la page pendant un test, l'heure et la durée de l'absence sont enregistrées (le candidat en est informé à l'accueil et au début du test). Le formateur les voit dans le **détail du résultat** (bloc « Sorties de la page pendant le test »), avec un badge **⚠ N** dans la liste des résultats, une colonne « Sorties » triable et deux colonnes dans l'export Excel.
+
+- **Réglages › Sorties de la page pendant un test** : activer/désactiver l'enregistrement et fixer à partir de combien de secondes une absence est « significative » (5 par défaut). Les absences plus courtes sont listées mais ne sont pas comptées.
+- C'est un **indice, pas une preuve** : un écran qui se verrouille, un appel ou une notification comptent aussi comme des sorties, et un candidat peut utiliser un second appareil.
+- Après une mise à jour de l'application, redémarrez le QCM (la migration de base de données est automatique).

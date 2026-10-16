@@ -431,7 +431,13 @@ class BackupService
         $pdo->exec('BEGIN EXCLUSIVE');
         try {
             foreach ($tables as $t) {
-                if (in_array($t, self::VOLATILE, true) || ! in_array($t, $backupTables, true)) {
+                if (in_array($t, self::VOLATILE, true)) {
+                    continue;
+                }
+                if (! in_array($t, $backupTables, true)) {
+                    // Table créée après cette sauvegarde (ex. journal des sorties) : elle n'avait aucune ligne à l'époque.
+                    $pdo->exec("DELETE FROM main.\"{$t}\"");
+
                     continue;
                 }
                 // Colonnes communes (une sauvegarde plus ancienne peut ignorer des colonnes récentes : elles prennent leur valeur par défaut).

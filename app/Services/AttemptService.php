@@ -82,21 +82,21 @@ class AttemptService
      * @param  array<int, array{q:int, opts?:array<int,int>, flag?:bool, ts:int}>  $ops
      * @return array{closed:bool, applied:int, ignored:int, rejected:array<int,int>}
      */
-    public function sync(Attempt $attempt, array $ops, ?int $pos = null): array
+    public function sync(Attempt $attempt, array $ops, ?int $pos = null, array $events = []): array
     {
         // Battement de cœur (aucune modification, position inchangée) : LECTURE SEULE, sans transaction ni verrou d'écriture.
         // C'est la requête la plus fréquente (toutes les ~15 s par participant) : elle ne doit jamais gêner les vraies écritures.
-        if (! $ops && ($pos === null || $pos === $attempt->current_index)) {
+        if (! $ops && ! $events && ($pos === null || $pos === $attempt->current_index)) {
             $closed = ! $attempt->isOpen() || now()->getTimestampMs() >= $attempt->deadline_at->getTimestampMs() + Setting::graceSeconds() * 1000;
 
             return ['closed' => $closed, 'applied' => 0, 'ignored' => 0, 'rejected' => []];
         }
 
-        return DB::transaction(fn () => $this->applyOps($attempt, $ops, $pos));
+        return DB::transaction(fn () => $this->applyOps($attempt, $ops, $pos, $events));
     }
 
     /** @return array{closed:bool, applied:int, ignored:int, rejected:array<int,int>} */
-    private function applyOps(Attempt $attempt, array $ops, ?int $pos): array
+    private function applyOps(Attempt $attempt, array $ops, ?int $pos, array $events = []): array
     {
         $result = ['closed' => false, 'applied' => 0, 'ignored' => 0, 'rejected' => []];
 
@@ -169,6 +169,8 @@ class AttemptService
                 $late += $afterDeadline ? 1 : 0;
             }
         }
+
+        $this->storeEvents($attempt, $events, $startedMs, $deadlineMs, $nowMs);
 
         $dirty = [];
         if ($late) {
@@ -251,11 +253,11 @@ class AttemptService
      *
      * @param  array<int, array>  $ops
      */
-    public function submit(Attempt $attempt, string $mode, array $ops = []): Attempt
+    public function submit(Attempt $attempt, string $mode, array $ops = [], array $events = []): Attempt
     {
-        return DB::transaction(function () use ($attempt, $mode, $ops) {
-            if ($ops) {
-                $this->applyOps($attempt, $ops, null);
+        return DB::transaction(function () use ($attempt, $mode, $ops, $events) {
+            if ($ops || $events) {
+                $this->applyOps($attempt, $ops, null, $events);
             }
             $attempt = Attempt::query()->lockForUpdate()->findOrFail($attempt->id);
             if (! $attempt->isOpen()) {
@@ -279,15 +281,52 @@ class AttemptService
             $total = $items->count();
             $pct = $total ? (int) round($score / $total * 100) : 0;
             $threshold = $attempt->type->threshold();
+            $leaves = AttemptEventSummary::compute($attempt->id, $attempt->started_at->getTimestampMs(), $end->getTimestampMs());
 
             $attempt->update([
                 'status' => Attempt::DONE, 'submit_mode' => $mode, 'ended_at' => $end,
                 'duration_sec' => max(0, (int) round($end->diffInSeconds($attempt->started_at, true))),
                 'score' => $score, 'total' => $total, 'pct' => $pct, 'threshold' => $threshold, 'admis' => $pct >= $threshold,
+                'leave_count' => $leaves['count'], 'away_seconds' => $leaves['away'],
             ]);
 
             return $attempt->refresh();
         });
+    }
+
+    /** Nombre maximal d'événements « sortie de la page » conservés par tentative (garde-fou contre un envoi massif). */
+    public const MAX_EVENTS = 500;
+
+    /**
+     * Journal des sorties de la page : horodatage borné comme les réponses (jamais avant le début, jamais dans le futur, rien après
+     * l'échéance), insertion idempotente (un événement rejoué est ignoré), plafond par tentative. Sans effet si le réglage est coupé.
+     *
+     * @param  array<int, array{k:string, ts:int, src?:?string}>  $events
+     */
+    private function storeEvents(Attempt $attempt, array $events, int $startedMs, int $deadlineMs, int $nowMs): void
+    {
+        if (! $events || ! Setting::trackLeaves()) {
+            return;
+        }
+        $room = self::MAX_EVENTS - DB::table('attempt_events')->where('attempt_id', $attempt->id)->count();
+        if ($room <= 0) {
+            return;
+        }
+        $rows = [];
+        foreach ($events as $e) {
+            $kind = $e['k'] ?? null;
+            if (! in_array($kind, ['leave', 'return'], true)) {
+                continue;
+            }
+            $ts = max($startedMs, min((int) ($e['ts'] ?? $nowMs), $nowMs + 2000));
+            if ($ts > $deadlineMs) {
+                continue;
+            }
+            $rows[] = ['attempt_id' => $attempt->id, 'kind' => $kind, 'src' => isset($e['src']) ? mb_substr((string) $e['src'], 0, 12) : null, 'at_ms' => $ts];
+        }
+        if ($rows) {
+            DB::table('attempt_events')->insertOrIgnore(array_slice($rows, 0, $room));
+        }
     }
 
     /**

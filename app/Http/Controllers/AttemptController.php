@@ -32,6 +32,11 @@ class AttemptController extends Controller
         'ops.*.flag' => ['sometimes', 'boolean'],
         'ops.*.ts' => ['required', 'integer'],
         'pos' => ['nullable', 'integer', 'min:0', 'max:500'],
+        // Journal des sorties de la page (voir resources/js/events.js)
+        'events' => ['sometimes', 'array', 'max:50'],
+        'events.*.k' => ['required', 'in:leave,return'],
+        'events.*.ts' => ['required', 'integer'],
+        'events.*.src' => ['nullable', 'string', 'max:12'],
     ];
     public function show(string $token)
     {
@@ -64,6 +69,7 @@ class AttemptController extends Controller
             'cur' => $attempt->current_index,
             'deadline' => $attempt->deadline_at->getTimestampMs(),
             'serverNow' => now()->getTimestampMs(),
+            'track' => \App\Models\Setting::trackLeaves(),
             'token' => $token,
             'urls' => [
                 'sync' => route('attempt.sync', $token),
@@ -83,13 +89,13 @@ class AttemptController extends Controller
             return $this->closed($token);
         }
         $data = $request->validate(self::OPS_RULES);
-        $r = $this->service->sync($attempt, $data['ops'], $data['pos'] ?? null);
+        $r = $this->service->sync($attempt, $data['ops'], $data['pos'] ?? null, $data['events'] ?? []);
         if ($r['closed']) {
             return $this->closed($token);
         }
 
         // Battement de cœur (rien d'écrit) : l'instance vient d'être lue, inutile de la relire.
-        $fresh = $data['ops'] || (isset($data['pos']) && $data['pos'] !== $attempt->current_index);
+        $fresh = $data['ops'] || ! empty($data['events']) || (isset($data['pos']) && $data['pos'] !== $attempt->current_index);
 
         return response()->json($this->service->state($attempt, $fresh) + ['applied' => $r['applied'], 'ignored' => $r['ignored'], 'rejected' => $r['rejected']]);
     }
@@ -101,7 +107,7 @@ class AttemptController extends Controller
         if ($attempt->isOpen()) {
             $data = $request->validate(['ops' => ['sometimes', 'array', 'max:200']] + array_diff_key(self::OPS_RULES, ['ops' => 1, 'pos' => 1]));
             // Le mode « auto » n'est retenu que si l'échéance est réellement dépassée (voir AttemptService::submit).
-            $this->service->submit($attempt, 'manuel', $data['ops'] ?? []);
+            $this->service->submit($attempt, 'manuel', $data['ops'] ?? [], $data['events'] ?? []);
         }
 
         return response()->json(['status' => Attempt::DONE, 'result_url' => route('attempt.result', $token)]);

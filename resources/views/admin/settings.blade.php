@@ -49,6 +49,22 @@
             </div>
         </fieldset>
         <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
+            <legend class="px-1.5 text-base font-extrabold text-navy">Sorties de la page pendant un test</legend>
+            <label class="flex items-start gap-3 text-[15px] font-semibold">
+                <input type="hidden" name="track_leaves" value="0">
+                <input type="checkbox" name="track_leaves" value="1" @checked(old('track_leaves', $trackLeaves)) class="mt-1 size-5 accent-brand">
+                <span>Enregistrer les sorties de la page
+                    <span class="block text-[13px] font-normal leading-snug text-muted">Chaque fois qu'un candidat change d'onglet ou d'application, verrouille l'écran ou recharge la page, l'heure et la durée sont notées et visibles dans le détail du résultat. Le candidat en est informé. Un écran qui se verrouille compte aussi comme une sortie : c'est un indice, pas une preuve.</span>
+                </span>
+            </label>
+            <div class="flex flex-col gap-1.5">
+                <label for="s-leave" class="text-[13px] font-semibold">Absence significative à partir de (secondes)</label>
+                <input id="s-leave" name="leave_min_seconds" type="number" min="0" max="120" required value="{{ old('leave_min_seconds', $leaveMin) }}" class="input-sm">
+                <span class="text-[13px] text-muted">Les absences plus courtes sont listées mais ne sont pas comptées dans le total ni dans le badge ⚠.</span>
+                @error('leave_min_seconds')<div role="alert" class="field-err">{{ $message }}</div>@enderror
+            </div>
+        </fieldset>
+        <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
             <legend class="px-1.5 text-base font-extrabold text-navy">Réseau (page Salle)</legend>
             <div class="flex flex-col gap-1.5">
                 <label for="s-roomip" class="text-[13px] font-semibold">Adresse affichée aux participants</label>

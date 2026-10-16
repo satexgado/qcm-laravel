@@ -15,7 +15,7 @@ class ResultsController extends Controller
 {
     private const SORTS = [
         'nom' => 'participants.nom', 'prenom' => 'participants.prenom', 'type' => 'attempts.type', 'date' => 'attempts.started_at', 'n' => 'attempts.number',
-        'score' => 'attempts.score', 'pct' => 'attempts.pct', 'statut' => 'statut_rank', 'duree' => 'attempts.duration_sec', 'mode' => 'attempts.submit_mode',
+        'score' => 'attempts.score', 'pct' => 'attempts.pct', 'statut' => 'statut_rank', 'duree' => 'attempts.duration_sec', 'mode' => 'attempts.submit_mode', 'sorties' => 'attempts.leave_count',
     ];
 
     public function index(Request $request)
@@ -65,7 +65,10 @@ class ResultsController extends Controller
     {
         $attempt->load('participant');
 
-        return view('admin.detail', ['attempt' => $attempt, 'items' => AttemptReport::items($attempt)]);
+        $end = ($attempt->ended_at ?? now())->getTimestampMs();
+        $leaves = \App\Services\AttemptEventSummary::compute($attempt->id, $attempt->started_at->getTimestampMs(), $end);
+
+        return view('admin.detail', ['attempt' => $attempt, 'items' => AttemptReport::items($attempt), 'leaves' => $leaves]);
     }
 
     public function pdf(Attempt $attempt, ResultPdf $pdf)

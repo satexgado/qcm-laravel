@@ -8,6 +8,7 @@ import {
     restore, recordAnswer, recordFlag, recordPos, pendingCount, takeBatch, ack, reconcile, clockOffset, backoff, serialize,
 } from './sync';
 import { makeGate, undoFor } from './guard';
+import { restoreEvents, serializeEvents, pendingEvents, takeEvents, ackEvents, makeTracker } from './events';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -63,14 +64,26 @@ export default (cfg) => ({
             const m = window.innerWidth < 900;
             if (m !== this.isMobile) { this.isMobile = m; this.drawer = false; }
         });
+        // Journal des sorties de la page (voir events.js) : désactivable par le formateur (réglage « track »).
+        this._evOn = cfg.track !== false;
+        this._ev = restoreEvents(this._evOn ? storage.get('qcm:ev:' + cfg.token) : null);
+        this._tracker = this._evOn ? makeTracker(this._ev, {
+            now: () => this.ts(), setTimer: (f, ms) => setTimeout(f, ms), clearTimer: (i) => clearTimeout(i),
+            onEvent: () => { this.saveEv(); this.scheduleSync(300); },
+        }) : null;
+        window.addEventListener('blur', () => this._tracker?.blur());
+        window.addEventListener('focus', () => this._tracker?.focus(document.visibilityState === 'visible'));
         window.addEventListener('keydown', (e) => this.onKey(e));
         window.addEventListener('online', () => { this.failures = 0; this.sync(true); });
         window.addEventListener('offline', () => { this.syncState = 'offline'; });
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { this.failures = 0; this.sync(true); } });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') { this._tracker?.visible(); this.failures = 0; this.sync(true); }
+            else { this._tracker?.hidden(); this.flushOnLeave(); }
+        });
         window.addEventListener('beforeunload', (e) => {
             if (!this.finished && pendingCount(this._st) > 0) { e.preventDefault(); e.returnValue = ''; }
         });
-        window.addEventListener('pagehide', () => this.flushOnLeave());
+        window.addEventListener('pagehide', () => { this._tracker?.pagehide(); this.flushOnLeave(); });
         // Bouton « Retour » du téléphone / geste de bord : on reste sur le test (la fermeture d'onglet reste possible).
         try {
             history.pushState({ qcm: 1 }, '');
@@ -82,7 +95,9 @@ export default (cfg) => ({
         } catch { /* historique indisponible */ }
 
         this.tick();
-        if (pendingCount(this._st) > 0 || this._st.posDirty) this.sync(true);   // renvoie ce qui n'avait pas pu partir
+        this._tracker?.load();   // rechargement de la page : la sortie en cours est refermée
+        if (this._evOn && !this.expired) this.flash('Quitter cette page pendant le test est enregistré et visible du formateur.');
+        if (pendingCount(this._st) > 0 || this._st.posDirty || pendingEvents(this._ev) > 0) this.sync(true);   // renvoie ce qui n'avait pas pu partir
     },
 
     // ---- état local ----
@@ -92,6 +107,7 @@ export default (cfg) => ({
         this.pendingN = pendingCount(this._st);
     },
     save() { storage.set(this._key, serialize(this._st)); },
+    saveEv() { if (this._evOn) storage.set('qcm:ev:' + cfg.token, serializeEvents(this._ev)); },
     ts() { return Math.round(Date.now() + this.offset); },
     /** Supprime les sauvegardes locales de tests anciens (> 3 jours). */
     prune() {
@@ -100,7 +116,7 @@ export default (cfg) => ({
                 const k = localStorage.key(i);
                 if (k && k.startsWith('qcm:open:')) {
                     const d = JSON.parse(localStorage.getItem(k) || '{}');
-                    if (!d.t || Date.now() - d.t > 3 * 86400000) { localStorage.removeItem(k); localStorage.removeItem('qcm:a:' + k.slice(9)); }
+                    if (!d.t || Date.now() - d.t > 3 * 86400000) { localStorage.removeItem(k); localStorage.removeItem('qcm:a:' + k.slice(9)); localStorage.removeItem('qcm:ev:' + k.slice(9)); }
                 }
             }
         } catch { /* sans importance */ }
@@ -239,27 +255,29 @@ export default (cfg) => ({
     /** Envoie les modifications en attente (ou, avec force, un simple battement de cœur) et adopte l'état du serveur. */
     async sync(force = false) {
         if (this._inflight || this.finished) return;
-        const dirty = pendingCount(this._st) > 0 || this._st.posDirty;
+        const dirty = pendingCount(this._st) > 0 || this._st.posDirty || pendingEvents(this._ev) > 0;
         if (!dirty && !force) return;
         if (navigator.onLine === false && this.failures === 0 && dirty) { this.syncState = 'offline'; return; }
 
         this._inflight = true;
         if (dirty) this.syncState = 'saving';
         const batch = takeBatch(this._st);
+        const evb = takeEvents(this._ev);
         const t0 = Date.now();
         let more = false;
         try {
-            const r = await this.request('PUT', this.urls.sync, { ops: batch.ops, pos: batch.pos });
+            const r = await this.request('PUT', this.urls.sync, { ops: batch.ops, pos: batch.pos, ...(evb.count ? { events: evb.events } : {}) });
             const t1 = Date.now();
             if (r.status === 409) { this.finished = true; this.toResult(r.json?.result_url); return; }   // clôturée (temps écoulé ou autre appareil)
             if (r.status === 404) { this.flash('Test introuvable : rechargez la page ou reconnectez-vous avec votre code.'); return; }
-            if (r.status === 422) { ack(this._st, batch); this.flash('Une réponse a été refusée par le serveur.'); } else if (!r.ok) { throw new Error('HTTP ' + r.status); } else {
+            if (r.status === 422) { ack(this._st, batch); ackEvents(this._ev, evb); this.flash('Une réponse a été refusée par le serveur.'); } else if (!r.ok) { throw new Error('HTTP ' + r.status); } else {
                 const d = r.json;
                 this.offset = clockOffset(d.server_now, t0, t1);
                 this.deadline = d.deadline;
                 ack(this._st, batch);
+                ackEvents(this._ev, evb);
                 reconcile(this._st, d);
-                more = pendingCount(this._st) > 0;
+                more = pendingCount(this._st) > 0 || pendingEvents(this._ev) > 0;
             }
             this.failures = 0;
             this.syncState = more ? 'saving' : 'saved';
@@ -272,16 +290,18 @@ export default (cfg) => ({
             this._inflight = false;
             this.refresh();
             this.save();
+            this.saveEv();
         }
         if (more) this.scheduleSync(50);   // d'autres lots (plus de 100 modifications accumulées hors ligne)
     },
 
     /** Dernière chance quand l'onglet se ferme : envoi « best effort » même si la page disparaît. */
     flushOnLeave() {
-        if (this.finished || pendingCount(this._st) === 0) return;
+        if (this.finished || (pendingCount(this._st) === 0 && pendingEvents(this._ev) === 0)) return;
         const b = takeBatch(this._st);
+        const evb = takeEvents(this._ev);
         try {
-            fetch(this.urls.sync, { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ops: b.ops, pos: b.pos }) });
+            fetch(this.urls.sync, { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ops: b.ops, pos: b.pos, ...(evb.count ? { events: evb.events } : {}) }) });
         } catch { /* la sauvegarde locale reste */ }
     },
 
@@ -294,11 +314,13 @@ export default (cfg) => ({
         clearTimeout(this._syncT);
         try {
             const b = takeBatch(this._st, 200);
-            const r = await this.request('POST', this.urls.submit, { ops: b.ops });
+            const evb = takeEvents(this._ev);
+            const r = await this.request('POST', this.urls.submit, { ops: b.ops, ...(evb.count ? { events: evb.events } : {}) });
             if (r.ok || r.status === 409) {
                 this.finished = true;
                 storage.del(this._key);
                 storage.del('qcm:open:' + cfg.token);
+                storage.del('qcm:ev:' + cfg.token);
                 this.toResult(r.json?.result_url);
 
                 return;

@@ -24,7 +24,7 @@ class ResultsExport implements Export, WithMultipleSheets
         TypeFilter::apply($query, $this->filter, 'type');
         $done = $query->get();
 
-        $r1 = [['Nom', 'Prénom', 'Type de test', 'Date', 'Heure', 'Tentative', 'Score', 'Total', 'Pourcentage (%)', 'Statut', 'Durée (min)', 'Mode de soumission']];
+        $r1 = [['Nom', 'Prénom', 'Type de test', 'Date', 'Heure', 'Tentative', 'Score', 'Total', 'Pourcentage (%)', 'Statut', 'Durée (min)', 'Mode de soumission', 'Sorties de la page', 'Temps hors page (s)']];
         $r2 = [['Nom', 'Prénom', 'Type de test', 'Tentative', 'Date', 'N°', 'ID question', 'Thème', 'Type de question', 'Énoncé', 'Réponse donnée', 'Bonne réponse', 'Résultat', 'Points']];
 
         // Nom/prénom sont saisis par les candidats : neutralise l'injection de formules Excel (= + - @).
@@ -35,7 +35,7 @@ class ResultsExport implements Export, WithMultipleSheets
             $nom = $a->participant ? $safe($a->participant->nom) : 'Anonyme';
             $prenom = $a->participant ? $safe($a->participant->prenom) : '';
             $r1[] = [$nom, $prenom, $a->type->label(), $a->started_at->format('d/m/Y'), $a->started_at->format('H:i'), $a->number, $a->score, $a->total, $a->pct,
-                $a->admis ? 'Admis' : 'Non admis', round($a->duration_sec / 60, 1), $a->modeLabel()];
+                $a->admis ? 'Admis' : 'Non admis', round($a->duration_sec / 60, 1), $a->modeLabel(), (int) $a->leave_count, (int) $a->away_seconds];
 
             foreach ($a->items as $it) {
                 $opts = $it->question->options;

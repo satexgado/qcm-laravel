@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $headers = ['nom' => 'Nom', 'prenom' => 'Prénom', 'type' => 'Type', 'date' => 'Date', 'n' => 'Tentative', 'score' => 'Score', 'pct' => '%', 'statut' => 'Statut', 'duree' => 'Durée', 'mode' => 'Soumission'];
+    $headers = ['nom' => 'Nom', 'prenom' => 'Prénom', 'type' => 'Type', 'date' => 'Date', 'n' => 'Tentative', 'score' => 'Score', 'pct' => '%', 'statut' => 'Statut', 'duree' => 'Durée', 'mode' => 'Soumission', 'sorties' => 'Sorties'];
     $sortUrl = fn ($k) => route('admin.results', array_merge(request()->query(), ['sort' => $k, 'dir' => $sort === $k && $dir === 'asc' ? 'desc' : ($sort === $k ? 'asc' : (in_array($k, ['nom', 'prenom']) ? 'asc' : 'desc')), 'page' => null]));
     $dur = fn ($s) => intdiv($s, 60).' min '.str_pad((string) ($s % 60), 2, '0', STR_PAD_LEFT).' s';
 @endphp
@@ -42,7 +42,7 @@
 <div class="text-sm text-muted">{{ $attempts->total() }} {{ $attempts->total() > 1 ? 'tentatives' : 'tentative' }} · {{ $doneCount }} terminée{{ $doneCount > 1 ? 's' : '' }} au total</div>
 
 <div class="overflow-x-auto rounded-[14px] border border-line bg-white">
-    <table class="w-full min-w-[1120px] border-collapse text-sm">
+    <table class="w-full min-w-[1200px] border-collapse text-sm">
         <thead>
             <tr class="bg-[#f3f6fb]">
                 @foreach ($headers as $k => $label)
@@ -69,6 +69,9 @@
                 </td>
                 <td class="whitespace-nowrap px-3 py-2.5">{{ $done ? $dur($a->duration_sec) : '—' }}</td>
                 <td class="px-3 py-2.5">{{ $done ? $a->modeLabel() : '—' }}</td>
+                <td class="whitespace-nowrap px-3 py-2.5 tabular-nums">
+                    @if ($done && $a->leave_count > 0)<span class="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-extrabold text-warn-ink" title="Sorties de la page de {{ $a->away_seconds }} s au total">⚠ {{ $a->leave_count }}</span>@else<span class="text-muted">{{ $done ? '0' : '—' }}</span>@endif
+                </td>
                 <td class="px-3 py-2">
                     <div class="flex flex-wrap gap-1.5">
                         <a href="{{ route('admin.results.show', $a) }}" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">Détail</a>
@@ -84,7 +87,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="11" class="px-4 py-8 text-center text-[15px] text-muted">Aucun résultat ne correspond à ces critères.</td></tr>
+            <tr><td colspan="12" class="px-4 py-8 text-center text-[15px] text-muted">Aucun résultat ne correspond à ces critères.</td></tr>
         @endforelse
         </tbody>
     </table>

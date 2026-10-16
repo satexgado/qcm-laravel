@@ -37,6 +37,22 @@
     </div>
 @endif
 
+@if (! empty($leaves['items']))
+    @php $fmt = fn (int $s) => intdiv($s, 60).' min '.str_pad((string) ($s % 60), 2, '0', STR_PAD_LEFT).' s'; @endphp
+    <div class="panel flex flex-col gap-2.5 {{ $leaves['count'] ? '!border-warn !bg-warn-soft' : '' }}">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="text-base font-extrabold {{ $leaves['count'] ? 'text-warn-ink' : 'text-navy' }}">Sorties de la page pendant le test</h3>
+            <span class="text-sm font-bold">{{ $leaves['count'] }} sortie(s) significative(s) · {{ $fmt($leaves['away']) }} hors de la page</span>
+        </div>
+        <ol class="flex list-none flex-col gap-1 text-sm">
+            @foreach ($leaves['items'] as $l)
+                <li class="{{ $l['significant'] ? '' : 'text-muted' }}">À <strong>{{ $fmt($l['at']) }}</strong> après le début : absent <strong>{{ $fmt($l['dur']) }}</strong>@unless ($l['significant']) <em>(brève, non comptée)</em>@endunless</li>
+            @endforeach
+        </ol>
+        <p class="text-[13px] leading-snug text-muted">Un écran qui se verrouille, une notification ou un rechargement de la page comptent aussi comme des sorties : à interpréter avec prudence.</p>
+    </div>
+@endif
+
 <ol class="panel flex list-none flex-col !px-5 !py-2">
     @foreach ($items as $it)
         <li class="flex flex-col gap-1.5 border-b border-[#eef1f6] py-3.5 last:border-0">
