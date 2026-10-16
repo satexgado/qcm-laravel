@@ -55,6 +55,19 @@
     </div>
 </td></tr></table>
 
+@if (($review ?? 'full') !== 'score' && ! empty($themes))
+<h3 style="margin:14px 0 0;font-size:12px">Résultats par thème</h3>
+<table class="det">
+    <thead><tr><th>Thème</th><th width="90">Points</th><th width="60">%</th></tr></thead>
+    <tbody>
+    @foreach ($themes as $th)
+        <tr><td>{{ $th['name'] }}</td><td align="center">{{ rtrim(rtrim(number_format((float) ($th['points']), 2, ',', ''), '0'), ',') }} / {{ $th['total'] }}</td><td align="center">{{ $th['pct'] }} %</td></tr>
+    @endforeach
+    </tbody>
+</table>
+@endif
+
+@if (($review ?? 'full') === 'full')
 <h3 style="margin:14px 0 0;font-size:12px">Détail des réponses</h3>
 <table class="det">
     <thead><tr><th width="22">N°</th><th>Question et explication</th><th width="105">Réponse donnée</th><th width="105">Bonne réponse</th><th width="50">Résultat</th></tr></thead>
@@ -71,6 +84,7 @@
     @endforeach
     </tbody>
 </table>
+@endif
 
 <div class="foot">Document généré le {{ now()->format('d/m/Y \à H:i') }}</div>
 </body>

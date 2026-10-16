@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attempt;
 use App\Models\AttemptQuestion;
 use App\Services\AttemptService;
+use App\Services\AttemptReport;
 use App\Services\ResultPdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -124,7 +125,15 @@ class AttemptController extends Controller
             return redirect()->route('attempt.show', $token);
         }
 
-        return view('participant.result', ['attempt' => $attempt]);
+        // Ce que le candidat voit dépend du réglage de son type de test (côté serveur : rien n'est envoyé s'il est restreint).
+        $review = $attempt->type->review();
+        $items = AttemptReport::items($attempt);
+
+        return view('participant.result', [
+            'attempt' => $attempt, 'review' => $review,
+            'themes' => $review === 'score' ? [] : AttemptReport::themes($items),
+            'items' => $review === 'full' ? $items : collect(),
+        ]);
     }
 
     public function pdf(string $token, ResultPdf $pdf)
@@ -132,6 +141,6 @@ class AttemptController extends Controller
         $attempt = $this->find($token);
         abort_if($attempt->isOpen(), 404);
 
-        return $pdf->download($attempt);
+        return $pdf->download($attempt, $attempt->type->review());
     }
 }

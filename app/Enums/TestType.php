@@ -49,6 +49,16 @@ enum TestType: string
         return min(100, max(0, $this->param('threshold')));
     }
 
+    /** Ce que le candidat voit APRÈS le test : « score » (note seulement), « themes » (note + thèmes), « full » (correction complète). */
+    public const REVIEW_LABELS = ['score' => 'Score seulement', 'themes' => 'Score et résultats par thème', 'full' => 'Correction complète (questions, bonnes réponses, explications)'];
+
+    public function review(): string
+    {
+        $v = (string) Setting::get($this->settingKey('review'), 'full');
+
+        return array_key_exists($v, self::REVIEW_LABELS) ? $v : 'full';
+    }
+
     /** Clé de réglage en base, ex. « type.normale.questions ». */
     public function settingKey(string $param): string
     {

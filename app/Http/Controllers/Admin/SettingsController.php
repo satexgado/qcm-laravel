@@ -38,6 +38,7 @@ class SettingsController extends Controller
             $rules["$k.questions"] = ['required', 'integer', 'min:1', "max:{$maxQuestions}"];
             $rules["$k.duration"] = ['required', 'integer', 'between:1,300'];
             $rules["$k.threshold"] = ['required', 'integer', 'between:0,100'];
+            $rules["$k.review"] = ['sometimes', 'in:'.implode(',', array_keys(TestType::REVIEW_LABELS))];
             $messages["$k.questions.*"] = "{$t->label()} : le nombre de questions doit être un entier entre 1 et {$maxQuestions} (questions actives de la banque).";
             $messages["$k.duration.*"] = "{$t->label()} : la durée doit être un nombre entier de minutes entre 1 et 300.";
             $messages["$k.threshold.*"] = "{$t->label()} : le seuil doit être un entier compris entre 0 et 100 %.";
@@ -50,6 +51,9 @@ class SettingsController extends Controller
         foreach (TestType::cases() as $t) {
             foreach (['questions', 'duration', 'threshold'] as $p) {
                 Setting::set($t->settingKey($p), $d['types'][$t->value][$p]);
+            }
+            if (isset($d['types'][$t->value]['review'])) {
+                Setting::set($t->settingKey('review'), $d['types'][$t->value]['review']);
             }
         }
         Setting::set('title', trim($d['title']));

@@ -10,7 +10,8 @@ use Illuminate\Support\Str;
 
 class ResultPdf
 {
-    public function download(Attempt $attempt)
+    /** @param string $review score | themes | full : ce que le document contient (le formateur reçoit toujours « full »). */
+    public function download(Attempt $attempt, string $review = 'full')
     {
         $attempt->loadMissing('participant');
         $logoPath = Setting::get('logo_path');
@@ -19,9 +20,11 @@ class ResultPdf
             $logo = 'data:image/png;base64,'.base64_encode(Storage::disk('public')->get($logoPath));
         }
 
+        $items = AttemptReport::items($attempt);
         $pdf = Pdf::loadView('pdf.result', [
-            'attempt' => $attempt,
-            'items' => AttemptReport::items($attempt),
+            'attempt' => $attempt, 'review' => $review,
+            'items' => $review === 'full' ? $items : collect(),
+            'themes' => $review === 'score' ? [] : AttemptReport::themes($items),
             'title' => Setting::get('title'),
             'logo' => $logo,
         ])->setPaper('a4')->setOption(['enable_font_subsetting' => true]);

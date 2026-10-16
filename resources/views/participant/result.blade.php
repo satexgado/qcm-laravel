@@ -4,8 +4,10 @@
 @php
     $min = intdiv((int) $attempt->duration_sec, 60); $sec = str_pad((string) ($attempt->duration_sec % 60), 2, '0', STR_PAD_LEFT);
     $ok = $attempt->admis;
+    $fmt = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', ''), '0'), ',');
+    $wrong = collect($items ?? [])->filter(fn ($i) => ($i['state'] ?? 'none') !== 'full')->count();
 @endphp
-<main class="flex flex-1 items-center justify-center px-4 py-8">
+<main class="flex flex-1 flex-col items-center gap-5 px-4 py-8">
     <div class="card w-full max-w-[560px] overflow-hidden">
         <div class="flex flex-col gap-1.5 bg-navy px-7 py-[26px] text-white">
             <h1 class="text-[26px] font-extrabold">Merci{{ $attempt->participant ? ', '.$attempt->participant->prenom : '' }} !</h1>
@@ -31,5 +33,61 @@
             <a href="{{ route('home') }}" class="btn-outline min-h-[50px] text-base">Retour à l'accueil</a>
         </div>
     </div>
+    @if (! empty($themes))
+        <section class="card w-full max-w-[860px] p-5 sm:p-7" aria-labelledby="r-themes">
+            <h2 id="r-themes" class="mb-3 text-xl font-extrabold text-navy">Résultats par thème</h2>
+            <ul class="flex list-none flex-col gap-3.5">
+                @foreach ($themes as $th)
+                    @php $good = $th['pct'] >= (int) $attempt->threshold; @endphp
+                    <li class="flex flex-col gap-1.5">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 text-[15px]">
+                            <span class="font-semibold">{{ $th['name'] }}</span>
+                            <span class="font-bold tabular-nums {{ $good ? 'text-ok-ink' : 'text-bad-ink' }}">{{ $fmt($th['points']) }} / {{ $th['total'] }} · {{ $th['pct'] }} %</span>
+                        </div>
+                        <div class="h-2.5 overflow-hidden rounded-full bg-[#e5eaf2]" role="img" aria-label="{{ $th['pct'] }} % de réussite"><div class="h-full rounded-full {{ $good ? 'bg-ok' : 'bg-[#e0a030]' }}" style="width: {{ $th['pct'] }}%"></div></div>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    @if (count($items ?? []))
+        <section class="card w-full max-w-[860px] p-5 sm:p-7" aria-labelledby="r-detail" x-data="{ errorsOnly: false, all: false }">
+            <h2 id="r-detail" class="text-xl font-extrabold text-navy">Détail de vos réponses</h2>
+            <div class="mb-4 mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" @click="errorsOnly = false" :aria-pressed="!errorsOnly" :class="!errorsOnly ? 'bg-navy text-white' : 'border-[1.5px] border-[#c5cfdf] bg-white text-brand'" class="btn min-h-11 rounded-full px-4 text-sm">Toutes ({{ count($items) }})</button>
+                <button type="button" @click="errorsOnly = true" :aria-pressed="errorsOnly" :class="errorsOnly ? 'bg-navy text-white' : 'border-[1.5px] border-[#c5cfdf] bg-white text-brand'" class="btn min-h-11 rounded-full px-4 text-sm">Seulement mes erreurs ({{ $wrong }})</button>
+                <span class="flex-1"></span>
+                <button type="button" @click="all = !all" class="btn min-h-11 rounded-full border-[1.5px] border-[#c5cfdf] bg-white px-4 text-sm text-brand" x-text="all ? 'Tout replier' : 'Tout déplier'"></button>
+            </div>
+            @if ($wrong === 0)<p class="mb-3 rounded-[10px] bg-ok-soft px-3.5 py-3 text-[15px] font-semibold text-ok-ink" x-show="errorsOnly" x-cloak>Aucune erreur : toutes vos réponses sont justes.</p>@endif
+            <ol class="flex list-none flex-col gap-3">
+                @foreach ($items as $it)
+                    @php
+                        $st = $it['state'] ?? 'none';
+                        $none = ($it['given'] ?? '') === 'Sans réponse';
+                    @endphp
+                    <li x-show="!errorsOnly || {{ $st === 'full' ? 'false' : 'true' }}" class="flex flex-col gap-2 rounded-[14px] border p-4 {{ $st === 'full' ? 'border-line bg-white' : ($st === 'partial' ? 'border-warn bg-[#fffaf0]' : 'border-[#f0c4c4] bg-[#fff8f8]') }}">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[13px] font-semibold text-muted">Question {{ $it['num'] }} · {{ $it['theme'] }}</span>
+                            @if ($st === 'full')<span class="badge-ok !text-xs">Correct</span>
+                            @elseif ($st === 'partial')<span class="rounded-full bg-warn-soft px-2.5 py-1 text-xs font-extrabold text-warn-ink">Partiel · {{ $fmt($it['points']) }} pt</span>
+                            @elseif ($none)<span class="rounded-full bg-[#eef1f6] px-2.5 py-1 text-xs font-extrabold text-muted">Sans réponse</span>
+                            @else<span class="badge-bad !text-xs">Incorrect</span>@endif
+                        </div>
+                        <div class="text-base font-semibold leading-snug">{{ $it['text'] }}</div>
+                        <div class="text-[15px] leading-snug"><span class="text-muted">Votre réponse : </span><strong>{{ $it['given'] }}</strong></div>
+                        @if ($st !== 'full')<div class="text-[15px] leading-snug"><span class="text-muted">Bonne réponse : </span><strong class="text-ok-ink">{{ $it['correct'] }}</strong></div>@endif
+                        @if (trim((string) $it['explanation']) !== '')
+                            <details :open="all" class="rounded-[10px] bg-[#f3f6fb] px-3.5 py-2.5 text-sm leading-snug">
+                                <summary class="cursor-pointer select-none py-1 font-bold text-brand">Explication</summary>
+                                <div class="pt-1 text-[#334155]">{{ $it['explanation'] }}</div>
+                            </details>
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
 </main>
 @endsection

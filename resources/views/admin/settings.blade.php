@@ -24,6 +24,14 @@
                         </div>
                     @endforeach
                 </div>
+                <div class="flex flex-col gap-1.5">
+                    <label for="s-{{ $t->value }}-review" class="text-[13px] font-semibold">Après le test, le candidat voit</label>
+                    <select id="s-{{ $t->value }}-review" name="types[{{ $t->value }}][review]" class="input-sm">
+                        @foreach (\App\Enums\TestType::REVIEW_LABELS as $rv => $rl)<option value="{{ $rv }}" @selected(old("types.{$t->value}.review", $t->review()) === $rv)>{{ $rl }}</option>@endforeach
+                    </select>
+                    <span class="text-[13px] leading-snug text-muted">Vaut pour la page de résultat ET pour le PDF du candidat. Avec la correction complète, les bonnes réponses peuvent être partagées entre candidats de sessions différentes.</span>
+                    @error("types.{$t->value}.review")<div role="alert" class="field-err">{{ $message }}</div>@enderror
+                </div>
             </fieldset>
         @endforeach        <div class="flex flex-col gap-1.5">
             <label for="s-grace" class="label">Délai de grâce après l'échéance (secondes)</label>

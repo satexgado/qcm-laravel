@@ -20,6 +20,7 @@ class AttemptReport
                 'num' => $it->position + 1,
                 'code' => $it->question->code,
                 'theme' => $it->question->theme->name,
+                'theme_pos' => (int) $it->question->theme->position,
                 'type' => $it->question->type,
                 'text' => $it->question->text,
                 'explanation' => $it->question->explanation,
@@ -30,5 +31,21 @@ class AttemptReport
                 'state' => Scorer::state($it->points ?? ($it->is_correct === null ? null : ($it->is_correct ? 1.0 : 0.0))), // full | partial | none
             ];
         });
+    }
+
+    /**
+     * Résultats par thème : points obtenus / nombre de questions, dans l'ordre des thèmes de la banque.
+     *
+     * @param  Collection<int, array<string, mixed>>  $items
+     * @return array<int, array{name: string, points: float, total: int, pct: int}>
+     */
+    public static function themes(Collection $items): array
+    {
+        return $items->groupBy('theme')->map(function ($g, $name) {
+            $points = round((float) $g->sum(fn ($i) => $i['points'] ?? ($i['ok'] ? 1 : 0)), 2);
+            $total = $g->count();
+
+            return ['name' => $name, 'points' => $points, 'total' => $total, 'pct' => $total ? (int) round($points / $total * 100) : 0, 'pos' => $g->min('theme_pos')];
+        })->sortBy('pos')->values()->all();
     }
 }

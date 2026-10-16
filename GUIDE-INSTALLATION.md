@@ -230,3 +230,11 @@ Quand un candidat change d'onglet ou d'application, verrouille son écran ou rec
 - **Réglages › Sorties de la page pendant un test** : activer/désactiver l'enregistrement et fixer à partir de combien de secondes une absence est « significative » (5 par défaut). Les absences plus courtes sont listées mais ne sont pas comptées.
 - C'est un **indice, pas une preuve** : un écran qui se verrouille, un appel ou une notification comptent aussi comme des sorties, et un candidat peut utiliser un second appareil.
 - Après une mise à jour de l'application, redémarrez le QCM (la migration de base de données est automatique).
+
+---
+
+## 18. Ce que le candidat voit après le test
+
+Après avoir validé, le candidat voit directement sur la page de résultat : sa note, ses **résultats par thème**, puis le **détail question par question** (sa réponse, la bonne réponse, l'explication, avec un filtre « Seulement mes erreurs »). Le PDF reste disponible.
+
+**Réglages › (chaque type de test) › « Après le test, le candidat voit »** : *score seulement*, *score et résultats par thème*, ou *correction complète* (par défaut). Ce réglage vaut pour la page ET pour le PDF du candidat ; le PDF et l'export du formateur restent toujours complets. Avec la correction complète, les bonnes réponses peuvent circuler entre candidats de sessions différentes : pour une évaluation à enjeu, choisissez « score seulement » ou « par thème ».
