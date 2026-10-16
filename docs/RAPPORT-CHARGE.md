@@ -128,3 +128,33 @@ Erreurs HTTP : 100 participants 0 → 0 ; 200 participants 0 → 0.
 - À 200 participants le démarrage groupé reste le moment le plus lent (p95 ≈ 0,5 s, max ≈ 1,6 s) ; aucun test au-delà de 200.
 - Les variations d'une mesure à l'autre (autres programmes du PC) sont de l'ordre de ±20 % sur les médianes ; seuls les écarts importants (démarrage et validation groupés) sont significatifs.
 - Toujours : client de test sur le même PC, Wi-Fi non testé.
+
+
+---
+
+# Contrôle de non-régression après le journal des sorties, les points partiels, le tableau de bord en direct (16 oct. 2026)
+
+Même PC, même outil, pile réelle (Apache, PHP 8.4). Ces mesures ne comprennent pas d'événements « sortie de la page » (l'outil de test n'en envoie pas) : elles valident surtout que les nouvelles fonctions n'ont **pas dégradé le chemin d'envoi des réponses** (le signal de vie du tableau de bord passe par un cache fichier, sans écriture en base).
+
+| Participants | Scénario | Requête | p50 ms | p95 ms | p99 ms | max ms | Erreurs |
+|---|---|---|---|---|---|---|---|
+| 100 | steady | POST /evaluation | 25 | 33 | 36 | 155 | 0 |
+| 100 | steady | PUT sync | 17 | 36 | 54 | 111 | 0 |
+| 100 | steady | POST submit | 20 | 30 | 41 | 44 | 0 |
+| 100 | start-burst | POST /evaluation | 29 | 50 | 57 | 74 | 0 |
+| 100 | start-burst | PUT sync | 18 | 51 | 69 | 116 | 0 |
+| 100 | start-burst | POST submit | 20 | 42 | 57 | 74 | 0 |
+| 100 | submit-burst | POST /evaluation | 26 | 34 | 41 | 52 | 0 |
+| 100 | submit-burst | PUT sync | 17 | 35 | 53 | 70 | 0 |
+| 100 | submit-burst | POST submit | 19 | 38 | 42 | 43 | 0 |
+| 200 | steady | POST /evaluation | 25 | 36 | 49 | 52 | 0 |
+| 200 | steady | PUT sync | 18 | 52 | 85 | 218 | 0 |
+| 200 | steady | POST submit | 21 | 40 | 59 | 68 | 0 |
+| 200 | start-burst | POST /evaluation | 35 | 67 | 109 | 129 | 0 |
+| 200 | start-burst | PUT sync | 29 | 110 | 217 | 563 | 0 |
+| 200 | start-burst | POST submit | 27 | 70 | 159 | 202 | 0 |
+| 200 | submit-burst | POST /evaluation | 26 | 39 | 59 | 82 | 0 |
+| 200 | submit-burst | PUT sync | 18 | 51 | 88 | 276 | 0 |
+| 200 | submit-burst | POST submit | 22 | 58 | 100 | 107 | 0 |
+
+**Résultat : 0 erreur HTTP, aucun « database is locked » ni erreur dans le journal, 100/100 et 200/200 participants menés jusqu'au résultat.** Les latences sont au moins aussi bonnes que lors des mesures précédentes (démarrage groupé à 200 : p95 67 ms).
