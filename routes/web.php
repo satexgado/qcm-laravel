@@ -88,6 +88,12 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::post('backups/{name}/restore', [Admin\BackupController::class, 'restore'])->name('backups.restore');
         Route::delete('backups/{name}', [Admin\BackupController::class, 'destroy'])->name('backups.destroy');
 
+        Route::get('accounts', [Admin\AccountController::class, 'index'])->name('accounts');
+        Route::post('accounts', [Admin\AccountController::class, 'store'])->name('accounts.store');
+        Route::post('accounts/password', [Admin\AccountController::class, 'changePassword'])->name('accounts.password');
+        Route::post('accounts/{user}/reset', [Admin\AccountController::class, 'reset'])->name('accounts.reset');
+        Route::delete('accounts/{user}', [Admin\AccountController::class, 'destroy'])->name('accounts.destroy');
+
         Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings');
         Route::post('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
         Route::post('settings/logo', [Admin\SettingsController::class, 'logo'])->name('settings.logo');

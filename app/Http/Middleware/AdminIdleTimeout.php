@@ -23,6 +23,19 @@ class AdminIdleTimeout
 
             return redirect()->route('admin.login')->with('status', "Session fermée après {$limit} minutes d'inactivité : reconnectez-vous.");
         }
+        // Mot de passe changé ou réinitialisé ailleurs : cette session n'est plus valable.
+        if (Auth::check()) {
+            $stamp = $request->session()->get('pwd_stamp');
+            if ($stamp === null) {
+                $request->session()->put('pwd_stamp', \App\Http\Controllers\Admin\AccountController::stamp(Auth::user()));   // session antérieure à cette fonction
+            } elseif (! hash_equals($stamp, \App\Http\Controllers\Admin\AccountController::stamp(Auth::user()))) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('admin.login')->with('status', 'Le mot de passe de ce compte a été modifié : reconnectez-vous.');
+            }
+        }
         $request->session()->put('admin_last_activity', now()->timestamp);
 
         return $next($request);

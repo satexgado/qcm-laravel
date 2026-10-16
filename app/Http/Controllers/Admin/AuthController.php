@@ -37,7 +37,9 @@ class AuthController extends Controller
             return back()->withInput($request->only('email'))->withErrors(['password' => "Trop d'essais. Réessayez dans {$min} minute(s)."]);
         }
 
-        if (! Auth::attempt($data)) {
+        // L'identifiant ne tient pas compte de la casse (comptes créés en ligne de commande ou dans l'interface).
+        $known = \App\Models\User::whereRaw('lower(email) = ?', [mb_strtolower($data['email'])])->value('email');
+        if (! Auth::attempt(['email' => $known ?? $data['email'], 'password' => $data['password']])) {
             RateLimiter::hit($key, 300);
             RateLimiter::hit($ipKey, 600);
 
@@ -47,6 +49,10 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
         $request->session()->put('admin_last_activity', now()->timestamp);
+        $user = Auth::user();
+        $request->session()->put('pwd_stamp', AccountController::stamp($user));
+        $user->forceFill(['last_login_at' => now()])->save();
+        \App\Services\Audit::log('login', $user->email);
 
         return redirect()->intended(route('admin.results'));
     }

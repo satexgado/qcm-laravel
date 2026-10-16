@@ -238,3 +238,13 @@ Quand un candidat change d'onglet ou d'application, verrouille son écran ou rec
 Après avoir validé, le candidat voit directement sur la page de résultat : sa note, ses **résultats par thème**, puis le **détail question par question** (sa réponse, la bonne réponse, l'explication, avec un filtre « Seulement mes erreurs »). Le PDF reste disponible.
 
 **Réglages › (chaque type de test) › « Après le test, le candidat voit »** : *score seulement*, *score et résultats par thème*, ou *correction complète* (par défaut). Ce réglage vaut pour la page ET pour le PDF du candidat ; le PDF et l'export du formateur restent toujours complets. Avec la correction complète, les bonnes réponses peuvent circuler entre candidats de sessions différentes : pour une évaluation à enjeu, choisissez « score seulement » ou « par thème ».
+
+---
+
+## 19. Comptes formateurs (onglet « Comptes »)
+
+- **Ajouter / supprimer un formateur**, **changer son mot de passe** (le mot de passe actuel est demandé) ou **réinitialiser celui d'un collègue** : tout se fait dans l'onglet *Comptes*, sans ligne de commande. Mot de passe : 12 caractères minimum. L'identifiant (adresse e-mail) ne tient pas compte des majuscules.
+- Après un changement ou une réinitialisation, **les autres sessions ouvertes avec ce compte sont fermées**.
+- On ne peut ni supprimer son propre compte, ni le dernier compte.
+- **Mot de passe oublié** (personne ne peut se connecter) : sur le PC serveur, `php artisan qcm:make-admin votre@email` (voir le dépannage). L'espace formateur n'étant ouvert qu'au PC serveur et l'application étant hors ligne, il n'y a pas de lien « mot de passe oublié » par e-mail.
+- Les actions sensibles sont notées dans un **journal d'audit** (qui, quoi, quand, depuis quelle adresse) ; aucun mot de passe n'y figure.
