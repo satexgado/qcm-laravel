@@ -82,6 +82,22 @@
             </div>
         </fieldset>
         <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
+            <legend class="px-1.5 text-base font-extrabold text-navy">Adresse mémorisable (nom .local)</legend>
+            <label class="flex items-start gap-3 text-[15px] font-semibold">
+                <input type="hidden" name="room_mdns" value="0">
+                <input type="checkbox" name="room_mdns" value="1" @checked(old('room_mdns', $mdnsOn)) class="mt-1 size-5 accent-brand">
+                <span>Annoncer un nom court sur le réseau (mDNS)
+                    <span class="block text-[13px] font-normal leading-snug text-muted">Les participants peuvent alors saisir <strong>{{ old('room_mdns_name', $mdnsName) }}.local</strong> (suivi du port) au lieu de l'adresse numérique. Fonctionne sur iPhone, Mac, Windows et Linux ; <strong>inégal sur Android</strong> selon la version : le QR code et l'adresse numérique restent la référence. Nécessite d'avoir lancé « Autoriser le pare-feu » une fois, puis de relancer le QCM.</span>
+                </span>
+            </label>
+            <div class="flex flex-col gap-1.5">
+                <label for="s-mdns" class="text-[13px] font-semibold">Nom court</label>
+                <div class="flex items-center gap-2"><input id="s-mdns" name="room_mdns_name" maxlength="30" pattern="[a-z0-9-]{1,30}" required value="{{ old('room_mdns_name', $mdnsName) }}" class="input-sm !w-[200px]"><span class="text-sm text-muted">.local</span></div>
+                <span class="text-[13px] text-muted">Le nom de ce PC (« {{ $hostName }}.local ») est aussi accepté par les appareils compatibles, sans réglage.</span>
+                @error('room_mdns_name')<div role="alert" class="field-err">{{ $message }}</div>@enderror
+            </div>
+        </fieldset>
+        <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
             <legend class="px-1.5 text-base font-extrabold text-navy">Réseau (page Salle)</legend>
             <div class="flex flex-col gap-1.5">
                 <label for="s-roomip" class="text-[13px] font-semibold">Adresse affichée aux participants</label>

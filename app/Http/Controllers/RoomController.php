@@ -38,7 +38,25 @@ class RoomController extends Controller
             'changed' => (bool) ($announced && $address !== $announced),
             'announced' => $announced ? NetworkInfo::url($announced, $port) : null,
             'checked_at' => now()->format('H:i:s'),
+            // Noms mémorisables (mDNS), en plus de l'adresse numérique : le nom court choisi, et le nom du PC.
+            'names' => $address ? self::friendlyNames($port) : [],
         ];
+    }
+
+    /** @return array<int, string> */
+    public static function friendlyNames(int $port): array
+    {
+        $suffix = $port === 80 ? '' : ':'.$port;
+        $names = [];
+        if (Setting::mdnsEnabled()) {
+            $names[] = 'http://'.Setting::mdnsName().'.local'.$suffix;
+        }
+        $host = strtolower((string) gethostname());
+        if ($host !== '' && preg_match('/^[a-z0-9-]{1,63}$/', $host)) {
+            $names[] = 'http://'.$host.'.local'.$suffix;
+        }
+
+        return array_values(array_unique($names));
     }
 
     public function show(Request $request)

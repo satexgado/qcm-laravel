@@ -22,7 +22,7 @@ if (Test-Path $pidFile) {
 
 # Processus orphelins (arrêt brutal, fenêtre fermée de force…) : reconnus à leur ligne de commande.
 $orph = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
-        ($_.Name -eq 'httpd.exe' -and $_.CommandLine -like '*httpd-qcm.conf*') -or ($_.Name -eq 'php.exe' -and $_.CommandLine -like '*schedule:work*' -and $_.CommandLine -like "*$($script:Project)*")
+        ($_.Name -eq 'httpd.exe' -and $_.CommandLine -like '*httpd-qcm.conf*') -or ($_.Name -eq 'php.exe' -and $_.CommandLine -like '*schedule:work*' -and $_.CommandLine -like "*$($script:Project)*") -or ($_.Name -eq 'php.exe' -and $_.CommandLine -like '*mdns-responder.php*')
     })
 foreach ($o in $orph) { Write-Host "Nettoyage d'un processus resté actif : $($o.Name) ($($o.ProcessId))" -ForegroundColor Yellow; Stop-Tree $o.ProcessId }
 foreach ($f in @($pidFile, $flag, (Join-Path $script:Runtime 'httpd.pid'))) { if (Test-Path $f) { [IO.File]::Delete($f) } }

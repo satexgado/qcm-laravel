@@ -15,6 +15,13 @@ New-NetFirewallRule -DisplayName $name -Direction Inbound -Action Allow -Protoco
     -Profile Private, Domain -Description "Permet aux appareils du réseau local d'ouvrir le QCM (serveur Apache dédié)." | Out-Null
 Write-Host "Règle créée : les appareils du réseau PRIVÉ peuvent maintenant joindre le QCM." -ForegroundColor Green
 
+# Nom mémorisable « qcm.local » (mDNS) : UDP 5353 entrant, pour le php.exe du répondeur.
+$nameMdns = 'QCM - nom qcm.local (mDNS)'
+Get-NetFirewallRule -DisplayName $nameMdns -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+New-NetFirewallRule -DisplayName $nameMdns -Direction Inbound -Action Allow -Protocol UDP -LocalPort 5353 -Program $wamp.PhpExe `
+    -Profile Private, Domain -Description "Permet aux appareils du réseau local de trouver le QCM par son nom (qcm.local)." | Out-Null
+Write-Host "Règle créée : le nom « qcm.local » peut être résolu par les appareils du réseau PRIVÉ." -ForegroundColor Green
+
 $lan = Get-LanIPv4
 if ($lan) {
     $cat = Get-NetworkCategory $lan.Interface

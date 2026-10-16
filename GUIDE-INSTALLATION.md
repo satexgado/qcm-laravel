@@ -269,3 +269,15 @@ Pendant une session, l'onglet **En direct** (actualisé toutes les 5 secondes) m
 
 - **État de connexion** : un appareil est « en ligne » s'il a donné signe de vie depuis moins de 35 s, « instable » entre 35 et 90 s, « déconnecté » au-delà. Un candidat dont l'écran est verrouillé ou qui est sur une autre application n'envoie plus de signal : il apparaît instable puis déconnecté (cela ne veut pas dire que ses réponses sont perdues : elles sont gardées sur son appareil et renvoyées à son retour).
 - Le tableau de bord ne charge pas le serveur : le signal de vie est gardé dans un petit cache, sans écriture dans la base de données.
+
+---
+
+## 22. Adresse mémorisable : « qcm.local »
+
+En plus de l'adresse numérique et du QR code, le QCM annonce un **nom court** sur le réseau (protocole mDNS, aussi appelé Bonjour). Les participants peuvent alors taper **qcm.local:8080** (ou le nom du PC, par exemple *MON-PC.local:8080*) dans leur navigateur. La page **Salle** et la fiche A4 affichent ces noms sous l'adresse numérique.
+
+- **Qui peut s'en servir** : iPhone, iPad, Mac, Windows 10/11, Linux : oui. **Android : inégal** selon la version et le navigateur (certains téléphones ne résolvent pas les noms en .local). Le **QR code et l'adresse numérique restent la référence** ; le nom court est un confort pour la saisie à la main.
+- **Mise en place (une seule fois)** : relancer **« Autoriser le pare-feu.bat »** (il ajoute l'autorisation du port UDP 5353), puis relancer le QCM. Le démarrage affiche « Nom mémorisable actif ».
+- **Réglages › Adresse mémorisable** : activer/désactiver et choisir le nom court (lettres minuscules, chiffres, tirets). Le changement est pris en compte en moins de 10 secondes.
+- **Sans « :8080 »** : le QCM prend le port 80 s'il est libre. WAMP l'occupe en général : arrêtez le service WAMP pendant les sessions, ou demandez à un technicien une redirection de port (`netsh interface portproxy add v4tov4 listenport=80 connectport=8080 listenaddress=0.0.0.0`, en administrateur, une fois).
+- **Dépannage** : *Diagnostic reseau.bat* (étape 5b) vérifie la règle de pare-feu, le répondeur et que ce PC résout bien le nom. Si un autre appareil du réseau porte déjà le même nom, choisissez un autre nom court. Journal : `storage\logs\mdns.log`.

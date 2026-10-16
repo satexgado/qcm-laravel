@@ -23,6 +23,9 @@
         <div class="flex flex-col items-center gap-4 text-center">
             <div class="text-lg font-semibold uppercase tracking-widest text-[#c9d6ee] print:text-gray-600">Pour participer, ouvrez dans votre navigateur :</div>
             <div class="break-all font-extrabold leading-none tracking-tight text-[clamp(2.2rem,7vw,6rem)] print:text-[56pt]" x-text="host">{{ preg_replace('#^https?://#', '', (string) $state['url']) }}</div>
+            @if (! empty($state['names']))
+                <div class="max-w-3xl text-lg font-semibold text-[#c9d6ee] print:text-[13pt] print:text-gray-700">Ou, sur iPhone, Mac et PC : @foreach ($state['names'] as $n)<strong class="break-all text-white print:text-black">{{ preg_replace('#^https?://#', '', $n) }}</strong>@unless ($loop->last) · @endunless @endforeach</div>
+            @endif
             <div x-show="wifi" x-cloak class="mt-2 rounded-full bg-white/10 px-6 py-3 text-2xl font-bold print:border print:border-black print:bg-white">
                 📶 Réseau Wi-Fi : <span x-text="wifi">{{ $state['wifi'] }}</span>
             </div>

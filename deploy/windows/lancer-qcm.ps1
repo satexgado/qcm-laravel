@@ -29,7 +29,7 @@ $mainPidFile = Join-Path $script:Runtime 'lanceur.pid'
 New-Item -ItemType Directory -Force -Path $script:Runtime, $script:Logs | Out-Null
 
 # État partagé (global : le gestionnaire de fermeture de la fenêtre s'exécute dans un autre contexte)
-$global:QcmState = @{ Apache = $null; Scheduler = $null; Wamp = $null; Cleaned = $false; Started = $false; LastUrl = ''; AlertedUrl = ''; Restarts = @() }
+$global:QcmState = @{ Apache = $null; Scheduler = $null; Mdns = $null; Wamp = $null; Cleaned = $false; Started = $false; LastUrl = ''; AlertedUrl = ''; Restarts = @() }
 
 function global:Invoke-QcmCleanup {
     $s = $global:QcmState
@@ -44,6 +44,7 @@ function global:Invoke-QcmCleanup {
             try { Write-Host '  Sauvegarde finale...'; $o = (Invoke-QcmArtisan $s.Wamp @('qcm:backup', '--reason=arret')).Trim(); Write-Host "  $o" } catch { Write-Host '  (sauvegarde finale impossible)' -ForegroundColor Yellow }
         }
         if ($s.Scheduler) { Stop-Tree $s.Scheduler.Id }
+        if ($s.Mdns) { Stop-Tree $s.Mdns.Id }
         if ($s.Apache) { Stop-Tree $s.Apache.Id }
         if ($s.Wamp) { try { Invoke-QcmArtisan $s.Wamp @('optimize:clear') | Out-Null } catch {} }   # retire les caches (sinon php artisan test viserait la vraie base)
         try { Set-KeepAwake $false } catch {}
@@ -153,6 +154,10 @@ try {
 
     $global:QcmState.Scheduler = Start-Background $wamp.PhpExe @('-c', "`"$(Join-Path $script:Runtime 'php.ini')`"", "`"$(Join-Path $script:Project 'artisan')`"", 'schedule:work') 'planificateur'
     Write-Ok 'Planificateur démarré (sauvegarde toutes les 10 min, clôture des tests abandonnés)'
+    # Adresse mémorisable « qcm.local » (mDNS). Facultatif : une panne du répondeur ne gêne jamais le QCM.
+    $global:QcmState.Mdns = Start-Background $wamp.PhpExe @('-c', "`"$(Join-Path $script:Runtime 'php.ini')`"", "`"$(Join-Path $PSScriptRoot 'mdns-responder.php')`"") 'mdns'
+    Start-Sleep -Milliseconds 800
+    if (Test-Alive $global:QcmState.Mdns.Id) { Write-Ok 'Nom mémorisable actif (voir Réglages › Adresse mémorisable ; l''adresse numérique reste la référence)' } else { Write-Warn 'Le nom mémorisable (mDNS) n''a pas démarré : voir storage\logs\mdns.log. Le QCM fonctionne normalement avec son adresse numérique.' }
     $global:QcmState.Started = $true
     Set-Content -Path $mainPidFile -Value $PID
     try { Set-KeepAwake $true; Write-Ok "Mise en veille bloquée tant que cette fenêtre reste ouverte" } catch { Write-Warn "Impossible de bloquer la mise en veille : désactivez-la dans les paramètres d'alimentation de Windows." }
@@ -202,6 +207,10 @@ try {
         if (-not (Test-Alive $global:QcmState.Scheduler.Id)) {
             Write-Warn "$(Get-Date -Format 'HH:mm:ss')  Le planificateur s'est arrêté : redémarrage."
             $global:QcmState.Scheduler = Start-Background $wamp.PhpExe @('-c', "`"$(Join-Path $script:Runtime 'php.ini')`"", "`"$(Join-Path $script:Project 'artisan')`"", 'schedule:work') 'planificateur'
+        }
+
+        if ($global:QcmState.Mdns -and -not (Test-Alive $global:QcmState.Mdns.Id) -and ($tick % 30 -eq 0)) {   # relance discrète (sans bruit) toutes les minutes
+            $global:QcmState.Mdns = Start-Background $wamp.PhpExe @('-c', "`"$(Join-Path $script:Runtime 'php.ini')`"", "`"$(Join-Path $PSScriptRoot 'mdns-responder.php')`"") 'mdns'
         }
 
         # Toutes les 30 s : l'adresse du PC a-t-elle changé ? (Wi-Fi reconnecté, nouveau bail DHCP…)

@@ -56,6 +56,15 @@ if ($best -and $running) {
     try { $p = Invoke-WebRequest "http://$($best.Ip):$Port/ping" -UseBasicParsing -TimeoutSec 8; if ($p.Content -match 'QCM OK') { Write-Ok "http://$($best.Ip):$Port répond." } } catch { Write-Ko "http://$($best.Ip):$Port ne répond pas depuis ce PC."; $bad++ }
 }
 
+Write-Step '5b. Nom mémorisable (qcm.local)'
+$mdnsProc = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'php.exe' -and $_.CommandLine -like '*mdns-responder.php*' })
+if (Get-NetFirewallRule -DisplayName 'QCM - nom qcm.local (mDNS)' -ErrorAction SilentlyContinue) { Write-Ok 'Règle de pare-feu du nom mémorisable présente (UDP 5353).' } else { Write-Warn 'Pas de règle pour le nom qcm.local : relancez UNE FOIS « Autoriser le pare-feu.bat » (facultatif : l''adresse numérique et le QR code fonctionnent sans).' }
+if ($mdnsProc.Count) {
+    Write-Ok 'Le répondeur du nom mémorisable tourne.'
+    $pg = (ping -n 1 -w 2500 qcm.local 2>$null) -join ' '
+    if ($pg -match '\d+\.\d+\.\d+\.\d+') { Write-Ok "Ce PC résout bien « qcm.local » ($($Matches[0]))." } else { Write-Warn 'Ce PC ne résout pas « qcm.local » (nom désactivé dans Réglages, ou nom modifié ?). Les autres appareils peuvent différer.' }
+} elseif ($running) { Write-Warn 'Le répondeur du nom mémorisable ne tourne pas (désactivé dans Réglages ou erreur : voir storage\logs\mdns.log). Sans gravité.' }
+
 Write-Step '6. Sauvegardes et journaux'
 $backups = @(Get-ChildItem (Join-Path $script:Project 'storage\app\backups') -Filter 'qcm-*.zip' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
 if ($backups.Count) { $age = [int]((Get-Date) - $backups[0].LastWriteTime).TotalMinutes; if ($running -and $age -gt 30) { Write-Warn "Dernière sauvegarde il y a $age min." } else { Write-Ok "Dernière sauvegarde : il y a $age min ($($backups.Count) fichier(s))." } } else { Write-Warn 'Aucune sauvegarde pour l''instant.' }

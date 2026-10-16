@@ -46,6 +46,20 @@ class Setting extends Model
         return (string) static::get('admin.local_only', '1') !== '0';
     }
 
+    /** Nom « .local » mémorisable annoncé sur le réseau (mDNS) : activé par défaut. */
+    public static function mdnsEnabled(): bool
+    {
+        return (string) static::get('room.mdns', '1') !== '0';
+    }
+
+    /** Nom court mDNS (« qcm » → qcm.local) : lettres minuscules, chiffres et tirets. */
+    public static function mdnsName(): string
+    {
+        $n = strtolower((string) static::get('room.mdns_name', 'qcm'));
+
+        return preg_match('/^[a-z0-9-]{1,30}$/', $n) ? $n : 'qcm';
+    }
+
     /** Départs verrouillés par le formateur : aucun NOUVEAU test ne peut démarrer (les tests en cours continuent). */
     public static function startsLocked(): bool
     {
