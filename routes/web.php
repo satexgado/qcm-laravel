@@ -64,6 +64,19 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::get('stats', [Admin\StatsController::class, 'index'])->name('stats');
 
         Route::get('bank', [Admin\BankController::class, 'index'])->name('bank');
+        // Édition, export et import Excel de la banque (les routes fixes AVANT « bank/{question} »)
+        Route::get('bank/create', [Admin\QuestionController::class, 'create'])->name('bank.create');
+        Route::post('bank', [Admin\QuestionController::class, 'store'])->name('bank.store');
+        Route::get('bank/export.xlsx', [Admin\QuestionController::class, 'export'])->name('bank.export');
+        Route::get('bank/import', [Admin\QuestionController::class, 'importForm'])->name('bank.import');
+        Route::post('bank/import', [Admin\QuestionController::class, 'importUpload'])->name('bank.import.upload');
+        Route::get('bank/import/{token}', [Admin\QuestionController::class, 'importPreview'])->name('bank.import.preview')->where('token', '[a-f0-9]{40}');
+        Route::post('bank/import/{token}/settings', [Admin\QuestionController::class, 'importSettings'])->name('bank.import.settings')->where('token', '[a-f0-9]{40}');
+        Route::post('bank/import/{token}/rows/{n}', [Admin\QuestionController::class, 'importRow'])->name('bank.import.row')->where('token', '[a-f0-9]{40}')->whereNumber('n');
+        Route::post('bank/import/{token}/apply', [Admin\QuestionController::class, 'importApply'])->name('bank.import.apply')->where('token', '[a-f0-9]{40}');
+        Route::get('bank/{question}/edit', [Admin\QuestionController::class, 'edit'])->name('bank.edit');
+        Route::put('bank/{question}', [Admin\QuestionController::class, 'update'])->name('bank.update');
+        Route::delete('bank/{question}', [Admin\QuestionController::class, 'destroy'])->name('bank.destroy');
         Route::post('bank/bulk', [Admin\BankController::class, 'bulk'])->name('bank.bulk');
         Route::post('bank/{question}/toggle', [Admin\BankController::class, 'toggle'])->name('bank.toggle');
 

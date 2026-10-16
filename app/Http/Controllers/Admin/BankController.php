@@ -40,6 +40,12 @@ class BankController extends Controller
         return $q;
     }
 
+    /** Identifiants des questions correspondant aux filtres (pour l'export Excel des questions affichées). @return array<int> */
+    public function filteredIds(array $f): array
+    {
+        return $this->filtered($f)->pluck('id')->all();
+    }
+
     public function index(Request $request)
     {
         $f = $request->validate($this->filterRules());

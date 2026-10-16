@@ -8,6 +8,16 @@
 @endphp
 
 <div x-data="adminPage({ visibleIds: @js($questions->pluck('id')->all()) })" class="flex flex-col gap-4">
+    @if (Route::has('admin.bank.create'))
+        <div class="panel flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('admin.bank.create') }}" class="btn-primary min-h-[46px] no-underline">+ Nouvelle question</a>
+            <a href="{{ route('admin.bank.import') }}" class="btn min-h-[46px] border-[1.5px] border-brand bg-white text-brand no-underline">Importer (Excel)</a>
+            <a href="{{ route('admin.bank.export') }}" class="btn min-h-[46px] border-[1.5px] border-brand bg-white text-brand no-underline">Exporter la banque (Excel)</a>
+            @if (collect($filters)->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty())
+                <a href="{{ route('admin.bank.export', $filters + ['scope' => 'filtered']) }}" class="btn min-h-[46px] border-[1.5px] border-[#c5cfdf] bg-white text-sm text-brand no-underline">Exporter les {{ $matching }} affichées</a>
+            @endif
+        </div>
+    @endif
     <form method="GET" action="{{ route('admin.bank') }}" class="panel flex flex-wrap items-end gap-3">
         <div class="flex flex-[2_1_240px] flex-col gap-1.5">
             <label for="b-search" class="text-[13px] font-bold text-[#334155]">Rechercher</label>
@@ -134,9 +144,12 @@
                         <span class="text-[13px] text-muted">{{ $q->theme->name }}</span>
                         @unless ($q->is_active)<span class="rounded-md bg-bad-soft px-2 py-0.5 text-xs font-bold text-bad-ink">Désactivée</span>@endunless
                     </div>
-                    <form method="POST" action="{{ route('admin.bank.toggle', $q) }}">@csrf
-                        <button class="btn min-h-[38px] rounded-lg border-[1.5px] border-brand bg-white px-3 text-[13px] text-brand">{{ $q->is_active ? 'Désactiver' : 'Réactiver' }}</button>
-                    </form>
+                    <div class="flex flex-wrap gap-1.5">
+                        @if (Route::has('admin.bank.edit'))<a href="{{ route('admin.bank.edit', $q) }}" class="btn min-h-[38px] rounded-lg border-[1.5px] border-brand bg-brand px-3 text-[13px] text-white no-underline">Modifier</a>@endif
+                        <form method="POST" action="{{ route('admin.bank.toggle', $q) }}">@csrf
+                            <button class="btn min-h-[38px] rounded-lg border-[1.5px] border-brand bg-white px-3 text-[13px] text-brand">{{ $q->is_active ? 'Désactiver' : 'Réactiver' }}</button>
+                        </form>
+                    </div>
                 </div>
                 <div class="text-base font-semibold leading-snug">{{ $q->text }}</div>
                 <ul class="flex list-none flex-col gap-1">

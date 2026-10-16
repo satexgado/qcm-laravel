@@ -1,11 +1,13 @@
 import Alpine from 'alpinejs';
 import quiz from './quiz';
 import admin from './admin';
+import questionFields from './questionFields';
 
 window.Alpine = Alpine;
 
 Alpine.data('quiz', quiz);
 Alpine.data('adminPage', admin);
+Alpine.data('questionFields', questionFields);
 
 // Accueil : retrouve un test en cours mémorisé sur cet appareil (même si le cookie de session a disparu).
 Alpine.data('resumeLocal', (serverKnows = false) => ({

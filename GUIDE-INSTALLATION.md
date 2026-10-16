@@ -214,3 +214,9 @@ Les journaux techniques sont dans `storage\logs` (`laravel.log`, `apache-error.l
 - Dans le détail d'une tentative, une question à moitié juste porte le badge **« Partiel · 0,5 pt »** ; l'export Excel a une colonne « Points ».
 - **Recalculer d'anciennes tentatives** (après un changement de règle, ou après avoir restauré une ancienne sauvegarde) : arrêter le QCM, puis `php artisan qcm:rescore` (simulation : affiche avant/après sans rien écrire), puis `php artisan qcm:rescore --apply`.
 
+
+---
+
+## 16. Modifier la banque de questions
+
+Onglet **Banque de questions** : modifier une question, ajouter une question, **exporter** toute la banque en Excel, ou **importer** un fichier Excel corrigé (avec un aperçu que vous pouvez corriger avant d'enregistrer ; une sauvegarde est faite automatiquement). Détails et règles : `docs/BANQUE-DE-QUESTIONS.md`.

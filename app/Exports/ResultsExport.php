@@ -8,10 +8,7 @@ use App\Services\Scorer;
 use App\Services\TypeFilter;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\Export;
-use Maatwebsite\Excel\Concerns\FromArray;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
-use Maatwebsite\Excel\Concerns\WithTitle;
 
 class ResultsExport implements Export, WithMultipleSheets
 {
@@ -67,21 +64,3 @@ class ResultsExport implements Export, WithMultipleSheets
         return [new ArraySheet('Résultats', $r1), new ArraySheet('Détail', $r2), new ArraySheet('Statistiques par question', $r3)];
     }
 }
-
-class ArraySheet implements FromArray, ShouldAutoSize, WithTitle
-{
-    public function __construct(private string $title, private array $rows)
-    {
-    }
-
-    public function array(): array
-    {
-        return $this->rows;
-    }
-
-    public function title(): string
-    {
-        return $this->title;
-    }
-}
-
