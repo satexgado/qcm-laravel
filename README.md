@@ -63,6 +63,12 @@ Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'a
   </tr>
 </table>
 
+### Version portable (Windows)
+
+**Un double-clic sur « Lancer le QCM.bat »** : le lanceur vérifie l'installation, démarre Apache et PHP fournis dans le dossier, puis affiche l'adresse et le QR code à donner aux participants. [Télécharger](https://github.com/satexgado/qcm-laravel/releases/latest/download/QCM-portable.zip)
+
+<p align="center"><img src="docs/screenshots/portable-lanceur.png" alt="Fenêtre du lanceur de la version portable : vérifications, adresse et QR code" width="560"></p>
+
 ---
 
 ## Fonctionnalités
