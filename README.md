@@ -8,13 +8,19 @@
 ![Alpine.js](https://img.shields.io/badge/Alpine.js-3-8BC0D0?logo=alpinedotjs&logoColor=white)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Hors ligne](https://img.shields.io/badge/réseau-local_uniquement-2ea44f)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'affiche (adresse + QR code), et les participants scannent pour commencer. Les réponses sont enregistrées sur le PC serveur, le score est calculé côté serveur, et les résultats se consultent, s'exportent (Excel) et s'impriment (PDF) depuis l'espace formateur.
+
+<p align="center">
+  <img src="docs/screenshots/salle.png" alt="Page Salle projetée : adresse, QR code et consignes pour rejoindre le QCM" width="860">
+</p>
 
 ---
 
 ## Sommaire
 
+- [Captures d'écran](#captures-décran)
 - [Fonctionnalités](#fonctionnalités)
 - [Démarrage rapide (salle de formation)](#démarrage-rapide-salle-de-formation)
 - [Installation développeur](#installation-développeur)
@@ -25,6 +31,36 @@ Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'a
 - [Tests](#tests)
 - [Déploiement sur un serveur PHP classique](#déploiement-sur-un-serveur-php-classique)
 - [Documentation](#documentation)
+- [Licence](#licence)
+
+---
+
+## Captures d'écran
+
+*Données de démonstration : candidats fictifs.*
+
+### Côté candidat (téléphone)
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/candidat-accueil.png" alt="Accueil : saisie du code personnel ou entraînement libre" width="260"><br><sub>Accueil : code personnel ou entraînement</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/candidat-question.png" alt="Question avec chrono, progression et état de sauvegarde" width="260"><br><sub>Question : chrono serveur, sauvegarde automatique</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/candidat-resultat.png" alt="Résultat : score, admission et réussite par thème" width="260"><br><sub>Résultat détaillé par thème</sub></td>
+  </tr>
+</table>
+
+### Côté formateur
+
+**Tableau de bord en direct** : connexion, progression et sorties de page de chaque candidat, actualisé toutes les 5 secondes.
+
+<img src="docs/screenshots/formateur-en-direct.png" alt="Tableau de bord en direct de la session" width="100%">
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/formateur-resultats.png" alt="Liste des résultats avec filtres et actions de session"><br><sub>Résultats, filtres et outils de session</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/formateur-detail.png" alt="Détail d'une tentative avec le journal des sorties de page"><br><sub>Détail d'une tentative et sorties de page</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -193,3 +229,9 @@ Extensions PHP : `pdo_sqlite`, `sqlite3`, `mbstring`, `xml`, `dom`, `zip`, `gd`,
 | [docs/RAPPORT-CHARGE.md](docs/RAPPORT-CHARGE.md) | Méthode et résultats des tests de charge. |
 
 > Une fois la banque modifiée dans l'application, **la base fait foi** : ne relancez plus `QuestionsSeeder`, il écraserait vos modifications.
+
+---
+
+## Licence
+
+Distribué sous licence [MIT](LICENSE).
