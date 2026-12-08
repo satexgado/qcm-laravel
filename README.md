@@ -50,6 +50,18 @@ Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'a
   </tr>
 </table>
 
+### Côté candidat (ordinateur)
+
+<img src="docs/screenshots/pc-evaluation.png" alt="Évaluation sur ordinateur : question à choix multiples, chrono et récapitulatif des réponses" width="100%">
+<p align="center"><sub>Évaluation : question, chrono serveur et récapitulatif cliquable des 30 questions</sub></p>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/pc-entrainement.png" alt="Entraînement rapide sur ordinateur, sans code ni inscription"><br><sub>Entraînement libre, sans code</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/pc-resultat.png" alt="Résultat sur ordinateur : score, admission et réussite par thème"><br><sub>Résultat et réussite par thème</sub></td>
+  </tr>
+</table>
+
 ### Côté formateur
 
 **Tableau de bord en direct** : connexion, progression et sorties de page de chaque candidat, actualisé toutes les 5 secondes.
