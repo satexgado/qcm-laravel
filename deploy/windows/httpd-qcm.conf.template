@@ -63,6 +63,13 @@ DocumentRoot "{{DOCROOT}}"
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </Directory>
+# Fichiers déposés par l'application (logo) : jamais de code exécuté, même si un .php s'y trouvait.
+<Directory "{{DOCROOT}}/storage">
+    php_admin_flag engine off
+</Directory>
+<LocationMatch "(?i)^/storage/.*\.(php\d?|phtml|phar|phps)(/|$)">
+    Require all denied
+</LocationMatch>
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>

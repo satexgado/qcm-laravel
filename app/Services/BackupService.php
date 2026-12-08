@@ -62,6 +62,12 @@ class BackupService
         return (bool) preg_match('/^qcm-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-[a-z-]{1,30}\.zip$/', $name);
     }
 
+    /** Entrée de logo acceptée à la restauration : exactement le format écrit par Réglages › Logo (voir SettingsController::logo). */
+    public static function isLogoEntry(string $entry): bool
+    {
+        return (bool) preg_match('#^logos/logo-\d{1,12}\.png$#D', $entry);
+    }
+
     public function path(string $name): string
     {
         if (! self::isValidName($name)) {
@@ -481,7 +487,9 @@ class BackupService
         $entries = [];
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $n = $zip->getNameIndex($i);
-            if (str_starts_with($n, 'logos/') && ! str_contains($n, '..') && basename($n) !== '') {
+            // Uniquement les logos tels que l'application les crée (logo-<horodatage>.png) : un fichier .php glissé dans une
+            // sauvegarde piégée serait sinon écrit dans public/storage et exécuté par Apache.
+            if (self::isLogoEntry($n)) {
                 $entries[] = $n;
             }
         }

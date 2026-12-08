@@ -132,6 +132,13 @@ Les mesures faites avec 100 participants simulés montrent que **le serveur tien
 - Idéal : **brancher le PC serveur en câble** sur le routeur, pour décharger le Wi-Fi.
 - Faites un **essai avec beaucoup de téléphones** avant le jour J.
 
+**Sécurité du réseau de la session.** Le QCM fonctionne en `http://` (non chiffré) sur le réseau local : un participant qui connaît le mot de passe du Wi-Fi et dispose d'outils d'interception pourrait, en théorie, lire le trafic d'un voisin (son jeton de test) et modifier ses réponses. C'est peu probable mais, pour une évaluation à enjeu :
+
+- Utilisez un **Wi-Fi dédié à la session**, avec un mot de passe qui ne sert qu'à elle (pas le Wi-Fi de l'entreprise ou de la maison) ; changez-le entre deux promotions.
+- Si votre routeur le permet, **branchez le PC serveur en câble** et activez l'isolation **entre appareils Wi-Fi** uniquement : les téléphones joignent toujours le PC (en câble) mais plus les autres téléphones. Testez avec `http://<adresse>/ping` avant la session ; si la page ne charge plus, désactivez l'isolation.
+- Laissez activé le réglage **« Espace formateur accessible uniquement depuis le PC serveur »** (Réglages) : le mot de passe formateur ne circule alors jamais sur le Wi-Fi.
+- Les **données** (base, sauvegardes) contiennent les noms et les résultats en clair : gardez le dossier du QCM sur le disque du PC plutôt que sur une clé USB, et activez si possible le chiffrement **BitLocker** de Windows.
+
 ---
 
 ## 9. Sauvegardes — rien ne se perd

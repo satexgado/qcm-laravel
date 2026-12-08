@@ -173,7 +173,7 @@ class BackupTest extends FileDbTestCase
 
     public function test_restore_round_trip_gives_back_exactly_the_saved_state(): void
     {
-        Storage::disk('public')->put('logos/logo-A.png', 'LOGO-A');
+        Storage::disk('public')->put('logos/logo-1700000001.png', 'LOGO-A');
         Invitation::create(['code' => 'AAAAA-BBBBB', 'participant_id' => \App\Models\Participant::create(['key' => 'X|Y', 'nom' => 'X', 'prenom' => 'Y'])->id, 'type' => 'normale']);
         $a = $this->makeAttemptWithAnswers(6);
         User::factory()->create(['email' => 'admin@test.test']);
@@ -184,16 +184,16 @@ class BackupTest extends FileDbTestCase
         AttemptAnswer::query()->delete();
         Invitation::query()->delete();
         $this->makeAttemptWithAnswers(3);
-        Storage::disk('public')->delete('logos/logo-A.png');
-        Storage::disk('public')->put('logos/logo-B.png', 'LOGO-B');
+        Storage::disk('public')->delete('logos/logo-1700000001.png');
+        Storage::disk('public')->put('logos/logo-1700000002.png', 'LOGO-B');
         Setting::set('title', 'Autre titre');
         $this->assertNotSame($before, $this->snapshotTables());
 
         $r = $this->svc->restore($name);
 
         $this->assertSame($before, $this->snapshotTables(), "L'état restauré doit être identique à l'état sauvegardé.");
-        $this->assertTrue(Storage::disk('public')->exists('logos/logo-A.png'));
-        $this->assertFalse(Storage::disk('public')->exists('logos/logo-B.png'));
+        $this->assertTrue(Storage::disk('public')->exists('logos/logo-1700000001.png'));
+        $this->assertFalse(Storage::disk('public')->exists('logos/logo-1700000002.png'));
         $this->assertSame('avant-restauration', BackupService::reasonOf($r['safety']));
         $this->assertFalse(app()->isDownForMaintenance(), 'La maintenance doit être levée.');
 
@@ -204,6 +204,38 @@ class BackupTest extends FileDbTestCase
         // et l'état d'AVANT la restauration est conservé dans la sauvegarde de sécurité
         $pdo = $this->openBackupDb($r['safety']);
         $this->assertSame(2, (int) $pdo->query('select count(*) from attempts')->fetchColumn(), 'Sécurité : attente de 2 tentatives (celle sauvegardée supprimée par erreur + la nouvelle).');
+    }
+
+    public function test_restore_never_writes_anything_but_png_logos_from_a_trapped_backup(): void
+    {
+        Storage::disk('public')->put('logos/logo-1700000001.png', 'LOGO');
+        $this->makeAttemptWithAnswers(1);
+        $name = $this->svc->create('manuelle')['name'];
+
+        // Sauvegarde « piégée » : un script PHP et d'autres fichiers glissés à côté du logo (empreinte de la base inchangée).
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($this->svc->path($name)));
+        foreach (['logos/shell.php', 'logos/logo-1.php', 'logos/logo-1.php.png', 'logos/x.phtml', 'logos/../../evil.php', 'logos/sub/logo-2.png'] as $evil) {
+            $zip->addFromString($evil, '<?php echo "pwned";');
+        }
+        $zip->close();
+
+        $this->svc->restore($name);
+
+        $this->assertSame(['logos/logo-1700000001.png'], Storage::disk('public')->files('logos', true));
+        foreach (['logos/shell.php', 'logos/logo-1.php', 'logos/logo-1.php.png', 'logos/x.phtml', 'evil.php', 'logos/sub/logo-2.png'] as $f) {
+            $this->assertFalse(Storage::disk('public')->exists($f), "« {$f} » ne doit jamais être écrit.");
+        }
+    }
+
+    public function test_logo_entry_filter(): void
+    {
+        foreach (['logos/logo-1700000001.png', 'logos/logo-1.png'] as $ok) {
+            $this->assertTrue(BackupService::isLogoEntry($ok), $ok);
+        }
+        foreach (['logos/logo-1.php', 'logos/logo-1.png.php', 'logos/logo-1.php.png', 'logos/logo-A.png', 'logos/../logo-1.png', 'logos/sub/logo-1.png', "logos/logo-1.png\n", 'logos\\logo-1.png', 'logo-1.png'] as $bad) {
+            $this->assertFalse(BackupService::isLogoEntry($bad), $bad);
+        }
     }
 
     public function test_invalid_files_are_rejected_with_a_clear_message(): void
