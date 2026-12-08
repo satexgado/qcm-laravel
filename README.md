@@ -1,75 +1,195 @@
-# QCM d'évaluation JCI — Laravel 12 + SQLite
+# QCM d'évaluation en salle — Laravel 12 + SQLite
 
-Version Laravel de l'application `base/` (fichier HTML autonome). PHP **8.3** requis (le `composer.lock` est résolu pour la plateforme 8.3.0).
+> Faire passer un QCM à **100 à 200 personnes en même temps**, depuis leur téléphone ou leur ordinateur, **sans internet**, avec un seul PC Windows comme serveur.
 
-## Ce qui change par rapport à l'application d'origine
+![Laravel 12](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
+![Alpine.js](https://img.shields.io/badge/Alpine.js-3-8BC0D0?logo=alpinedotjs&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Hors ligne](https://img.shields.io/badge/réseau-local_uniquement-2ea44f)
 
-- Les données (tentatives, réglages, banque) sont dans **SQLite** côté serveur, partagées entre tous les navigateurs.
-- Le **score est calculé par le serveur** ; les bonnes réponses ne sont jamais envoyées au candidat avant la soumission ; l'échéance fait foi côté serveur.
-- **Évaluations sur convocation** : le formateur crée, dans l'onglet *Convocations*, un candidat + un type (normale / approfondie) ; un **code personnel à usage unique** (ex. `K7M2Q-9XDRT`) est généré, que le candidat saisit pour lancer son évaluation (le code identifie la personne et le type). Pour repasser, nouvelle convocation (bouton « Nouvelle convocation » depuis un résultat). Création unitaire ou par lot, annulation possible. Le compte formateur est un compte Laravel.
-- **Entraînement libre et anonyme** pour tout le monde (aucun code, aucune saisie) : 20 questions / 20 min, refaisable. **Évaluation normale** (30 / 35 min) et **approfondie** (40 / 45 min) uniquement sur convocation. Questions, durée et seuil de chaque type se règlent dans *Réglages* (défauts dans `config/qcm.php`, posés par le seeder). Les tentatives déjà démarrées gardent leurs valeurs ; l'espace formateur sépare les entraînements (« Anonyme ») des évaluations (filtre « Type de test », évaluations par défaut).
-- PDF (dompdf) et Excel (maatwebsite/excel) générés côté serveur, sans CDN.
+Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'affiche (adresse + QR code), et les participants scannent pour commencer. Les réponses sont enregistrées sur le PC serveur, le score est calculé côté serveur, et les résultats se consultent, s'exportent (Excel) et s'impriment (PDF) depuis l'espace formateur.
 
-## Installation (développement)
+---
+
+## Sommaire
+
+- [Fonctionnalités](#fonctionnalités)
+- [Démarrage rapide (salle de formation)](#démarrage-rapide-salle-de-formation)
+- [Installation développeur](#installation-développeur)
+- [Architecture](#architecture)
+- [Fiabilité et performances](#fiabilité-et-performances)
+- [Sécurité](#sécurité)
+- [Commandes utiles](#commandes-utiles)
+- [Tests](#tests)
+- [Déploiement sur un serveur PHP classique](#déploiement-sur-un-serveur-php-classique)
+- [Documentation](#documentation)
+
+---
+
+## Fonctionnalités
+
+### Côté candidat
+- **Trois types de test** : *entraînement* libre et anonyme (refaisable), *évaluation normale* et *évaluation approfondie* sur convocation. Nombre de questions, durée et seuil réglables par type.
+- **Code personnel à usage unique** (ex. `K7M2Q-9XDRT`) ou **QR code personnel** : le code identifie la personne et le type de test.
+- **Chrono basé sur l'heure du serveur**, sauvegarde automatique à chaque réponse, navigation ←/→, récapitulatif avant validation.
+- **Résistant aux coupures Wi-Fi** : les réponses sont gardées sur l'appareil et resynchronisées dès le retour du réseau, sans doublon.
+- **Résultat détaillé à l'écran** (score, réussite par thème, correction question par question selon le réglage) et **PDF** téléchargeable.
+- Interface pensée pour le téléphone : grandes zones tactiles et protections contre les appuis accidentels.
+
+### Côté formateur
+- **Convocations** unitaires ou par lot, cartes QR imprimables (planche A4), annulation, nouvelle convocation depuis un résultat.
+- **Tableau de bord en direct** : qui est connecté, qui avance, qui a quitté la page.
+- **Journal des sorties de page** : chaque passage hors de l'onglet est daté et mesuré (seuil réglable).
+- **Incidents de session** : ajouter du temps (à un candidat ou à tous), rouvrir un test validé par erreur, terminer tous les tests, verrouiller les nouveaux départs.
+- **Résultats** filtrables et triables, détail par tentative, **export Excel**, **PDF**, **statistiques**.
+- **Banque de questions** : édition dans l'interface, **import / export Excel** avec aperçu modifiable avant enregistrement.
+- **Notation partielle** pour les choix multiples (voir [Comment le score est calculé](GUIDE-INSTALLATION.md#15-comment-le-score-est-calculé)).
+- **Comptes formateurs**, **journal d'audit** des actions sensibles, correction du nom d'un candidat.
+- **Sauvegardes** automatiques (démarrage, arrêt, avant import) et restauration en un clic.
+
+### Côté salle
+- Lanceur Windows **à double-cliquer** (Apache de WAMP + PHP 8.4), page **Salle** avec adresse et QR code à projeter.
+- **Adresse mémorisable** `http://qcm.local:8080` grâce à un petit répondeur mDNS intégré (en plus de l'adresse IP).
+- Scripts de **diagnostic réseau** et d'**autorisation du pare-feu**.
+
+---
+
+## Démarrage rapide (salle de formation)
+
+Prérequis : un PC **Windows 10/11** avec **WAMP** et **PHP 8.4**, et un routeur ou une borne Wi-Fi. Pas besoin d'internet le jour J.
+
+| Fichier à double-cliquer | Rôle |
+|---|---|
+| `Autoriser le pare-feu.bat` | Une seule fois (administrateur) : ouvre le port du QCM et le mDNS. |
+| `Lancer le QCM.bat` | Démarre le serveur et ouvre la page **Salle** à projeter. |
+| `Diagnostic reseau.bat` | Vérifie le réseau, le pare-feu, l'antivirus et `qcm.local`. |
+| `Arreter le QCM.bat` | Arrête proprement (avec sauvegarde). |
+
+Le guide pas à pas, écrit pour un formateur non technicien, est ici : **[GUIDE-INSTALLATION.md](GUIDE-INSTALLATION.md)** (installation, déroulé d'une session, Wi-Fi pour 100 personnes, sauvegardes, dépannage).
+
+---
+
+## Installation développeur
 
 ```bash
+git clone https://github.com/satexgado/qcm-laravel.git
+cd qcm-laravel
 composer install
 cp .env.example .env && php artisan key:generate
-touch database/database.sqlite            # Windows : type nul > database\database.sqlite
-php artisan migrate --seed                # schéma + banque de 417 questions + réglages par défaut
+touch database/database.sqlite          # Windows : type nul > database\database.sqlite
+php artisan migrate --seed              # schéma + banque de questions + réglages par défaut
 php artisan storage:link
-php artisan qcm:make-admin formateur@exemple.org   # demande le mot de passe (12 car. min.)
-npm install && npm run build              # le build (public/build) est versionné
+php artisan qcm:make-admin formateur@exemple.org   # mot de passe demandé (12 caractères min.)
+npm install && npm run build            # le build (public/build) est versionné
 php artisan serve
 ```
 
-Tests : `composer test` (SQLite en mémoire, ne touche jamais `database.sqlite`).
+- Candidat : `http://127.0.0.1:8000` · Espace formateur : `http://127.0.0.1:8000/admin`
+- Par défaut, l'espace formateur n'est accessible que depuis le PC serveur lui-même (option dans *Réglages*).
 
-## Déploiement (serveur PHP 8.3)
+> **PHP 8.4 est requis pour le serveur de salle.** Sous PHP 8.3, Laravel ignore le mode de transaction SQLite `IMMEDIATE` et les écritures simultanées peuvent échouer (« database is locked »). Le `composer.lock` reste résolu pour PHP 8.3 afin de pouvoir développer sur l'une ou l'autre version.
 
-Extensions PHP : `pdo_sqlite`, `sqlite3`, `mbstring`, `xml`, `dom`, `zip`, `gd`, `fileinfo`, `openssl`, `ctype`, `tokenizer`.
-
-1. Déposer le projet **hors** du dossier web ; le *document root* doit pointer sur `public/`.
-2. `composer install --no-dev -o` (sinon livrer `vendor/` précompilé si pas d'accès SSH).
-3. `.env` de production : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `php artisan key:generate`, `SESSION_SECURE_COOKIE=true` (HTTPS).
-4. `touch database/database.sqlite && php artisan migrate --force --seed && php artisan storage:link`
-5. `php artisan qcm:make-admin <email>`
-6. `php artisan config:cache && php artisan route:cache && php artisan view:cache`
-7. Droits d'écriture pour l'utilisateur web sur `storage/`, `bootstrap/cache/` **et le dossier `database/`** (SQLite crée des fichiers `-wal`/`-shm` à côté de la base).
-8. Cron (clôture automatique des tentatives abandonnées) : `* * * * * cd /chemin/projet && php artisan schedule:run >> /dev/null 2>&1`
-9. Sauvegarde : copier `database/database.sqlite` (idéalement via `sqlite3 database.sqlite ".backup sauvegarde.sqlite"`) et `storage/app/public/` (logo).
-
-Mises à jour de la banque : à partir d'un `questions.js` révisé, `node database/seeders/data/convert-questions.mjs <questions.js>` régénère `database/seeders/data/questions.json` (et refuse d'écrire si un contrôle d'intégrité échoue) ; relire le `git diff`, **arrêter le QCM**, faire une sauvegarde (`php artisan qcm:backup`), puis `php artisan db:seed --class=QuestionsSeeder --force` (`--force` est obligatoire en production, sinon la commande attend une confirmation) — l'import est idempotent, ne supprime aucune option (donc aucune réponse déjà donnée) et conserve l'état actif/inactif des questions.
+---
 
 ## Architecture
 
-- `app/Services/` : `QuestionPicker` (tirage de 20 questions en alternant les thèmes), `AttemptService` (démarrage, réponses, soumission/notation), `Scorer`, `NameNormalizer`, `AttemptReport`, `ResultPdf`.
-- `app/Http/Controllers/` : parcours candidat (`ParticipantController`, `AttemptController`) et `Admin/*` (résultats, stats, banque, réglages, export).
-- `resources/js/quiz.js` : composant Alpine du QCM (chrono basé sur l'heure serveur, autosauvegarde, récap, raccourcis ←/→).
-- Sécurité : limitation des essais de code personnel (8 erreurs / 5 min / IP) et des démarrages d'entraînement (30 / 10 min / IP) et de la connexion formateur (5 / 5 min), tentative accessible uniquement depuis la session qui l'a démarrée (jeton ULID), en-têtes de sécurité, `no-store` sur les pages de tentative/admin, neutralisation des formules Excel.
-
-## Réseau local (salle de formation, sans internet)
-
-Profil de configuration : `.env.example` (sessions/cache en fichiers, `APP_DEBUG=false`, transactions SQLite `IMMEDIATE`).
-**PHP ≥ 8.4 obligatoire pour le serveur de salle** : sous PHP 8.3, Laravel ignore `transaction_mode` et les écritures simultanées échouent avec « database is locked » (voir `docs/charge-phase1.md`).
-
-Test de charge (sur un serveur réellement démarré, hors session réelle) :
-
-```bash
-php artisan qcm:loadtest --url=http://192.168.1.8:8080 --users=100 --scenario=all
+```
+Téléphones / PC des participants ──Wi-Fi──► Routeur ◄── PC serveur Windows
+                                                         ├─ Apache (WAMP) + PHP 8.4
+                                                         ├─ Laravel 12 ── SQLite (WAL)
+                                                         └─ Répondeur mDNS « qcm.local »
 ```
 
-Scénarios : `steady` (régime établi), `start-burst` (100 démarrages en 5 s), `submit-burst` (100 validations en 3 s). Le rapport est enregistré dans `storage/app/loadtest/`.
-Serveur de test Windows (Apache de WAMP) : `deploy/windows/demarrer-test.ps1 -Optimize` (la config en cache est retirée à l'arrêt, `-Stop`, car elle fausserait les tests).
+| Dossier | Contenu |
+|---|---|
+| `app/Services/` | Logique métier : `AttemptService` (démarrage, réponses, soumission), `Scorer`, `QuestionPicker` (tirage équilibré par thème), `AttemptAdmin` (temps ajouté, réouverture), `LiveBoard`, `AttemptEventSummary`, `ResultPdf`, `BackupService`, `Mdns`, `Audit`… |
+| `app/Http/Controllers/` | Parcours candidat (`ParticipantController`, `AttemptController`) et espace formateur (`Admin/*`). |
+| `resources/js/` | `quiz.js` (composant Alpine du QCM), `events.js` (détection des sorties de page), logique de resynchronisation hors ligne. |
+| `deploy/windows/` | Lanceur PowerShell, modèles de configuration Apache/PHP, répondeur mDNS, diagnostic. |
+| `database/seeders/data/` | Banque de questions initiale (JSON). |
 
-### Lancement en salle (Windows) et documentation
+**Choix techniques**
+- **SQLite en mode WAL** avec `busy_timeout` et transactions `IMMEDIATE` : un seul fichier, aucune base à installer, et 200 écritures simultanées tiennent sans verrou.
+- **Synchronisation idempotente** (`PUT /attempt/{token}/sync`) : le client peut renvoyer la même réponse autant de fois que nécessaire (coupure, rechargement), le serveur ne compte qu'une fois.
+- **Aucune dépendance en ligne** : polices, scripts et styles sont compilés et servis localement ; PDF (dompdf) et Excel (maatwebsite/excel) générés sur le serveur.
 
-- **Guide pas à pas** : [GUIDE-INSTALLATION.md](GUIDE-INSTALLATION.md) (installation, session, Wi-Fi, sauvegardes, dépannage).
-- Double-clic : `Lancer le QCM.bat`, `Arreter le QCM.bat`, `Diagnostic reseau.bat`, `Autoriser le pare-feu.bat` (une seule fois).
-- **Rapport de charge** (100 participants, pile réelle) : [docs/RAPPORT-CHARGE.md](docs/RAPPORT-CHARGE.md).
-- Tests : `php artisan test` (PHP) et `npm test` (resynchronisation). Arrêter le QCM avant (caches de configuration).
-- Exigence serveur : **PHP 8.4** pour la salle (le mode de transaction SQLite `IMMEDIATE` est ignoré par Laravel sous PHP 8.3).
-- **QR personnel** : bouton « QR » par convocation et planche de cartes A4 (`/admin/invitations/cartes`) ; le lien `/e/{code}` affiche une confirmation puis démarre par POST (aucun démarrage au simple scan).
-- **Notation** : choix unique / vrai-faux = 1 point ou 0 ; choix multiples = (bonnes cochées − mauvaises cochées) ÷ nombre de bonnes réponses, minimum 0 (`Scorer::points`). Score décimal (`attempts.score`), points par question dans `attempt_questions.points`. `php artisan qcm:rescore [--apply]` recalcule les tentatives terminées (simulation par défaut).
+---
 
-- **Banque de questions** : modification dans l'admin, export et import Excel avec aperçu modifiable : voir [docs/BANQUE-DE-QUESTIONS.md](docs/BANQUE-DE-QUESTIONS.md). Une fois la banque modifiée dans l'application, la base fait foi : ne relancez plus `QuestionsSeeder` (il écraserait vos modifications).
+## Fiabilité et performances
+
+Tests de charge sur la pile réelle (Apache + PHP 8.4 + SQLite), commande `qcm:loadtest` :
+
+| Participants | Scénarios | Résultat |
+|---|---|---|
+| 100 | régime établi, démarrage groupé, validation groupée | **0 erreur**, 100/100 jusqu'au résultat |
+| 200 | régime établi, démarrage groupé, validation groupée | **0 erreur**, 200/200 jusqu'au résultat |
+
+Détails, latences p50/p95/p99 et réglages du PC : [docs/RAPPORT-CHARGE.md](docs/RAPPORT-CHARGE.md).
+
+---
+
+## Sécurité
+
+- **Score calculé par le serveur** ; les bonnes réponses ne sont jamais envoyées avant la soumission ; l'échéance fait foi côté serveur.
+- Espace formateur **réservé au PC serveur** par défaut (adresse d'origine lue sans faire confiance aux en-têtes de proxy), déconnexion après inactivité, sessions invalidées au changement de mot de passe.
+- **Limitation des essais** : codes personnels, démarrages d'entraînement et connexion formateur.
+- Une tentative n'est accessible que par son **jeton** (ULID) ; un lien QR affiche une confirmation avant tout démarrage.
+- En-têtes de sécurité, `no-store` sur les pages de test et d'administration, **neutralisation des formules** dans les exports et imports Excel.
+- **Journal d'audit** (comptes, temps ajouté, réouvertures, imports, restaurations, renommages), sans aucun mot de passe stocké.
+
+---
+
+## Commandes utiles
+
+| Commande | Rôle |
+|---|---|
+| `php artisan qcm:make-admin <email>` | Crée un compte formateur. |
+| `php artisan qcm:status` | Résumé de l'installation (base, banque, compte formateur, version de PHP). |
+| `php artisan qcm:backup --reason=manuelle` | Sauvegarde de la base. |
+| `php artisan qcm:restore [fichier.zip] [--yes]` | Liste ou restaure une sauvegarde. |
+| `php artisan qcm:rescore [--apply]` | Recalcule les scores (simulation par défaut). |
+| `php artisan qcm:close-expired` | Clôture les tentatives dont le temps est écoulé (planifiée). |
+| `php artisan qcm:loadtest --url=… --users=100 --scenario=all` | Test de charge (jamais pendant une vraie session). |
+| `php artisan qcm:warm-views` | Précompile les vues Blade. |
+
+---
+
+## Tests
+
+```bash
+php artisan test   # tests PHP (SQLite en mémoire, ne touche jamais database.sqlite)
+npm test           # tests JavaScript (resynchronisation, sorties de page)
+```
+
+Arrêtez le QCM avant de lancer les tests : la configuration mise en cache par le lanceur fausserait l'isolation.
+
+---
+
+## Déploiement sur un serveur PHP classique
+
+Le projet vise d'abord la salle de formation sous Windows, mais il tourne sur tout serveur PHP 8.4.
+
+Extensions PHP : `pdo_sqlite`, `sqlite3`, `mbstring`, `xml`, `dom`, `zip`, `gd`, `fileinfo`, `openssl`, `ctype`, `tokenizer`, `sockets` (pour `qcm.local`).
+
+1. Placer le projet **hors** du dossier web ; la racine web pointe sur `public/`.
+2. `composer install --no-dev -o`
+3. `.env` : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=…`, puis `php artisan key:generate` (et `SESSION_SECURE_COOKIE=true` en HTTPS).
+4. `touch database/database.sqlite && php artisan migrate --force --seed && php artisan storage:link`
+5. `php artisan qcm:make-admin <email>`
+6. `php artisan config:cache && php artisan route:cache && php artisan view:cache`
+7. Droits d'écriture sur `storage/`, `bootstrap/cache/` **et `database/`** (SQLite y crée ses fichiers `-wal` et `-shm`).
+8. Planificateur : `* * * * * cd /chemin/projet && php artisan schedule:run >> /dev/null 2>&1`
+
+---
+
+## Documentation
+
+| Document | Pour qui |
+|---|---|
+| [GUIDE-INSTALLATION.md](GUIDE-INSTALLATION.md) | Formateur : installation, session, Wi-Fi, sauvegardes, incidents, dépannage. |
+| [docs/BANQUE-DE-QUESTIONS.md](docs/BANQUE-DE-QUESTIONS.md) | Édition de la banque, format Excel d'import/export. |
+| [docs/RAPPORT-CHARGE.md](docs/RAPPORT-CHARGE.md) | Méthode et résultats des tests de charge. |
+
+> Une fois la banque modifiée dans l'application, **la base fait foi** : ne relancez plus `QuestionsSeeder`, il écraserait vos modifications.
