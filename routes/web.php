@@ -61,6 +61,8 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::post('invitations/{invitation}/revoke', [Admin\InvitationController::class, 'revoke'])->name('invitations.revoke');
         Route::delete('invitations/{invitation}', [Admin\InvitationController::class, 'destroy'])->name('invitations.destroy');
 
+        Route::put('participants/{participant}', [Admin\ParticipantController::class, 'update'])->name('participants.update');
+
         Route::post('room/ack', [RoomController::class, 'acknowledge'])->name('room.ack');
 
         Route::get('stats', [Admin\StatsController::class, 'index'])->name('stats');

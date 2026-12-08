@@ -132,6 +132,7 @@
                                 <button class="btn btn-sm border-[1.5px] border-bad bg-white text-bad">Annuler</button>
                             </form>
                         @endif
+                        @include('admin._rename-participant', ['participant' => $i->participant])
                         @if (! $i->attempt)
                             <form method="POST" action="{{ route('admin.invitations.destroy', $i) }}" onsubmit="return confirm('Supprimer définitivement cette convocation ?')">@csrf @method('DELETE')
                                 <button class="btn btn-sm border-[1.5px] border-[#c5cfdf] bg-white text-muted">Supprimer</button>

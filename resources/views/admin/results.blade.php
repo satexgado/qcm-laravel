@@ -77,6 +77,9 @@
                 <td class="px-3 py-2">
                     <div class="flex flex-wrap gap-1.5">
                         <a href="{{ route('admin.results.show', $a) }}" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">Détail</a>
+                        @if ($a->participant)
+                            @include('admin._rename-participant', ['participant' => $a->participant])
+                        @endif
                         @if ($done)
                             <a href="{{ route('admin.results.pdf', $a) }}" class="btn btn-sm border-[1.5px] border-brand bg-white text-brand no-underline">PDF</a>
                             @if (! $a->type->isTraining() && $a->participant)

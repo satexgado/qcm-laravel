@@ -18,6 +18,7 @@ class Audit
         'password_reset' => 'Mot de passe réinitialisé', 'time_added' => 'Temps ajouté', 'attempt_reopened' => 'Test rouvert',
         'attempts_closed' => 'Tests terminés', 'starts_locked' => 'Départs verrouillés', 'starts_unlocked' => 'Départs déverrouillés',
         'bank_import' => 'Import de questions', 'backup_restored' => 'Sauvegarde restaurée', 'login' => 'Connexion',
+        'participant_renamed' => 'Candidat renommé',
     ];
 
     public static function log(string $action, ?string $subject = null, array $details = []): void

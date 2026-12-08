@@ -20,6 +20,9 @@
             <span class="badge-open">En cours</span>
         @endif
         <span class="flex-1"></span>
+        @if ($p)
+            @include('admin._rename-participant', ['participant' => $p])
+        @endif
         @if ($done)
             <a href="{{ route('admin.results.pdf', $attempt) }}" class="btn-outline">Télécharger le PDF</a>
             @if (! $attempt->type->isTraining() && $p)

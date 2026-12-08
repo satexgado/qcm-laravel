@@ -6,6 +6,7 @@ use App\Enums\TestType;
 use App\Models\Invitation;
 use App\Models\Participant;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class InvitationService
@@ -114,6 +115,30 @@ class InvitationService
         }
 
         return compact('created', 'skipped');
+    }
+
+    /**
+     * Corrige le nom / prénom d'un candidat. Convocations et tentatives pointent vers la même fiche : tout suit.
+     * Refuse si un AUTRE candidat porte déjà ce nom (pas de fusion automatique).
+     */
+    public function rename(Participant $participant, string $nom, string $prenom): Participant
+    {
+        $new = ['nom' => NameNormalizer::norm($nom), 'prenom' => NameNormalizer::titleCase($prenom), 'key' => NameNormalizer::key($nom, $prenom)];
+        $old = $participant->fullName();
+
+        DB::transaction(function () use ($participant, $new) {
+            $other = Participant::where('key', $new['key'])->where('id', '!=', $participant->id)->first();
+            if ($other) {
+                throw ValidationException::withMessages(['nom' => "Un candidat « {$other->fullName()} » existe déjà : modification refusée."]);
+            }
+            $participant->update($new);
+        });
+
+        if ($participant->fullName() !== $old) {
+            Audit::log('participant_renamed', $participant->fullName(), ['before' => $old]);
+        }
+
+        return $participant;
     }
 
     public function revoke(Invitation $invitation): void

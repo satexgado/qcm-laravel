@@ -281,3 +281,13 @@ En plus de l'adresse numérique et du QR code, le QCM annonce un **nom court** s
 - **Réglages › Adresse mémorisable** : activer/désactiver et choisir le nom court (lettres minuscules, chiffres, tirets). Le changement est pris en compte en moins de 10 secondes.
 - **Sans « :8080 »** : le QCM prend le port 80 s'il est libre. WAMP l'occupe en général : arrêtez le service WAMP pendant les sessions, ou demandez à un technicien une redirection de port (`netsh interface portproxy add v4tov4 listenport=80 connectport=8080 listenaddress=0.0.0.0`, en administrateur, une fois).
 - **Dépannage** : *Diagnostic reseau.bat* (étape 5b) vérifie la règle de pare-feu, le répondeur et que ce PC résout bien le nom. Si un autre appareil du réseau porte déjà le même nom, choisissez un autre nom court. Journal : `storage\logs\mdns.log`.
+
+
+## 23. Corriger le nom ou le prénom d'un candidat
+
+Dans **Convocations**, **Résultats** et sur la page **Détail** d'un résultat, le bouton **✎ Nom** ouvre une petite fenêtre : corrigez le nom et/ou le prénom, puis **Enregistrer**. La correction s'applique partout (convocations, résultats, PDF et exports générés ensuite, cartes QR) car toutes les données pointent vers la même fiche. Le code personnel et le score ne changent pas.
+
+- Le nom est mis en majuscules sans accents, le prénom en « Prénom Composé ».
+- Si un **autre** candidat porte déjà ce nom, la modification est refusée (aucune fusion automatique).
+- Les PDF et exports déjà téléchargés ne sont pas modifiés.
+- Chaque correction est notée dans le **Journal** (« Candidat renommé », avec l'ancien nom).
