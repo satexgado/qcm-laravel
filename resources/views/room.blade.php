@@ -19,12 +19,13 @@
         Aucun réseau détecté.<br><span class="text-lg font-semibold">Connectez le PC au Wi-Fi ou au câble de la salle : cette page se met à jour toute seule.</span>
     </div>
 
-    <div x-show="url" class="flex w-full max-w-6xl flex-col items-center gap-8 lg:flex-row lg:justify-center print:flex-col">
-        <div class="flex flex-col items-center gap-4 text-center">
+    <div x-show="url" class="flex w-full max-w-7xl flex-col items-center gap-8 lg:flex-row lg:justify-center print:flex-col">
+        {{-- @container : la taille de l'adresse suit la largeur de SA colonne (à côté du QR), pour tenir sur une ligne sans être coupée au milieu --}}
+        <div class="@container flex w-full min-w-0 flex-col items-center gap-4 text-center lg:flex-1">
             <div class="text-lg font-semibold uppercase tracking-widest text-[#c9d6ee] print:text-gray-600">Pour participer, ouvrez dans votre navigateur :</div>
-            <div class="break-all font-extrabold leading-none tracking-tight text-[clamp(2.2rem,7vw,6rem)] print:text-[56pt]" x-text="host">{{ preg_replace('#^https?://#', '', (string) $state['url']) }}</div>
+            <div class="whitespace-nowrap font-extrabold leading-none tracking-tight text-[clamp(1.4rem,8cqi,6rem)]" x-text="host">{{ preg_replace('#^https?://#', '', (string) $state['url']) }}</div>
             @if (! empty($state['names']))
-                <div class="max-w-3xl text-lg font-semibold text-[#c9d6ee] print:text-[13pt] print:text-gray-700">Ou, sur iPhone, Mac et PC : @foreach ($state['names'] as $n)<strong class="break-all text-white print:text-black">{{ preg_replace('#^https?://#', '', $n) }}</strong>@unless ($loop->last) · @endunless @endforeach</div>
+                <div class="max-w-3xl text-lg font-semibold text-[#c9d6ee] print:text-[13pt] print:text-gray-700">Ou, sur iPhone, Mac et PC : @foreach ($state['names'] as $n)<strong class="whitespace-nowrap text-white print:text-black">{{ preg_replace('#^https?://#', '', $n) }}</strong>@unless ($loop->last) · @endunless @endforeach</div>
             @endif
             <div x-show="wifi" x-cloak class="mt-2 rounded-full bg-white/10 px-6 py-3 text-2xl font-bold print:border print:border-black print:bg-white">
                 📶 Réseau Wi-Fi : <span x-text="wifi">{{ $state['wifi'] }}</span>
