@@ -9,6 +9,7 @@
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Hors ligne](https://img.shields.io/badge/réseau-local_uniquement-2ea44f)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![Télécharger](https://img.shields.io/github/v/release/satexgado/qcm-laravel?label=t%C3%A9l%C3%A9charger&color=2ea44f)](https://github.com/satexgado/qcm-laravel/releases/latest)
 
 Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'affiche (adresse + QR code), et les participants scannent pour commencer. Les réponses sont enregistrées sur le PC serveur, le score est calculé côté serveur, et les résultats se consultent, s'exportent (Excel) et s'impriment (PDF) depuis l'espace formateur.
 
@@ -96,7 +97,11 @@ Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'a
 
 Prérequis : un PC **Windows 10/11** avec **WAMP** et **PHP 8.4**, et un routeur ou une borne Wi-Fi. Pas besoin d'internet le jour J.
 
-**Version portable (recommandée)** : un dossier qui embarque Apache et PHP 8.4. Rien à installer, ni WAMP ni PHP : on copie le dossier sur n'importe quel PC Windows 64 bits et on double-clique. Les données (base, configuration, sauvegardes, logo) vivent à part dans `donnees\`, ce qui permet de remplacer l'application sans y toucher. Pour la fabriquer depuis le dépôt :
+**Version portable (recommandée)** : un dossier qui embarque Apache et PHP 8.4. Rien à installer, ni WAMP ni PHP : on copie le dossier sur n'importe quel PC Windows 64 bits et on double-clique. Les données (base, configuration, sauvegardes, logo) vivent à part dans `donnees\`, ce qui permet de remplacer l'application sans y toucher.
+
+**[⬇ Télécharger QCM-portable.zip](https://github.com/satexgado/qcm-laravel/releases/latest/download/QCM-portable.zip)** (environ 80 Mo), décompresser, puis suivre `LISEZMOI.txt`. Toutes les versions : [page des releases](https://github.com/satexgado/qcm-laravel/releases).
+
+Pour la fabriquer soi-même depuis le dépôt :
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File deploy\windows\construire-portable.ps1 -Zip
