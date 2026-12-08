@@ -74,10 +74,16 @@ try {
     # ------------------------------------------------------------------ 1. vérifications
     Write-Step "Vérification de l'installation"
     $problems = 0
-    try { $wamp = Find-Wamp $WampDir } catch { Write-Ko $_.Exception.Message; throw "WAMP est indispensable. Installez-le, ou indiquez son dossier : Lancer le QCM.bat -WampDir D:\wamp64" }
+    try { $wamp = Find-QcmRuntime $WampDir } catch { Write-Ko $_.Exception.Message; throw "Serveur introuvable : utilisez la version portable du QCM (dossier « runtime » fourni), ou installez WAMP et indiquez son dossier : Lancer le QCM.bat -WampDir D:\wamp64" }
     $global:QcmState.Wamp = $wamp
-    Write-Ok "WAMP trouvé : Apache $(Split-Path $wamp.ApacheDir -Leaf), $($wamp.PhpName)"
+    Write-Ok "Serveur : $(Get-QcmRuntimeLabel $wamp)"
+    if ($script:Portable) { Write-Ok "Données : $script:Data" }
+    if (-not (Test-QcmPhpRuns $wamp)) {
+        Write-Ko "PHP ne démarre pas sur ce PC ($($wamp.PhpExe)). Cause la plus fréquente : bibliothèques « Microsoft Visual C++ 2015-2022 (x64) » absentes. Installez-les (vc_redist.x64.exe, site de Microsoft), puis relancez."
+        $problems++
+    }
     if ($wamp.PhpName -notmatch '^php8\.[4-9]') { Write-Warn "PHP 8.4 ou plus est recommandé (vous avez $($wamp.PhpName)) : avec une version plus ancienne, les enregistrements simultanés de 100 participants peuvent échouer. Activez PHP 8.4 dans WAMP." }
+    if (Test-QcmRemovableDrive) { Write-Warn "Le QCM tourne depuis une clé USB ou un disque amovible : c'est possible pour un essai, mais lent et risqué pour la base pendant une vraie session. Copiez plutôt tout le dossier du QCM sur le disque du PC (Documents, Bureau...)." }
     $missing = Get-MissingPhpExtensions $wamp
     if ($missing.Count) { Write-Ko "Extensions PHP manquantes dans $($wamp.PhpName) : $($missing -join ', ')"; $problems++ } else { Write-Ok 'Extensions PHP nécessaires présentes' }
     if (-not (Test-Path (Join-Path $script:Project 'vendor\autoload.php'))) { Write-Ko "Dossier « vendor » absent : exécutez « composer install --no-dev » (une fois, avec internet)."; $problems++ } else { Write-Ok "Bibliothèques de l'application présentes" }
@@ -96,14 +102,14 @@ try {
     if ($check -notmatch 'Syntax OK') { throw "Configuration du serveur invalide :`n$check" }
     Write-Ok 'Configuration du serveur générée et vérifiée'
 
-    $envFile = Join-Path $script:Project '.env'
+    $envFile = $script:EnvFile
     if (-not (Test-Path $envFile)) {
         Copy-Item (Join-Path $script:Project '.env.example') $envFile
         Invoke-QcmArtisanChecked $wamp @('key:generate', '--force', '--no-interaction') -Fail | Out-Null
         Write-Ok 'Fichier de configuration (.env) créé, clé de chiffrement générée'
     } else { Write-Ok 'Fichier de configuration (.env) présent' }
 
-    $dbFile = Join-Path $script:Project 'database\database.sqlite'
+    $dbFile = $script:DbFile
     if (-not (Test-Path $dbFile)) { New-Item -ItemType File -Force -Path $dbFile | Out-Null; Write-Ok 'Base de données créée (premier lancement)' }
     Invoke-QcmArtisanChecked $wamp @('migrate', '--force', '--no-interaction') -Fail | Out-Null
     Write-Ok 'Base de données à jour'
@@ -137,6 +143,8 @@ try {
     Invoke-QcmArtisanChecked $wamp @('optimize:clear') | Out-Null
     foreach ($c in 'config:cache', 'route:cache', 'view:cache', 'qcm:warm-views', 'event:cache') { Invoke-QcmArtisanChecked $wamp @($c) -Fail | Out-Null }
     Write-Ok 'Application optimisée pour la session'
+    # Version portable : le lien public\storage (logo) pointe vers un chemin absolu ; on le refait à chaque démarrage (dossier déplacé…).
+    if ($script:Portable) { Invoke-QcmArtisan $wamp @('storage:link', '--force') | Out-Null }
 
     try { $o = (Invoke-QcmArtisan $wamp @('qcm:backup', '--reason=demarrage')).Trim(); Write-Ok $o } catch { Write-Warn 'Sauvegarde de démarrage impossible.' }
 
@@ -149,7 +157,7 @@ try {
         throw "Le serveur n'a pas démarré sur le port $Port.`n$tail"
     }
     $ping = try { (Invoke-WebRequest "http://127.0.0.1:$Port/ping" -UseBasicParsing -TimeoutSec 15).Content } catch { '' }
-    if ($ping -notmatch 'QCM OK') { throw "Le serveur répond mais l'application ne démarre pas : consultez storage\logs\laravel.log et storage\logs\php-error.log." }
+    if ($ping -notmatch 'QCM OK') { throw "Le serveur répond mais l'application ne démarre pas : consultez $($script:Logs)\laravel.log et $($script:Logs)\php-error.log." }
     Write-Ok 'Serveur démarré (200 connexions simultanées) et application opérationnelle'
 
     $global:QcmState.Scheduler = Start-Background $wamp.PhpExe @('-c', "`"$(Join-Path $script:Runtime 'php.ini')`"", "`"$(Join-Path $script:Project 'artisan')`"", 'schedule:work') 'planificateur'
@@ -157,14 +165,17 @@ try {
     # Adresse mémorisable « qcm.local » (mDNS). Facultatif : une panne du répondeur ne gêne jamais le QCM.
     $global:QcmState.Mdns = Start-Background $wamp.PhpExe @('-c', "`"$(Join-Path $script:Runtime 'php.ini')`"", "`"$(Join-Path $PSScriptRoot 'mdns-responder.php')`"") 'mdns'
     Start-Sleep -Milliseconds 800
-    if (Test-Alive $global:QcmState.Mdns.Id) { Write-Ok 'Nom mémorisable actif (voir Réglages › Adresse mémorisable ; l''adresse numérique reste la référence)' } else { Write-Warn 'Le nom mémorisable (mDNS) n''a pas démarré : voir storage\logs\mdns.log. Le QCM fonctionne normalement avec son adresse numérique.' }
+    if (Test-Alive $global:QcmState.Mdns.Id) { Write-Ok 'Nom mémorisable actif (voir Réglages › Adresse mémorisable ; l''adresse numérique reste la référence)' } else { Write-Warn "Le nom mémorisable (mDNS) n'a pas démarré : voir $($script:Logs)\mdns.log. Le QCM fonctionne normalement avec son adresse numérique." }
     $global:QcmState.Started = $true
     Set-Content -Path $mainPidFile -Value $PID
     try { Set-KeepAwake $true; Write-Ok "Mise en veille bloquée tant que cette fenêtre reste ouverte" } catch { Write-Warn "Impossible de bloquer la mise en veille : désactivez-la dans les paramètres d'alimentation de Windows." }
 
     # ------------------------------------------------------------------ 5. avertissements réseau
-    if (-not (Test-QcmFirewallRule)) { Write-Warn "Pare-feu : aucune règle pour le QCM. Les téléphones ne pourront pas se connecter. Lancez UNE FOIS « Autoriser le pare-feu.bat »." }
-    else { Write-Ok 'Pare-feu : règle du QCM présente' }
+    switch (Get-QcmFirewallState $wamp) {
+        'ok'    { Write-Ok 'Pare-feu : règle du QCM présente' }
+        'autre' { Write-Warn "Pare-feu : la règle du QCM vise un autre emplacement (dossier du QCM déplacé ou copié ?). Les téléphones ne pourront pas se connecter. Relancez UNE FOIS « Autoriser le pare-feu.bat »." }
+        default { Write-Warn "Pare-feu : aucune règle pour le QCM. Les téléphones ne pourront pas se connecter. Lancez UNE FOIS « Autoriser le pare-feu.bat »." }
+    }
     try {
         $pub = @(Get-NetConnectionProfile -ErrorAction Stop | Where-Object { $_.NetworkCategory -eq 'Public' -and $_.IPv4Connectivity -ne 'Disconnected' })
         if ($pub.Count) { Write-Warn "Le réseau « $($pub[0].Name) » est en profil PUBLIC : Windows bloque alors les connexions des téléphones. Lancez « Autoriser le pare-feu.bat » (il propose de le passer en Privé)." }
@@ -199,7 +210,7 @@ try {
         # Le serveur tombe ? On le relance (au plus 5 fois en 10 minutes, sinon on le dit clairement).
         if (-not (Test-Alive $global:QcmState.Apache.Id)) {
             $global:QcmState.Restarts = @($global:QcmState.Restarts | Where-Object { ((Get-Date) - $_).TotalMinutes -lt 10 }) + (Get-Date)
-            if ($global:QcmState.Restarts.Count -gt 5) { Write-Ko "Le serveur s'arrête sans cesse : consultez storage\logs\apache-error.log. Arrêt du lanceur."; break }
+            if ($global:QcmState.Restarts.Count -gt 5) { Write-Ko "Le serveur s'arrête sans cesse : consultez $($script:Logs)\apache-error.log. Arrêt du lanceur."; break }
             Write-Warn "$(Get-Date -Format 'HH:mm:ss')  Le serveur s'est arrêté : redémarrage automatique..."
             $global:QcmState.Apache = Start-QcmApache $wamp $conf
             if (Wait-Port $Port 25) { Write-Ok "$(Get-Date -Format 'HH:mm:ss')  Serveur relancé." } else { Write-Ko 'Redémarrage impossible.' }

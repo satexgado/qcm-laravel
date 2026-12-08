@@ -96,6 +96,14 @@ Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'a
 
 Prérequis : un PC **Windows 10/11** avec **WAMP** et **PHP 8.4**, et un routeur ou une borne Wi-Fi. Pas besoin d'internet le jour J.
 
+**Version portable (recommandée)** : un dossier qui embarque Apache et PHP 8.4. Rien à installer, ni WAMP ni PHP : on copie le dossier sur n'importe quel PC Windows 64 bits et on double-clique. Les données (base, configuration, sauvegardes, logo) vivent à part dans `donnees\`, ce qui permet de remplacer l'application sans y toucher. Pour la fabriquer depuis le dépôt :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\windows\construire-portable.ps1 -Zip
+```
+
+Détails : [GUIDE-INSTALLATION.md, chapitre 24](GUIDE-INSTALLATION.md#24-version-portable-sans-wamp-ni-php-à-installer).
+
 | Fichier à double-cliquer | Rôle |
 |---|---|
 | `Autoriser le pare-feu.bat` | Une seule fois (administrateur) : ouvre le port du QCM et le mDNS. |
@@ -189,6 +197,7 @@ Détails, latences p50/p95/p99 et réglages du PC : [docs/RAPPORT-CHARGE.md](doc
 | `php artisan qcm:close-expired` | Clôture les tentatives dont le temps est écoulé (planifiée). |
 | `php artisan qcm:loadtest --url=… --users=100 --scenario=all` | Test de charge (jamais pendant une vraie session). |
 | `php artisan qcm:warm-views` | Précompile les vues Blade. |
+| `deploy\windows\construire-portable.ps1 [-Zip] [-AvecDonnees] [-Force]` | Fabrique la version portable (Apache + PHP inclus). |
 
 ---
 

@@ -23,6 +23,8 @@ opcache.max_accelerated_files=20000
 ; Le code ne change pas pendant une session : pas de revérification des fichiers à chaque requête (le script relance Apache à chaque démarrage).
 opcache.validate_timestamps=0
 opcache.jit=disable
+; Mémoire partagée propre à cette installation (calculée dans New-QcmConfig, common.ps1).
+opcache.cache_id={{CACHE_ID}}
 
 memory_limit=256M
 max_execution_time=60

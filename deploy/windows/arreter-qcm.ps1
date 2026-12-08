@@ -27,6 +27,6 @@ $orph = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Ob
 foreach ($o in $orph) { Write-Host "Nettoyage d'un processus resté actif : $($o.Name) ($($o.ProcessId))" -ForegroundColor Yellow; Stop-Tree $o.ProcessId }
 foreach ($f in @($pidFile, $flag, (Join-Path $script:Runtime 'httpd.pid'))) { if (Test-Path $f) { [IO.File]::Delete($f) } }
 if (Test-Path (Join-Path $script:Project 'bootstrap\cache\config.php')) {   # caches de la session : à retirer (sinon php artisan test viserait la vraie base)
-    try { $w = Find-Wamp; Invoke-QcmArtisan $w @('optimize:clear') | Out-Null } catch {}
+    try { $w = Find-QcmRuntime; Invoke-QcmArtisan $w @('optimize:clear') | Out-Null } catch {}
 }
 Write-Host 'Le QCM est arrêté.' -ForegroundColor Green

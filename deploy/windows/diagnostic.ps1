@@ -11,8 +11,11 @@ $bad = 0
 Write-Host ''; Write-Host '  DIAGNOSTIC DU QCM' -ForegroundColor Cyan
 
 Write-Step '1. Installation'
-try { $wamp = Find-Wamp $WampDir; Write-Ok "WAMP : Apache $(Split-Path $wamp.ApacheDir -Leaf), $($wamp.PhpName)"; if ($wamp.PhpName -notmatch '^php8\.[4-9]') { Write-Warn 'PHP 8.4 recommandé.' } } catch { Write-Ko $_.Exception.Message; $bad++; $wamp = $null }
+try { $wamp = Find-QcmRuntime $WampDir; Write-Ok "Serveur : $(Get-QcmRuntimeLabel $wamp)"; if ($wamp.PhpName -notmatch '^php8\.[4-9]') { Write-Warn 'PHP 8.4 recommandé.' } } catch { Write-Ko $_.Exception.Message; $bad++; $wamp = $null }
 if ($wamp) { $m = Get-MissingPhpExtensions $wamp; if ($m.Count) { Write-Ko "Extensions PHP manquantes : $($m -join ', ')"; $bad++ } else { Write-Ok 'Extensions PHP présentes' } }
+if ($wamp) { if (Test-QcmPhpRuns $wamp) { Write-Ok 'PHP démarre (bibliothèques Visual C++ présentes)' } else { Write-Ko 'PHP ne démarre pas : installez « Microsoft Visual C++ 2015-2022 (x64) » (vc_redist.x64.exe, site de Microsoft).'; $bad++ } }
+if ($script:Portable) { Write-Ok "Version portable, données dans : $script:Data" }
+if (Test-QcmRemovableDrive) { Write-Warn 'Le QCM est sur une clé USB / un disque amovible : copiez-le sur le disque du PC pour une vraie session.' }
 
 Write-Step '2. Serveur'
 $pidFile = Join-Path $script:Runtime 'lanceur.pid'
@@ -27,7 +30,7 @@ $listen = Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction Silen
 if ($listen) {
     if (@($listen | Where-Object { $_.LocalAddress -in '0.0.0.0', '::' }).Count) { Write-Ok "Le port $Port écoute sur TOUTES les interfaces réseau (les téléphones peuvent l'atteindre)." }
     else { Write-Ko "Le port $Port n'écoute que sur $($listen[0].LocalAddress) : les téléphones ne pourront pas se connecter."; $bad++ }
-} elseif ($running) { Write-Ko "Le lanceur tourne mais rien n'écoute sur le port $Port : consultez storage\logs\apache-error.log."; $bad++ }
+} elseif ($running) { Write-Ko "Le lanceur tourne mais rien n'écoute sur le port $Port : consultez $($script:Logs)\apache-error.log."; $bad++ }
 try { $p = Invoke-WebRequest "http://127.0.0.1:$Port/ping" -UseBasicParsing -TimeoutSec 8; if ($p.Content -match 'QCM OK') { Write-Ok 'Le serveur répond sur ce PC (/ping : QCM OK).' } } catch { if ($running) { Write-Ko 'Le serveur ne répond pas sur ce PC.'; $bad++ } }
 
 Write-Step '3. Réseau du PC'
@@ -49,7 +52,11 @@ $ssid = [regex]::Match((netsh wlan show interfaces 2>$null | Out-String), '(?m)^
 if ($ssid) { Write-Ok "Wi-Fi connecté : $ssid" }
 
 Write-Step '4. Pare-feu Windows'
-if (Test-QcmFirewallRule) { Write-Ok 'Règle du QCM présente (réseaux privés).' } else { Write-Ko 'Aucune règle pour le QCM : les téléphones sont bloqués. Lancez UNE FOIS « Autoriser le pare-feu.bat ».'; $bad++ }
+switch (Get-QcmFirewallState $wamp) {
+    'ok'    { Write-Ok 'Règle du QCM présente (réseaux privés).' }
+    'autre' { Write-Ko 'La règle du QCM vise un autre emplacement (dossier déplacé ou copié ?) : les téléphones sont bloqués. Relancez UNE FOIS « Autoriser le pare-feu.bat ».'; $bad++ }
+    default { Write-Ko 'Aucune règle pour le QCM : les téléphones sont bloqués. Lancez UNE FOIS « Autoriser le pare-feu.bat ».'; $bad++ }
+}
 
 Write-Step '5. Joignabilité par l''adresse réseau (depuis ce PC)'
 if ($best -and $running) {
@@ -63,7 +70,7 @@ if ($mdnsProc.Count) {
     Write-Ok 'Le répondeur du nom mémorisable tourne.'
     $pg = (ping -n 1 -w 2500 qcm.local 2>$null) -join ' '
     if ($pg -match '\d+\.\d+\.\d+\.\d+') { Write-Ok "Ce PC résout bien « qcm.local » ($($Matches[0]))." } else { Write-Warn 'Ce PC ne résout pas « qcm.local » (nom désactivé dans Réglages, ou nom modifié ?). Les autres appareils peuvent différer.' }
-} elseif ($running) { Write-Warn 'Le répondeur du nom mémorisable ne tourne pas (désactivé dans Réglages ou erreur : voir storage\logs\mdns.log). Sans gravité.' }
+} elseif ($running) { Write-Warn "Le répondeur du nom mémorisable ne tourne pas (désactivé dans Réglages ou erreur : voir $($script:Logs)\mdns.log). Sans gravité." }
 
 Write-Step '6. Sauvegardes et journaux'
 $backups = @(Get-ChildItem (Join-Path $script:Project 'storage\app\backups') -Filter 'qcm-*.zip' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
@@ -74,7 +81,7 @@ if (Test-Path $lg) {
     # Seulement les erreurs des 2 dernières heures (le journal garde tout l'historique).
     $since = (Get-Date).AddHours(-2)
     $recent = @(Select-String -Path $lg -Pattern '^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] \w+\.ERROR' -ErrorAction SilentlyContinue | Where-Object { [datetime]::ParseExact($_.Matches[0].Groups[1].Value, 'yyyy-MM-dd HH:mm:ss', $null) -gt $since })
-    if ($recent.Count) { $l = $recent[-1].Line; Write-Warn "$($recent.Count) erreur(s) dans storage\logs\laravel.log ces 2 dernières heures (dernière : $($l.Substring(0, [Math]::Min(120, $l.Length))))" } else { Write-Ok 'Aucune erreur récente dans le journal.' }
+    if ($recent.Count) { $l = $recent[-1].Line; Write-Warn "$($recent.Count) erreur(s) dans $($script:Logs)\laravel.log ces 2 dernières heures (dernière : $($l.Substring(0, [Math]::Min(120, $l.Length))))" } else { Write-Ok 'Aucune erreur récente dans le journal.' }
 }
 Write-Step '7. Performances du PC serveur'
 $bat = @(Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)
@@ -90,7 +97,7 @@ try {
 } catch { Write-Warn 'Windows Defender : exclusions non lisibles (droits administrateur requis). Voir GUIDE-INSTALLATION.md, « Antivirus ».' }
 if (Test-Path $lg) {
     $slow = @(Select-String -Path $lg -Pattern 'Requête lente' -ErrorAction SilentlyContinue | Where-Object { $_.Line -match '^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]' -and [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss', $null) -gt (Get-Date).AddHours(-1) })
-    if ($slow.Count -gt 20) { Write-Warn "$($slow.Count) requête(s) lente(s) (> 300 ms) cette dernière heure : voir « Requête lente » dans storage\logs\laravel.log." } else { Write-Ok 'Peu ou pas de requêtes lentes cette dernière heure.' }
+    if ($slow.Count -gt 20) { Write-Warn "$($slow.Count) requête(s) lente(s) (> 300 ms) cette dernière heure : voir « Requête lente » dans $($script:Logs)\laravel.log." } else { Write-Ok 'Peu ou pas de requêtes lentes cette dernière heure.' }
 }
 Write-Host ''
 if ($best) {

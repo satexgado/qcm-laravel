@@ -26,7 +26,7 @@ Ce guide explique comment faire passer le QCM à **jusqu'à 100 personnes en mê
 | Élément | Détail |
 |---|---|
 | **Un PC Windows 10 ou 11** (le « PC serveur ») | Branché sur secteur, pas un petit portable en économie d'énergie. Le Mac n'est pas pris en charge. |
-| **WAMP** installé dessus | Il fournit le serveur web. Dossier habituel : `C:\wamp64`. **PHP 8.4** doit être présent dans WAMP (c'est le cas si vous voyez un dossier `C:\wamp64\bin\php\php8.4.xx`). |
+| **WAMP** installé dessus — *ou* la **version portable** (rien à installer, voir chapitre 24) | Il fournit le serveur web. Dossier habituel : `C:\wamp64`. **PHP 8.4** doit être présent dans WAMP (c'est le cas si vous voyez un dossier `C:\wamp64\bin\php\php8.4.xx`). |
 | **Un routeur ou une borne Wi-Fi** | Voir le chapitre 8 : c'est le point le plus important pour 100 personnes. |
 | Les fichiers du QCM | Le dossier `qcm-laravel` (celui qui contient « Lancer le QCM.bat »). |
 
@@ -291,3 +291,44 @@ Dans **Convocations**, **Résultats** et sur la page **Détail** d'un résultat,
 - Si un **autre** candidat porte déjà ce nom, la modification est refusée (aucune fusion automatique).
 - Les PDF et exports déjà téléchargés ne sont pas modifiés.
 - Chaque correction est notée dans le **Journal** (« Candidat renommé », avec l'ancien nom).
+
+
+## 24. Version portable (sans WAMP ni PHP à installer)
+
+La version portable est un dossier qui contient **tout** : le serveur web (Apache), PHP 8.4 et l'application. On la copie sur n'importe quel PC Windows 10/11 64 bits et on double-clique : rien à installer.
+
+```
+QCM-portable\
+├── Lancer le QCM.bat          ← chaque session
+├── Arreter le QCM.bat         ← fin de session (sauvegarde automatique)
+├── Autoriser le pare-feu.bat  ← une fois par PC (et après un déplacement du dossier)
+├── Diagnostic reseau.bat
+├── LISEZMOI.txt
+├── runtime\      Apache + PHP fournis (ne pas modifier)
+├── application\  le code du QCM (remplacé à chaque mise à jour)
+└── donnees\      VOS données : base, configuration (.env), sauvegardes, logo, journaux
+```
+
+**Première fois sur un PC**
+1. Copiez le dossier (ou décompressez `QCM-portable.zip`) sur le **disque** du PC : Documents, Bureau… Une clé USB fonctionne mais elle est lente : à éviter pendant une vraie session (le lanceur et le diagnostic préviennent).
+2. Double-cliquez sur **« Autoriser le pare-feu.bat »** et acceptez la fenêtre Windows.
+3. Double-cliquez sur **« Lancer le QCM.bat »**. Au tout premier lancement, il crée la base, importe les questions et demande l'e-mail et le mot de passe du compte formateur.
+
+**Ce qu'il faut savoir**
+- **Déplacer ou copier le dossier** : tout continue de fonctionner (les chemins sont recalculés à chaque lancement), **sauf le pare-feu** : la règle Windows vise l'emplacement exact du serveur. Relancez « Autoriser le pare-feu.bat » une fois ; le lanceur et le diagnostic signalent ce cas (« la règle vise un autre emplacement »).
+- **Vos données sont toutes dans `donnees`**. Pour changer de PC, copiez tout le dossier. Pour sauvegarder à la main, copiez `donnees` QCM arrêté (ou utilisez l'onglet Sauvegardes).
+- **Mettre à jour** : arrêtez le QCM, remplacez `application` et `runtime` par ceux de la nouvelle version, **gardez `donnees`**. La base est mise à jour au lancement suivant.
+- **Journaux** : `donnees\storage\logs\` (au lieu de `storage\logs\` dans l'installation WAMP).
+- **WAMP et version portable sur le même PC** : possible, ils ne se gênent pas (règles de pare-feu distinctes). Ne lancez pas les deux en même temps sur le même port.
+- **« PHP ne démarre pas (Visual C++) »** : les bibliothèques Visual C++ sont incluses dans le dossier ; si le message apparaît quand même, installez « Microsoft Visual C++ Redistributable 2015-2022 (x64) » depuis le site de Microsoft.
+
+**Fabriquer la version portable (technicien, depuis le dépôt, sur un PC où WAMP + PHP 8.4 sont installés)**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\windows\construire-portable.ps1 -Zip
+```
+
+- Crée `QCM-portable\` à côté du dépôt (et `QCM-portable.zip` avec `-Zip`, environ 80 Mo). `-Destination <dossier>` pour choisir ailleurs, `-Force` pour remplacer une version portable existante.
+- Copie Apache et PHP depuis WAMP (sans documentation ni outils de débogage), les bibliothèques Visual C++, les fichiers suivis par git, puis installe les dépendances de production (`composer install --no-dev`).
+- Par défaut **sans données** (base vierge). `-AvecDonnees` copie aussi la base, `.env`, les sauvegardes et le logo actuels (QCM arrêté) : pratique pour emporter une installation existante sur un autre PC.
+- Prérequis : `vendor` et `public\build` présents (`composer install`, `npm run build`).

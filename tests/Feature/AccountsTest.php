@@ -31,6 +31,15 @@ class AccountsTest extends TestCase
         $this->get('/admin/results')->assertSee('>Comptes<', false);
     }
 
+    public function test_the_accounts_screen_shows_the_last_login_after_a_real_login(): void
+    {
+        $this->admin();
+        $this->post('/admin/login', ['email' => 'a@example.test', 'password' => 'Ancien-Mot-2026!'])->assertRedirect();
+        DB::table('users')->update(['last_login_at' => '2026-12-08 16:25:00']);   // tel que relu depuis SQLite : une chaîne
+
+        $this->get('/admin/accounts')->assertOk()->assertSee('08/12/2026 16:25');
+    }
+
     public function test_create_a_trainer_and_the_rules(): void
     {
         $this->actingAs($this->admin());

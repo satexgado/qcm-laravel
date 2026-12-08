@@ -7,7 +7,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -38,3 +38,12 @@ return Application::configure(basePath: dirname(__DIR__))
             return redirect()->route($request->is('admin/*') ? 'admin.login' : 'home')->with('status', $msg);
         });
     })->create();
+
+// Version portable : .env et storage/ dans « donnees », à côté du dossier « application » (voir App\Support\DataDir).
+// La base suit dans config/database.php.
+if ($data = App\Support\DataDir::resolve($app->basePath())) {
+    $app->useEnvironmentPath($data);
+    $app->useStoragePath($data.DIRECTORY_SEPARATOR.'storage');
+}
+
+return $app;

@@ -26,7 +26,7 @@ if ($Stop) {
         [IO.File]::Delete($pidFile)
         Write-Host 'Apache dédié arrêté.' -ForegroundColor Green
         # Enlève les caches (sinon php artisan test ou une modification de code utiliseraient d'anciennes routes)
-        try { $w = Find-Wamp $WampDir; Invoke-QcmArtisan $w @('optimize:clear') | Out-Null } catch {}
+        try { $w = Find-QcmRuntime $WampDir; Invoke-QcmArtisan $w @('optimize:clear') | Out-Null } catch {}
     } else { Write-Host "Rien à arrêter (pas de fichier $pidFile)." }
     return
 }
@@ -38,7 +38,7 @@ if (-not (Test-Path (Join-Path $script:Project 'public\build\manifest.json'))) {
     throw "Les assets compilés manquent (public\build). Lancez 'npm run build' une fois (avec internet) avant la salle."
 }
 
-$wamp = Find-Wamp $WampDir
+$wamp = Find-QcmRuntime $WampDir
 if ($Port -le 0) { $Port = Find-FreePort }
 Write-Host ("Apache : {0}" -f $wamp.ApacheDir)
 Write-Host ("PHP    : {0}  (mod_php)" -f $wamp.PhpName)

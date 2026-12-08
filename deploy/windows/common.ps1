@@ -3,8 +3,21 @@
 # sauf pour la règle de pare-feu (autoriser-pare-feu.ps1).
 
 $script:Project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$script:Runtime = Join-Path $script:Project 'storage\runtime'
-$script:Logs    = Join-Path $script:Project 'storage\logs'
+
+# Version PORTABLE (voir App\Support\DataDir) : QCM\runtime (Apache + PHP fournis), QCM\application (ce projet), QCM\donnees (.env,
+# database.sqlite, storage). Installation classique : tout reste dans le dossier du projet, Apache et PHP viennent de WAMP.
+$script:Root     = Split-Path $script:Project -Parent
+$script:Portable = ((Split-Path $script:Project -Leaf) -eq 'application') -and (Test-Path (Join-Path $script:Root 'donnees'))
+$script:Data     = if ($script:Portable) { Join-Path $script:Root 'donnees' } else { $script:Project }
+$script:Storage  = Join-Path $script:Data 'storage'
+$script:EnvFile  = Join-Path $script:Data '.env'
+$script:DbFile   = if ($script:Portable) { Join-Path $script:Data 'database.sqlite' } else { Join-Path $script:Project 'database\database.sqlite' }
+$script:Runtime  = Join-Path $script:Storage 'runtime'
+$script:Logs     = Join-Path $script:Storage 'logs'
+if ($script:Portable) { $env:QCM_DATA_DIR = $script:Data }   # les processus PHP lancés d'ici visent la même base
+# php.ini dédié pour TOUS les PHP lancés d'ici, y compris ceux que PHP relance lui-même (schedule:work exécute chaque tâche
+# dans un nouveau php.exe, sans « -c ») : sinon ils prendraient le php.ini de WAMP (Xdebug) ou, en portable, aucun (sans mbstring).
+$env:PHPRC = Join-Path $script:Runtime 'php.ini'
 
 function Write-Utf8NoBom([string]$Path, [string]$Text) {
     [IO.File]::WriteAllText($Path, $Text, (New-Object Text.UTF8Encoding $false))
@@ -35,6 +48,39 @@ function Find-Wamp([string]$WampDir = 'C:\wamp64') {
         PhpExe    = Join-Path $php.FullName 'php.exe'
         PhpName   = $php.Name
     }
+}
+
+# Apache + PHP à utiliser : ceux fournis dans « runtime » (version portable) en priorité, sinon ceux de WAMP.
+function Find-QcmRuntime([string]$WampDir = 'C:\wamp64') {
+    $rt = Join-Path $script:Root 'runtime'
+    $httpd = Join-Path $rt 'apache\bin\httpd.exe'
+    $php = Join-Path $rt 'php\php.exe'
+    if ((Test-Path $httpd) -and (Test-Path $php) -and (Test-Path (Join-Path $rt 'php\php8apache2_4.dll'))) {
+        $v = (Get-Item $php).VersionInfo.ProductVersion
+        return [pscustomobject]@{
+            ApacheDir = Join-Path $rt 'apache'; HttpdExe = $httpd; PhpDir = Join-Path $rt 'php'; PhpExe = $php
+            PhpName = "php$v"; Kind = 'portable'
+        }
+    }
+    $w = Find-Wamp $WampDir
+    $w | Add-Member -NotePropertyName Kind -NotePropertyValue 'wamp'
+    return $w
+}
+
+# Description lisible du serveur utilisé (messages du lanceur et du diagnostic).
+function Get-QcmRuntimeLabel($Rt) {
+    if ($Rt.Kind -eq 'portable') { return "Apache et $($Rt.PhpName) fournis avec le QCM (aucune installation nécessaire)" }
+    return "WAMP : Apache $(Split-Path $Rt.ApacheDir -Leaf), $($Rt.PhpName)"
+}
+
+# PHP démarre-t-il ? Échoue surtout sur un PC sans les bibliothèques Visual C++ (normalement fournies dans runtime\php).
+function Test-QcmPhpRuns($Rt) {
+    try { $null = & $Rt.PhpExe -n -r 'echo 1;' 2>&1; return ($LASTEXITCODE -eq 0) } catch { return $false }
+}
+
+# Dossier sur une clé USB ou un disque amovible ? (possible, mais lent et risqué pour la base avec 100 participants)
+function Test-QcmRemovableDrive {
+    try { return ((New-Object IO.DriveInfo $script:Project.Substring(0, 1)).DriveType -eq [IO.DriveType]::Removable) } catch { return $false }
 }
 
 # Premier port libre parmi 80, 8080, 8081... (WAMP occupe souvent le 80).
@@ -69,9 +115,19 @@ function Get-NetworkCategory([string]$InterfaceAlias) {
     try { return (Get-NetConnectionProfile -InterfaceAlias $InterfaceAlias -ErrorAction Stop).NetworkCategory } catch { return $null }
 }
 
-function Test-QcmFirewallRule {
-    try { return [bool](Get-NetFirewallRule -DisplayName 'QCM - Apache dedie*' -ErrorAction Stop | Where-Object { $_.Enabled -eq 'True' }) } catch { return $false }
+# Règle de pare-feu du QCM : 'ok', 'absente', ou 'autre' (elle vise un autre Apache : dossier du QCM déplacé, WAMP <-> portable).
+function Get-QcmFirewallState($Rt = $null) {
+    try { $rules = @(Get-NetFirewallRule -DisplayName 'QCM - Apache dedie*' -ErrorAction Stop | Where-Object { $_.Enabled -eq 'True' }) } catch { return 'absente' }
+    if (-not $rules.Count) { return 'absente' }
+    if (-not $Rt) { return 'ok' }
+    foreach ($r in $rules) {
+        $prog = try { ($r | Get-NetFirewallApplicationFilter -ErrorAction Stop).Program } catch { $null }
+        if ($prog -and ([IO.Path]::GetFullPath($prog) -eq [IO.Path]::GetFullPath($Rt.HttpdExe))) { return 'ok' }
+    }
+    return 'autre'
 }
+
+function Test-QcmFirewallRule($Rt = $null) { return ((Get-QcmFirewallState $Rt) -eq 'ok') }
 
 function Wait-Port([int]$Port, [int]$TimeoutSec = 20) {
     $until = (Get-Date).AddSeconds($TimeoutSec)
@@ -86,6 +142,12 @@ function Wait-Port([int]$Port, [int]$TimeoutSec = 20) {
 
 # Génère php-qcm.ini et httpd-qcm.conf dans storage\runtime à partir des modèles.
 function New-QcmConfig($Wamp, [int]$Port) {
+    # Identifiant de la mémoire partagée d'opcache, propre à CE serveur (Apache + dossier de données) : sans lui, deux Apache
+    # avec la même version de PHP (WAMP et version portable, deux copies portables) se partagent le même segment et le second
+    # s'arrête (« Opcode handlers are unusable due to ASLR »).
+    $sha = [Security.Cryptography.SHA1]::Create()
+    $hash = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(("$($Wamp.HttpdExe)|$($script:Runtime)").ToLowerInvariant()))
+    $cacheId = 'qcm' + (-join ($hash[0..5] | ForEach-Object { $_.ToString('x2') }))
     New-Item -ItemType Directory -Force -Path $script:Runtime, $script:Logs | Out-Null
     $map = @{
         '{{APACHE_DIR}}' = ConvertTo-Fwd $Wamp.ApacheDir
@@ -94,6 +156,7 @@ function New-QcmConfig($Wamp, [int]$Port) {
         '{{LOGS}}'       = ConvertTo-Fwd $script:Logs
         '{{DOCROOT}}'    = ConvertTo-Fwd (Join-Path $script:Project 'public')
         '{{PORT}}'       = "$Port"
+        '{{CACHE_ID}}'   = $cacheId
     }
     foreach ($pair in @(@('php-qcm.ini.template', 'php.ini'), @('httpd-qcm.conf.template', 'httpd-qcm.conf'))) {
         $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $pair[0]), [Text.Encoding]::UTF8)
