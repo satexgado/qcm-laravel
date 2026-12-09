@@ -124,13 +124,15 @@ class QuestionController extends Controller
         return redirect()->route('admin.bank', ['q' => $question->code])->with('status', "Question {$question->code} enregistrée.");
     }
 
-    /** Copie une question (nouveau code, désactivée) puis ouvre la copie pour la modifier. */
+    /** Dupliquer : ouvre le formulaire « Nouvelle question » pré-rempli. RIEN n'est créé tant que le formulaire n'est pas enregistré. */
     public function duplicate(Question $question)
     {
-        $new = $this->manager->duplicate($question);
+        $d = $this->bank->toData($question->load(['theme', 'options']));
+        $d['code'] = null;
+        $d['active'] = true;
+        session()->now('status', "Copie de {$question->code} : modifiez le formulaire puis enregistrez pour créer la nouvelle question.");
 
-        return redirect()->route('admin.bank', ['q' => $new->code, 'edit' => $new->id])
-            ->with('status', "Copie créée : {$new->code} (désactivée). Modifiez-la puis activez-la.");
+        return $this->formView($d, null);
     }
 
     /**

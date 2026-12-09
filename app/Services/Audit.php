@@ -21,7 +21,7 @@ class Audit
         'participant_renamed' => 'Candidat renommé',
         'theme_renamed' => 'Thème renommé', 'theme_merged' => 'Thèmes fusionnés', 'theme_deleted' => 'Thème supprimé',
         'questions_deleted' => 'Questions supprimées', 'questions_archived' => 'Questions archivées', 'questions_restored' => 'Questions restaurées',
-        'questions_moved' => 'Questions déplacées', 'question_duplicated' => 'Question dupliquée', 'question_replaced' => 'Question remplacée',
+        'questions_moved' => 'Questions déplacées', 'question_replaced' => 'Question remplacée',
     ];
 
     public static function log(string $action, ?string $subject = null, array $details = []): void

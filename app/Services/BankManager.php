@@ -231,19 +231,6 @@ class BankManager
         return ['moved' => $moved, 'asked' => $asked];
     }
 
-    /** Copie d'une question (nouveau code, DÉSACTIVÉE) : point de départ d'une variante. */
-    public function duplicate(Question $q): Question
-    {
-        $q->loadMissing(['theme', 'options']);
-        $d = $this->bank->toData($q);
-        $d['code'] = null;
-        $d['active'] = false;
-        $new = $this->bank->save($d);
-        Audit::log('question_duplicated', $new->code, ['depuis' => $q->code]);
-
-        return $new;
-    }
-
     /**
      * Nouvelle version d'une question déjà posée : la copie modifiée est créée (nouveau code), l'ancienne est archivée.
      * Les anciens résultats gardent l'ancienne version telle qu'elle a été posée. $d doit avoir été validée comme une NOUVELLE question.

@@ -248,7 +248,7 @@
                                 <summary class="btn min-h-[38px] cursor-pointer list-none rounded-lg border-[1.5px] border-[#c5cfdf] bg-white px-3 text-[13px] text-brand" aria-label="Autres actions pour {{ $q->code }}">⋯</summary>
                                 <div class="absolute right-0 z-10 mt-1 flex w-52 flex-col gap-1 rounded-[12px] border border-line bg-white p-2 shadow-[0_8px_20px_rgba(15,27,51,0.12)]">
                                     @unless ($archive)
-                                        <form method="POST" action="{{ route('admin.bank.duplicate', $q) }}">@csrf<button class="btn w-full min-h-[40px] justify-start border-0 bg-transparent text-sm text-brand">Dupliquer</button></form>
+                                        <a href="{{ route('admin.bank.duplicate', $q) }}" class="btn w-full min-h-[40px] justify-start border-0 bg-transparent text-sm text-brand no-underline">Dupliquer</a>
                                         <form method="POST" action="{{ route('admin.bank.archive') }}">@csrf<input type="hidden" name="ids[]" value="{{ $q->id }}">{!! $hidden() !!}
                                             <button class="btn w-full min-h-[40px] justify-start border-0 bg-transparent text-sm text-brand">Archiver</button></form>
                                     @endunless

@@ -235,16 +235,14 @@ class BankManagementTest extends QcmTestCase
         $this->assertSame($dst->id, $q->fresh()->theme_id);
     }
 
-    public function test_duplicate_creates_a_deactivated_copy_with_a_new_code(): void
+    public function test_duplicate_only_prefills_the_new_question_form_and_creates_nothing(): void
     {
         $q = $this->neverAsked();
-        $this->post("/admin/bank/{$q->id}/duplicate")->assertRedirect();
+        $before = Question::count();
 
-        $copy = Question::where('id', '!=', $q->id)->orderByDesc('id')->first();
-        $this->assertNotSame($q->code, $copy->code);
-        $this->assertFalse($copy->is_active);
-        $this->assertSame($q->text, $copy->text);
-        $this->assertSame($q->options()->count(), $copy->options()->count());
+        $this->get("/admin/bank/{$q->id}/duplicate")->assertOk()->assertSee($q->text)->assertSee('Nouvelle question')
+            ->assertSee(route('admin.bank.store'), false);
+        $this->assertSame($before, Question::count(), "rien n'est créé avant l'enregistrement du formulaire");
     }
 
     public function test_a_new_version_replaces_an_asked_question_and_archives_the_old_one(): void
@@ -292,7 +290,7 @@ class BankManagementTest extends QcmTestCase
         auth()->logout();
         $q = Question::first();
         foreach ([['post', '/admin/bank/preview'], ['post', '/admin/bank/apply'], ['post', '/admin/bank/archive'], ['post', '/admin/bank/move'],
-            ['post', "/admin/bank/{$q->id}/duplicate"], ['get', "/admin/bank/{$q->id}/panel"], ['put', '/admin/bank/themes/1']] as [$m, $url]) {
+            ['get', "/admin/bank/{$q->id}/duplicate"], ['get', "/admin/bank/{$q->id}/panel"], ['put', '/admin/bank/themes/1']] as [$m, $url]) {
             $this->{$m}($url)->assertRedirect();
         }
         $this->assertSame(32, Question::count());

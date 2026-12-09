@@ -84,7 +84,7 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::post('bank/bulk', [Admin\BankController::class, 'bulk'])->name('bank.bulk');
         Route::post('bank/{question}/toggle', [Admin\BankController::class, 'toggle'])->name('bank.toggle');
         Route::get('bank/{question}/panel', [Admin\QuestionController::class, 'panel'])->name('bank.panel');
-        Route::post('bank/{question}/duplicate', [Admin\QuestionController::class, 'duplicate'])->name('bank.duplicate');
+        Route::get('bank/{question}/duplicate', [Admin\QuestionController::class, 'duplicate'])->name('bank.duplicate');
         Route::match(['post', 'put'], 'bank/{question}/replace', [Admin\QuestionController::class, 'replace'])->name('bank.replace');   // PUT : le formulaire de modification porte _method=PUT
         // Gestion de la banque : aperçu d'impact puis exécution des suppressions / fusions, archivage, déplacement, thèmes.
         Route::post('bank/preview', [Admin\BankManageController::class, 'preview'])->name('bank.preview');
