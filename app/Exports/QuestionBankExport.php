@@ -60,7 +60,7 @@ class QuestionBankExport implements Export, WithMultipleSheets
     public function sheets(): array
     {
         $rows = [self::headers()];
-        $query = Question::with(['theme', 'options'])->orderBy('code');
+        $query = Question::with(['theme', 'options'])->whereNull('archived_at')->orderBy('code');   // les archivées ne font pas partie de la banque exportée
         if ($this->ids !== null) {
             $query->whereIn('id', $this->ids);
         }

@@ -513,6 +513,6 @@ class QuestionBankAdminTest extends QcmTestCase
     public function test_bank_page_links_to_the_new_screens(): void
     {
         $this->actingAs($this->admin());
-        $this->get('/admin/bank')->assertOk()->assertSee('Nouvelle question')->assertSee('Importer (Excel)')->assertSee('Exporter la banque (Excel)')->assertSee('/edit', false);
+        $this->get('/admin/bank')->assertOk()->assertSee('Nouvelle question')->assertSee('Importer (Excel)')->assertSee('Exporter la banque (Excel)')->assertSee('openQuick', false);
     }
 }

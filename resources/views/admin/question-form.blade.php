@@ -7,29 +7,23 @@
         <a href="{{ route('admin.bank', $q ? ['q' => $q->code] : []) }}" class="btn min-h-11 border-[1.5px] border-[#c5cfdf] bg-white text-sm text-brand no-underline">← Retour à la banque</a>
     </div>
 
-    @if ($problems)
-        <div role="alert" class="rounded-[12px] border border-bad bg-bad-soft p-4 text-sm text-bad-ink">
-            <strong>La question n'a pas été enregistrée :</strong>
-            <ul class="mt-1 list-disc pl-5">@foreach ($problems as $p)<li>{{ $p }}</li>@endforeach</ul>
-        </div>
-    @endif
-
-    <form method="POST" action="{{ $q ? route('admin.bank.update', $q) : route('admin.bank.store') }}" class="panel flex flex-col gap-4 !p-5">
-        @csrf
-        @if ($q) @method('PUT') @endif
-        @include('admin._question-fields', ['d' => $d, 'themes' => $themes, 'asked' => $asked, 'open' => $open, 'uid' => 'q'])
-        <div class="flex flex-wrap gap-2.5">
-            <button class="btn-primary min-h-[48px] px-6">Enregistrer</button>
-            <a href="{{ route('admin.bank', $q ? ['q' => $q->code] : []) }}" class="btn min-h-[48px] border-[1.5px] border-[#c5cfdf] bg-white px-6 text-brand no-underline">Annuler</a>
-        </div>
-    </form>
+    @include('admin._question-editor', ['q' => $q, 'd' => $d, 'themes' => $themes, 'asked' => $asked, 'open' => $open, 'problems' => $problems, 'mode' => 'page'])
 
     @if ($q)
+        <form method="POST" action="{{ route('admin.bank.archive') }}" class="panel flex flex-wrap items-center justify-between gap-3 !p-4">
+            @csrf <input type="hidden" name="ids[]" value="{{ $q->id }}">
+            @if ($q->isArchived()) <input type="hidden" name="restore" value="1"> <input type="hidden" name="q" value="{{ $q->code }}"> @endif
+            <p class="min-w-0 flex-[1_1_300px] text-sm leading-snug text-muted">
+                @if ($q->isArchived()) Cette question est archivée. La restaurer la remet dans la banque, <strong>désactivée</strong>.
+                @else Archiver la retire de la banque et du tirage, sans toucher à l'historique des candidats. Elle reste restaurable. @endif
+            </p>
+            <button class="btn btn-sm border-[1.5px] border-brand bg-white text-brand">{{ $q->isArchived() ? 'Restaurer' : 'Archiver' }}</button>
+        </form>
         <form method="POST" action="{{ route('admin.bank.destroy', $q) }}" class="panel flex flex-wrap items-center justify-between gap-3 !p-4"
               onsubmit="return confirm('Supprimer définitivement la question {{ $q->code }} ?')">
             @csrf @method('DELETE')
             <p class="min-w-0 flex-[1_1_300px] text-sm leading-snug text-muted">
-                @if ($asked > 0) Cette question a déjà été posée : elle ne peut pas être supprimée (cela effacerait l'historique des candidats). Vous pouvez la <strong>désactiver</strong> depuis la banque.
+                @if ($asked > 0) Cette question a déjà été posée : elle ne peut pas être supprimée (cela effacerait l'historique des candidats). Vous pouvez l'<strong>archiver</strong> ci-dessus.
                 @else Cette question n'a jamais été posée : elle peut être supprimée. @endif
             </p>
             <button class="btn btn-sm border-[1.5px] border-bad bg-white text-bad" @disabled($asked > 0)>Supprimer</button>

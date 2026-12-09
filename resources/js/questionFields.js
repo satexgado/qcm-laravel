@@ -7,14 +7,15 @@ export default (init) => ({
     opts: (init.options || []).map((o) => ({ label: o.label ?? '', correct: !!o.correct })),
     asked: init.asked || 0,                 // question déjà posée : on peut modifier ou ajouter, pas retirer ni changer le type
     minOpts: init.asked ? (init.options || []).length : 2,
+    locked: (init.open || 0) > 0,           // test en cours contenant cette question : bonnes réponses et nombre de propositions figés (le serveur refuse sinon)
 
     init() {
         if (this.type === 'v') this.toVF();
         while (this.type !== 'v' && this.opts.length < 2) this.opts.push({ label: '', correct: false });
     },
     get isVF() { return this.type === 'v'; },
-    get canAdd() { return !this.isVF && this.opts.length < MAX; },
-    get canRemove() { return !this.isVF && !this.asked && this.opts.length > 2; },
+    get canAdd() { return !this.isVF && !this.locked && this.opts.length < MAX; },
+    get canRemove() { return !this.isVF && !this.locked && !this.asked && this.opts.length > 2; },
     get canMove() { return !this.isVF && !this.asked; },
     letter(i) { return String.fromCharCode(65 + i); },
 
@@ -45,6 +46,7 @@ export default (init) => ({
     },
     /** Choix unique / vrai-faux : une seule bonne réponse ; choix multiples : case à cocher. */
     pick(i) {
+        if (this.locked) return;
         if (this.type === 'm') this.opts[i].correct = !this.opts[i].correct;
         else this.opts.forEach((o, k) => { o.correct = k === i; });
     },

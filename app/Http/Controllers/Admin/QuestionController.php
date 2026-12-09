@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Models\Theme;
 use App\Services\BackupService;
+use App\Services\BankManager;
 use App\Services\QuestionBank;
 use App\Services\QuestionBankImport;
 use App\Services\QuestionImportStore;
@@ -18,8 +19,14 @@ use Maatwebsite\Excel\Facades\Excel;
 /** Édition des questions, export et import Excel de la banque. */
 class QuestionController extends Controller
 {
-    public function __construct(private QuestionBank $bank, private QuestionBankImport $import)
+    public function __construct(private QuestionBank $bank, private QuestionBankImport $import, private BankManager $manager)
     {
+    }
+
+    /** Appel du volet de modification rapide de la banque (fetch) : réponses en JSON, sans quitter la liste. */
+    private function quick(Request $r): bool
+    {
+        return $r->header('X-Quick-Edit') === '1';
     }
 
     // ------------------------------------------------------------------ édition
@@ -42,14 +49,32 @@ class QuestionController extends Controller
         ]);
     }
 
-    private function formView(array $d, ?Question $q, array $errors = [], int $status = 200)
+    private function formView(array $d, ?Question $q, array $errors = [], int $status = 200, string $view = 'admin.question-form')
     {
         $usage = $this->bank->usage($q);
 
-        return response()->view('admin.question-form', [
+        return response()->view($view, [
             'q' => $q, 'd' => $d, 'themes' => Theme::orderBy('position')->pluck('name')->all(), 'asked' => $usage['asked'], 'open' => $usage['open'],
-            'problems' => $errors,
+            'problems' => $errors, 'mode' => $view === 'admin.question-form' ? 'page' : 'panel',
         ], $status);
+    }
+
+    /** Erreurs du formulaire : volet = JSON avec le formulaire réaffiché (la saisie est conservée) ; page = formulaire complet. */
+    private function invalid(Request $request, array $d, ?Question $q, array $errors)
+    {
+        if ($this->quick($request)) {
+            $html = $this->formView($d, $q, $errors, 422, 'admin._question-editor')->getContent();
+
+            return response()->json(['ok' => false, 'html' => $html], 422);
+        }
+
+        return $this->formView($d, $q, $errors, 422);
+    }
+
+    /** Formulaire de modification pour le volet de la banque (fragment HTML, sans le cadre de la page). */
+    public function panel(Question $question)
+    {
+        return $this->formView($this->bank->toData($question->load(['theme', 'options'])), $question, [], 200, 'admin._question-editor');
     }
 
     public function create()
@@ -86,11 +111,49 @@ class QuestionController extends Controller
         $d['code'] = $question->code;
         $errors = $this->bank->validate($d, $question);
         if ($errors) {
-            return $this->formView($d, $question, $errors, 422);
+            return $this->invalid($request, $d, $question, $errors);
         }
         $this->bank->save($d, $question);
 
+        if ($this->quick($request)) {
+            session()->flash('status', "Question {$question->code} enregistrée.");
+
+            return response()->json(['ok' => true, 'code' => $question->code]);
+        }
+
         return redirect()->route('admin.bank', ['q' => $question->code])->with('status', "Question {$question->code} enregistrée.");
+    }
+
+    /** Copie une question (nouveau code, désactivée) puis ouvre la copie pour la modifier. */
+    public function duplicate(Question $question)
+    {
+        $new = $this->manager->duplicate($question);
+
+        return redirect()->route('admin.bank', ['q' => $new->code, 'edit' => $new->id])
+            ->with('status', "Copie créée : {$new->code} (désactivée). Modifiez-la puis activez-la.");
+    }
+
+    /**
+     * Nouvelle version d'une question déjà posée : le formulaire est enregistré comme NOUVELLE question (tout est modifiable,
+     * type compris) et l'ancienne est archivée. Les anciens résultats gardent l'ancienne version.
+     */
+    public function replace(Request $request, Question $question)
+    {
+        $d = $this->fromRequest($request);
+        $errors = $question->isArchived() ? ['Cette question est archivée : restaurez-la avant d\'en créer une nouvelle version.'] : $this->bank->validate($d);
+        if ($errors) {
+            return $this->invalid($request, $d, $question, $errors);
+        }
+        $new = $this->manager->replace($question, $d);
+        $msg = "Nouvelle version {$new->code} créée ; {$question->code} est archivée (ses anciens résultats sont conservés).";
+
+        if ($this->quick($request)) {
+            session()->flash('status', $msg);
+
+            return response()->json(['ok' => true, 'code' => $new->code]);
+        }
+
+        return redirect()->route('admin.bank', ['q' => $new->code])->with('status', $msg);
     }
 
     public function destroy(Question $question)

@@ -83,6 +83,15 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::delete('bank/{question}', [Admin\QuestionController::class, 'destroy'])->name('bank.destroy');
         Route::post('bank/bulk', [Admin\BankController::class, 'bulk'])->name('bank.bulk');
         Route::post('bank/{question}/toggle', [Admin\BankController::class, 'toggle'])->name('bank.toggle');
+        Route::get('bank/{question}/panel', [Admin\QuestionController::class, 'panel'])->name('bank.panel');
+        Route::post('bank/{question}/duplicate', [Admin\QuestionController::class, 'duplicate'])->name('bank.duplicate');
+        Route::match(['post', 'put'], 'bank/{question}/replace', [Admin\QuestionController::class, 'replace'])->name('bank.replace');   // PUT : le formulaire de modification porte _method=PUT
+        // Gestion de la banque : aperçu d'impact puis exécution des suppressions / fusions, archivage, déplacement, thèmes.
+        Route::post('bank/preview', [Admin\BankManageController::class, 'preview'])->name('bank.preview');
+        Route::post('bank/apply', [Admin\BankManageController::class, 'apply'])->name('bank.apply');
+        Route::post('bank/archive', [Admin\BankManageController::class, 'archive'])->name('bank.archive');
+        Route::post('bank/move', [Admin\BankManageController::class, 'move'])->name('bank.move');
+        Route::put('bank/themes/{theme}', [Admin\BankManageController::class, 'renameTheme'])->name('bank.themes.rename');
 
         Route::get('backups', [Admin\BackupController::class, 'index'])->name('backups');
         Route::post('backups', [Admin\BackupController::class, 'create'])->name('backups.create');

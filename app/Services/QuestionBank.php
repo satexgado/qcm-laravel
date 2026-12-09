@@ -187,7 +187,7 @@ class QuestionBank
         if ($d['source'] !== '' && $d['source'] !== (string) $q->source) {
             $changed[] = 'source';
         }
-        if ($d['active'] !== null && $d['active'] !== (bool) $q->is_active) {
+        if ($d['active'] !== null && $d['active'] !== (bool) $q->is_active && ! $q->isArchived()) {   // une archivée reste inactive
             $changed[] = 'état actif';
         }
 
@@ -233,6 +233,9 @@ class QuestionBank
             ];
             if ($d['active'] !== null) {
                 $fields['is_active'] = $d['active'];
+            }
+            if ($existing?->isArchived()) {
+                $fields['is_active'] = false;   // règle : une question archivée n'est jamais active
             }
 
             if ($existing) {

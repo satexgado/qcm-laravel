@@ -11,7 +11,8 @@
             <h1 class="text-[22px] font-extrabold">Espace formateur</h1>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ url()->current() }}" class="btn min-h-11 rounded-[10px] border-[1.5px] border-white/50 text-sm text-white" onclick="location.reload();return false;">Actualiser</a>
+            {{-- Pas d'« Actualiser » sur une page rendue par un POST (aperçu d'impact) : recharger rejouerait l'action. --}}
+            @unless (View::hasSection('no-refresh'))<a href="{{ url()->current() }}" class="btn min-h-11 rounded-[10px] border-[1.5px] border-white/50 text-sm text-white" onclick="location.reload();return false;">Actualiser</a>@endunless
             <a href="{{ route('room') }}" target="_blank" class="btn min-h-11 rounded-[10px] border-[1.5px] border-white/50 text-sm text-white">Page Salle</a>
             <a href="{{ route('admin.export', array_filter(['type' => request('type')])) }}" class="btn min-h-11 rounded-[10px] bg-white text-sm text-navy">Exporter Excel</a>
             <form method="POST" action="{{ route('admin.logout') }}">@csrf

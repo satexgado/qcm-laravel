@@ -19,7 +19,7 @@ class QuestionPicker
     public function pick(int $n): Collection
     {
         // Liste des questions actives mise en cache 60 s (invalidée dès que la banque change : voir Question::booted()).
-        $active = Cache::remember(self::CACHE_KEY, 60, fn () => Question::query()->where('is_active', true)->get(['id', 'theme_id', 'type']));
+        $active = Cache::remember(self::CACHE_KEY, 60, fn () => Question::query()->where('is_active', true)->whereNull('archived_at')->get(['id', 'theme_id', 'type']));
 
         $groups = $active->shuffle()->groupBy('theme_id')->map(fn ($g) => $g->values()->all())->all();
         $themeIds = collect(array_keys($groups))->shuffle()->values()->all();
