@@ -2,12 +2,18 @@ import Alpine from 'alpinejs';
 import quiz from './quiz';
 import admin from './admin';
 import questionFields from './questionFields';
+import surveyPage from './survey';
+import { surveyEditor, surveyPilot, surveyScreen } from './surveyAdmin';
 
 window.Alpine = Alpine;
 
 Alpine.data('quiz', quiz);
 Alpine.data('adminPage', admin);
 Alpine.data('questionFields', questionFields);
+Alpine.data('surveyPage', surveyPage);
+Alpine.data('surveyEditor', surveyEditor);
+Alpine.data('surveyPilot', surveyPilot);
+Alpine.data('surveyScreen', surveyScreen);
 
 // Accueil : retrouve un test en cours mémorisé sur cet appareil (même si le cookie de session a disparu).
 Alpine.data('resumeLocal', (serverKnows = false) => ({

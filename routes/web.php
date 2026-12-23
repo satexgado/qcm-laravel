@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\AttemptController;
 use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\RoomController;
+use App\Http\Controllers\SurveyPublicController;
 use App\Http\Middleware\AdminIdleTimeout;
 use App\Http\Middleware\AdminLocalOnly;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,11 @@ Route::get('/', [ParticipantController::class, 'home'])->name('home');
 Route::get('/e/{code}', [ParticipantController::class, 'link'])->name('evaluation.link');
 Route::post('/evaluation', [ParticipantController::class, 'evaluation'])->name('evaluation.start');
 Route::post('/entrainement', [ParticipantController::class, 'training'])->name('training.start');
+
+// ---- Sondages (côté participant) : saisie du code, page, puis API JSON sans session ni cookie (jeton d'appareil dans l'en-tête X-Device) ----
+Route::get('/s', [SurveyPublicController::class, 'enter'])->name('survey.enter');
+Route::post('/s', [SurveyPublicController::class, 'lookup'])->name('survey.lookup');
+Route::get('/s/{code}', [SurveyPublicController::class, 'show'])->name('survey.show')->where('code', '[A-Za-z0-9\-]{6,12}');
 
 // Test de joignabilité depuis un téléphone : si « QCM OK » s'affiche, le réseau, le pare-feu et l'adresse sont bons.
 Route::get('/ping', fn () => response('QCM OK', 200)->header('Content-Type', 'text/plain; charset=utf-8')->header('Cache-Control', 'no-store'))->name('ping');
@@ -39,6 +45,15 @@ Route::prefix('attempt/{token}')->name('attempt.')->group(function () use ($stat
     Route::get('pdf', [AttemptController::class, 'pdf'])->name('pdf');
 });
 
+Route::prefix('s/{code}')->where(['code' => '[A-Za-z0-9\-]{6,12}'])->name('survey.')->withoutMiddleware($stateless)->group(function () {
+    Route::get('etat', [SurveyPublicController::class, 'stateJson'])->name('state');
+    Route::post('join', [SurveyPublicController::class, 'join'])->name('join');
+    Route::put('reponse', [SurveyPublicController::class, 'answer'])->name('answer');
+    Route::post('terminer', [SurveyPublicController::class, 'complete'])->name('complete');
+    Route::post('question', [SurveyPublicController::class, 'ask'])->name('ask');
+    Route::put('question/{qa}/vote', [SurveyPublicController::class, 'vote'])->name('vote')->whereNumber('qa');
+});
+
 // ---- Espace formateur ----
 Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group(function () {
     Route::get('login', [Admin\AuthController::class, 'show'])->name('login');
@@ -51,6 +66,7 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::get('results', [Admin\ResultsController::class, 'index'])->name('results');
         Route::get('results/{attempt}', [Admin\ResultsController::class, 'show'])->name('results.show');
         Route::get('results/{attempt}/pdf', [Admin\ResultsController::class, 'pdf'])->name('results.pdf');
+        Route::get('results/{attempt}/attestation', [Admin\ResultsController::class, 'certificate'])->name('results.certificate');
         Route::post('results/{attempt}/reinvite', [Admin\ResultsController::class, 'reinvite'])->name('results.reinvite');
 
         Route::get('invitations', [Admin\InvitationController::class, 'index'])->name('invitations');
@@ -96,6 +112,8 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::get('backups', [Admin\BackupController::class, 'index'])->name('backups');
         Route::post('backups', [Admin\BackupController::class, 'create'])->name('backups.create');
         Route::post('backups/upload', [Admin\BackupController::class, 'upload'])->name('backups.upload');
+        Route::post('backups/purge', [Admin\BackupController::class, 'purge'])->name('backups.purge');
+        Route::post('backups/password', [Admin\BackupController::class, 'password'])->name('backups.password');
         Route::post('backups/settings', [Admin\BackupController::class, 'settings'])->name('backups.settings');
         Route::get('backups/{name}/download', [Admin\BackupController::class, 'download'])->name('backups.download');
         Route::post('backups/{name}/restore', [Admin\BackupController::class, 'restore'])->name('backups.restore');
@@ -122,5 +140,27 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocalOnly::class)->group
         Route::delete('settings/logo', [Admin\SettingsController::class, 'removeLogo'])->name('settings.logo.remove');
 
         Route::get('export.xlsx', [Admin\ExportController::class, 'xlsx'])->name('export');
+
+        // Sondages : liste, éditeur, ouverture, résultats, exports ; session en direct (pilotage, projection, Q&R).
+        Route::get('surveys', [Admin\SurveyController::class, 'index'])->name('surveys');
+        Route::get('surveys/create', [Admin\SurveyController::class, 'create'])->name('surveys.create');
+        Route::post('surveys', [Admin\SurveyController::class, 'store'])->name('surveys.store');
+        Route::post('surveys/words', [Admin\SurveyController::class, 'words'])->name('surveys.words');
+        Route::get('surveys/{survey}/edit', [Admin\SurveyController::class, 'edit'])->name('surveys.edit');
+        Route::put('surveys/{survey}', [Admin\SurveyController::class, 'update'])->name('surveys.update');
+        Route::post('surveys/{survey}/duplicate', [Admin\SurveyController::class, 'duplicate'])->name('surveys.duplicate');
+        Route::post('surveys/{survey}/status', [Admin\SurveyController::class, 'status'])->name('surveys.status');
+        Route::post('surveys/{survey}/archive', [Admin\SurveyController::class, 'archive'])->name('surveys.archive');
+        Route::post('surveys/{survey}/restore', [Admin\SurveyController::class, 'restore'])->name('surveys.restore');
+        Route::delete('surveys/{survey}', [Admin\SurveyController::class, 'destroy'])->name('surveys.destroy');
+        Route::get('surveys/{survey}/results', [Admin\SurveyController::class, 'results'])->name('surveys.results');
+        Route::get('surveys/{survey}/export.xlsx', [Admin\SurveyController::class, 'export'])->name('surveys.export');
+        Route::get('surveys/{survey}/pdf', [Admin\SurveyController::class, 'pdf'])->name('surveys.pdf');
+        Route::get('surveys/{survey}/pilot', [Admin\SurveyLiveController::class, 'pilot'])->name('surveys.pilot');
+        Route::get('surveys/{survey}/screen', [Admin\SurveyLiveController::class, 'screen'])->name('surveys.screen');
+        Route::get('surveys/{survey}/live-data', [Admin\SurveyLiveController::class, 'liveData'])->name('surveys.live.data');
+        Route::post('surveys/{survey}/live', [Admin\SurveyLiveController::class, 'act'])->name('surveys.live.act');
+        Route::post('surveys/{survey}/qa/{qa}', [Admin\SurveyLiveController::class, 'moderate'])->name('surveys.qa.moderate');
+        Route::post('surveys/{survey}/responses/{response}/hide', [Admin\SurveyLiveController::class, 'hideResponse'])->name('surveys.responses.hide');
     });
 });

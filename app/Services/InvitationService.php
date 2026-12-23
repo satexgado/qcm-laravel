@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 class InvitationService
 {
     /** Sans caractères ambigus (pas de 0/O/1/I/L). 31 symboles × 10 positions ≈ 49 bits. */
-    private const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    public const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
     public static function generateCode(): string
     {

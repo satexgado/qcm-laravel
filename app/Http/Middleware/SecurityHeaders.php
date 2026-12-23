@@ -17,7 +17,7 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'same-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         // Pages de tentative et d'administration : jamais mises en cache (bouton « retour » après soumission).
-        if ($request->is('attempt/*', 'admin/*')) {
+        if ($request->is('attempt/*', 'admin/*', 's/*')) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }
 

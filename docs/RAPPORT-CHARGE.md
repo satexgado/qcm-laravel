@@ -158,3 +158,44 @@ Même PC, même outil, pile réelle (Apache, PHP 8.4). Ces mesures ne comprennen
 | 200 | submit-burst | POST submit | 22 | 58 | 100 | 107 | 0 |
 
 **Résultat : 0 erreur HTTP, aucun « database is locked » ni erreur dans le journal, 100/100 et 200/200 participants menés jusqu'au résultat.** Les latences sont au moins aussi bonnes que lors des mesures précédentes (démarrage groupé à 200 : p95 67 ms).
+
+---
+
+## Sondages et sessions en direct
+
+Mesures du module Sondages, faites le 2026-12-15 sur le même PC, avec la pile réelle (Apache dédié de WAMP, PHP 8.4.15, SQLite en WAL) lancée par `deploy\windows\demarrer-test.ps1` **sur une copie de démonstration de la base** (jamais la vraie base). Outil : `php artisan qcm:loadtest-survey` — N téléphones simulés (curl_multi) qui rejoignent une session en direct, **interrogent au rythme que le serveur leur impose** (en-tête `X-Poll`), répondent (4 types de questions), posent des questions et votent, pendant qu'un animateur simulé ouvre, affiche les résultats et ferme chaque question.
+
+### Usage normal (≤ 3 votes par téléphone)
+
+| Téléphones | Durée | Requêtes | Débit moyen | Erreurs inattendues |
+|---|---|---|---|---|
+| 100 | 120 s | 2 618 | 21,8 req/s | 0 |
+| 200 | 150 s | 4 490 | 29,9 req/s | 0 |
+
+Latences à 200 téléphones (ms) :
+
+| Requête | Nb | p50 | p95 | p99 | max |
+|---|---|---|---|---|---|
+| arrivée (`join`) | 200 | 55 | 85 | 109 | 159 |
+| relevé (`etat`) | 3 049 | 48 | 82 | 96 | 125 |
+| réponse | 521 | 56 | 83 | 99 | 110 |
+| question du public | 120 | 74 | 103 | 124 | 126 |
+| vote | 600 | 46 | 75 | 93 | 117 |
+
+Les 409 comptés sont des refus normaux (réponse arrivée après la fermeture de la question par l'animateur). Les 204 (« inchangé ») sont rares ici parce que chaque réponse fait évoluer le total affiché : la charge de relevé mesurée est donc celle du pire cas.
+
+### Saturation (200 téléphones, jusqu'à 50 votes chacun)
+
+Scénario volontairement excessif : environ 55 votes par seconde en continu, bien plus que ce qu'une salle produit. Les écritures sont sérialisées par SQLite : au-delà d'un certain débit, la file d'attente du verrou d'écriture dépasse `busy_timeout` (10 s).
+
+- Relevés : p99 ≈ 210 ms, aucune erreur (les lectures ne sont jamais bloquées par les écritures).
+- Écritures : p95 de 1 à 2,7 s, p99 de 4 à 8 s, **13 refus 503 sur 12 129 requêtes (0,1 %)**.
+
+Ces 503 portent `Retry-After` : le téléphone garde la réponse et réessaie tout seul. Avant ce correctif, la même situation donnait des erreurs 500 et, côté téléphone, une réponse marquée « refusée » (donc perdue) ; ce défaut a été trouvé par cette mesure.
+
+### À savoir
+- Le test a lieu **sur le PC serveur** : le réseau Wi-Fi réel (latence, pertes) n'est pas mesuré.
+- Tous les téléphones simulés partagent la même adresse IP : la limite de 120 arrivées par minute s'applique, d'où l'étalement des arrivées (0,7 s par participant par défaut).
+- Le serveur de développement `php artisan serve` traite une requête à la fois : il n'est pas représentatif, utilisez Apache.
+- L'Apache dédié garde le code en mémoire (OPcache) : après toute modification, le redémarrer avant de mesurer.
+- L'impact sur un QCM qui se déroulerait **en même temps** dans la même salle n'a pas été mesuré (les deux partagent la même base SQLite).

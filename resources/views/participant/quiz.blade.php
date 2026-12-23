@@ -66,7 +66,8 @@
                 </div>
             </div>
 
-            <div class="mt-2 flex gap-4">
+            {{-- Sur téléphone, la navigation reste à portée de pouce même quand les réponses sont longues --}}
+            <div class="mt-2 flex gap-4 max-[899px]:sticky max-[899px]:bottom-0 max-[899px]:z-10 max-[899px]:-mx-4 max-[899px]:border-t max-[899px]:border-line max-[899px]:bg-page max-[899px]:px-4 max-[899px]:py-3 max-[899px]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
                 <button type="button" @click="go(cur - 1)" :disabled="cur === 0" class="btn-outline min-h-14 w-[35%] flex-none text-[17px]">← Préc.</button>
                 <button x-show="cur < total - 1" type="button" @click="go(cur + 1)" class="btn-primary min-h-14 flex-1 text-[17px]">Suivant →</button>
                 {{-- Dernière question : jamais « Terminer » à la place de « Suivant » sur mobile (on passe par le récapitulatif) --}}
@@ -107,6 +108,6 @@
     </div>
 
     <div x-show="toast" x-cloak role="status" x-text="toast"
-         class="fixed bottom-6 left-1/2 z-[80] max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-xl bg-ink px-4 py-3 text-[15px] font-semibold text-white shadow-xl"></div>
+         class="fixed top-[5.5rem] left-1/2 z-[80] w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-xl bg-ink px-4 py-3 text-[15px] font-semibold text-white shadow-xl"></div>
 </div>
 @endsection

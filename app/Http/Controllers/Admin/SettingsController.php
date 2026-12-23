@@ -19,7 +19,7 @@ class SettingsController extends Controller
     {
         return view('admin.settings', [
             'types' => TestType::cases(), 'activeCount' => Question::where('is_active', true)->count(), 'title' => Setting::get('title'),
-            'logo' => Setting::get('logo_path'), 'grace' => Setting::graceSeconds(), 'adminLocalOnly' => Setting::adminLocalOnly(), 'adminIdle' => Setting::adminIdleMinutes(), 'trackLeaves' => Setting::trackLeaves(), 'reopenWindow' => Setting::reopenWindowMinutes(), 'mdnsOn' => Setting::mdnsEnabled(), 'mdnsName' => Setting::mdnsName(), 'hostName' => strtolower((string) gethostname()), 'leaveMin' => Setting::leaveMinSeconds(), 'isLocal' => $this->net->isLocalRequest(request()->server('REMOTE_ADDR')), 'candidates' => $this->net->candidates(), 'roomIp' => Setting::get('room.selected_ip'), 'roomWifi' => Setting::get('room.wifi_name', ''), 'detectedWifi' => \App\Services\NetworkInfo::windowsSsid(),
+            'logo' => Setting::get('logo_path'), 'signerName' => Setting::get('certificate.signer_name', ''), 'signerTitle' => Setting::get('certificate.signer_title', ''), 'grace' => Setting::graceSeconds(), 'adminLocalOnly' => Setting::adminLocalOnly(), 'adminIdle' => Setting::adminIdleMinutes(), 'trackLeaves' => Setting::trackLeaves(), 'reopenWindow' => Setting::reopenWindowMinutes(), 'mdnsOn' => Setting::mdnsEnabled(), 'mdnsName' => Setting::mdnsName(), 'hostName' => strtolower((string) gethostname()), 'leaveMin' => Setting::leaveMinSeconds(), 'isLocal' => $this->net->isLocalRequest(request()->server('REMOTE_ADDR')), 'candidates' => $this->net->candidates(), 'roomIp' => Setting::get('room.selected_ip'), 'roomWifi' => Setting::get('room.wifi_name', ''), 'detectedWifi' => \App\Services\NetworkInfo::windowsSsid(),
         ]);
     }
 
@@ -27,7 +27,7 @@ class SettingsController extends Controller
     {
         $maxQuestions = max(1, min(200, Question::where('is_active', true)->count()));
 
-        $rules = ['title' => ['required', 'string', 'max:120'], 'grace_seconds' => ['sometimes', 'integer', 'between:0,600'], 'admin_local_only' => ['sometimes', 'boolean'], 'admin_idle_minutes' => ['sometimes', 'integer', 'between:1,240'], 'track_leaves' => ['sometimes', 'boolean'], 'room_mdns' => ['sometimes', 'boolean'], 'room_mdns_name' => ['sometimes', 'string', 'regex:/^[a-z0-9-]{1,30}$/'], 'reopen_window_minutes' => ['sometimes', 'integer', 'between:0,240'], 'leave_min_seconds' => ['sometimes', 'integer', 'between:0,120'], 'room_ip' => ['sometimes', 'nullable', 'string', 'max:45'], 'room_wifi' => ['sometimes', 'nullable', 'string', 'max:60']];
+        $rules = ['title' => ['required', 'string', 'max:120'], 'grace_seconds' => ['sometimes', 'integer', 'between:0,600'], 'admin_local_only' => ['sometimes', 'boolean'], 'admin_idle_minutes' => ['sometimes', 'integer', 'between:1,240'], 'track_leaves' => ['sometimes', 'boolean'], 'room_mdns' => ['sometimes', 'boolean'], 'room_mdns_name' => ['sometimes', 'string', 'regex:/^[a-z0-9-]{1,30}$/'], 'reopen_window_minutes' => ['sometimes', 'integer', 'between:0,240'], 'leave_min_seconds' => ['sometimes', 'integer', 'between:0,120'], 'room_ip' => ['sometimes', 'nullable', 'string', 'max:45'], 'room_wifi' => ['sometimes', 'nullable', 'string', 'max:60'], 'signer_name' => ['sometimes', 'nullable', 'string', 'max:60'], 'signer_title' => ['sometimes', 'nullable', 'string', 'max:80']];
         $request->merge(['admin_local_only' => $request->has('admin_local_only') ? filter_var($request->input('admin_local_only'), FILTER_VALIDATE_BOOLEAN) : null]);
         if ($request->input('admin_local_only') === null) {
             $request->request->remove('admin_local_only');
@@ -87,6 +87,11 @@ class SettingsController extends Controller
         }
         if (array_key_exists('room_wifi', $d)) {
             Setting::set('room.wifi_name', trim((string) $d['room_wifi']) ?: null);
+        }
+        foreach (['signer_name', 'signer_title'] as $k) {
+            if (array_key_exists($k, $d)) {
+                Setting::set('certificate.'.$k, trim((string) $d[$k]) ?: null);
+            }
         }
         if (isset($d['grace_seconds'])) {
             Setting::set('grace_seconds', $d['grace_seconds']);

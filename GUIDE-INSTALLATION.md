@@ -76,6 +76,8 @@ Après cela, **internet n'est plus nécessaire**.
 - Vous pouvez imprimer la **fiche A4** de la page Salle (bouton « Imprimer la fiche A4 ») et l'afficher à l'entrée.
 
 ### Après la session
+
+**Attestation de réussite** : sur chaque évaluation réussie (pas les entraînements), *Résultats › Attestation* télécharge une page A4 à imprimer et signer, sans la note. Le nom et la fonction du signataire se saisissent dans *Réglages*.
 1. Onglet **Résultats** : consultez ou exportez (**Exporter Excel**) ; PDF individuel par candidat.
 2. Onglet **Sauvegardes** : vérifiez qu'une sauvegarde récente existe, et téléchargez-la pour la ranger ailleurs.
 3. Arrêtez le QCM : double-clic sur **`Arreter le QCM.bat`** (ou `Ctrl+C` dans la fenêtre noire). Une **sauvegarde finale** est faite automatiquement.
@@ -150,6 +152,10 @@ Les mesures faites avec 100 participants simulés montrent que **le serveur tien
 - **Télécharger / importer** : pour déplacer les données d'un PC à l'autre.
 
 ---
+
+**Mot de passe sur les sauvegardes (recommandé)** : *Sauvegardes › « Protéger les sauvegardes par un mot de passe »*. La base est alors chiffrée dans chaque **nouvelle** archive, copie sur clé USB comprise ; les anciennes restent en clair (supprimez-les si besoin). Sur ce PC rien à retaper ; sur un autre PC, le mot de passe est demandé à l'import et à la restauration. **Notez-le : s'il est perdu, personne ne peut ouvrir les archives ailleurs.**
+
+**Effacer les anciennes données** : en bas de la page *Sauvegardes*, choisissez une période (6 à 36 mois), regardez ce qui serait effacé, puis tapez **PURGER**. Une sauvegarde est faite juste avant ; elle contient encore ces données.
 
 ## 10. Changer de PC serveur
 
@@ -339,3 +345,35 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\construire-portable.ps1 
 - Copie Apache et PHP depuis WAMP (sans documentation ni outils de débogage), les bibliothèques Visual C++, les fichiers suivis par git, puis installe les dépendances de production (`composer install --no-dev`).
 - Par défaut **sans données** (base vierge). `-AvecDonnees` copie aussi la base, `.env`, les sauvegardes et le logo actuels (QCM arrêté) : pratique pour emporter une installation existante sur un autre PC.
 - Prérequis : `vendor` et `public\build` présents (`composer install`, `npm run build`).
+
+---
+
+## 25. Sondages et sessions en direct
+
+L'onglet **Sondages** sert à interroger la salle (avis, quiz d'ouverture, nuage de mots, questions du public). Il est indépendant du QCM : rien ne change pour les convocations ni les évaluations.
+
+### Créer un sondage
+1. **Sondages → Nouveau sondage**. Donnez un titre et choisissez le **type** :
+   - *Questionnaire rapide* : chacun répond quand il veut, à son rythme.
+   - *Session en direct* : vous ouvrez les questions une par une et vous pilotez.
+2. Choisissez l'**identité** des participants (anonyme, prénom facultatif, prénom et nom obligatoires) et, pour un questionnaire, quand les **résultats** leur sont montrés.
+3. Ajoutez les questions (choix unique ou multiple, échelle de 1 à 5, réponse libre, nuage de mots). En session en direct, vous pouvez autoriser les **questions du public** (Q&R), avec ou sans validation préalable.
+4. Enregistrez : le sondage reçoit un **code à 6 caractères** et un lien. Il reste en brouillon tant que vous ne l'ouvrez pas.
+
+### Lancer
+- **Questionnaire** : *Ouvrir* depuis la liste. Les participants rejoignent depuis la page d'accueil (« Rejoindre un sondage ») avec le code, ou par le lien / QR code. *Fermer* quand vous avez fini.
+- **Session en direct** : ouvrez **Piloter**, puis *Démarrer la session*. Ouvrez une question (« Ouvrir »), *Afficher les résultats*, puis *Question suivante*. **Ouvrir la projection** affiche, en plein écran sur le vidéoprojecteur, la question, le nombre de réponses, les résultats et le QR code pour rejoindre.
+- **Q&R** : les questions arrivent dans le volet « Questions du public » du pilotage : publier, masquer, marquer répondue, **mettre à l'écran** (une seule à la fois). *Fermer les questions* empêche d'en poser de nouvelles.
+
+### Après la session
+- **Résultats** : totaux par question, nuage de mots, réponses libres (visibles de vous seul, masquables une par une).
+- **Export Excel** (synthèse, détail, réponses, Q&R) et **PDF**.
+- **Archiver** retire un sondage de la liste sans rien perdre ; **Supprimer** (mot de confirmation) crée d'abord une sauvegarde automatique.
+- Les **mots interdits** (page Sondages) masquent automatiquement une réponse libre ou une question du public pour modération.
+
+### Bon à savoir
+- **Sans internet** : tout fonctionne sur le Wi-Fi de la salle, comme le QCM. Le participant n'a aucun compte à créer.
+- **Coupure Wi-Fi** : les réponses sont gardées sur le téléphone et repartent au retour du réseau ; une panne passagère du serveur (occupé) fait réessayer automatiquement, sans perdre la réponse.
+- **Affluence** : le serveur espace lui-même les relevés des téléphones quand la salle est grande (de 3 s à 10 s) ; rien à régler. Au-delà de **120 arrivées par minute depuis une même adresse**, les nouvelles arrivées sont temporairement refusées (cas d'un partage de connexion unique) : patientez quelques secondes.
+- **Après une mise à jour** : redémarrer le serveur (*Arrêter le QCM*, puis *Lancer le QCM*) applique automatiquement la nouvelle structure de base.
+- Les sondages sont inclus dans les **sauvegardes** et la **restauration**.

@@ -23,6 +23,7 @@ Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'a
 
 - [Captures d'écran](#captures-décran)
 - [Fonctionnalités](#fonctionnalités)
+- [Sondages et sessions en direct](#sondages-et-sessions-en-direct)
 - [Démarrage rapide (salle de formation)](#démarrage-rapide-salle-de-formation)
 - [Installation développeur](#installation-développeur)
 - [Architecture](#architecture)
@@ -102,7 +103,9 @@ Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'a
 - **Banque de questions** : édition dans l'interface, **import / export Excel** avec aperçu modifiable avant enregistrement.
 - **Notation partielle** pour les choix multiples (voir [Comment le score est calculé](GUIDE-INSTALLATION.md#15-comment-le-score-est-calculé)).
 - **Comptes formateurs**, **journal d'audit** des actions sensibles, correction du nom d'un candidat.
-- **Sauvegardes** automatiques (démarrage, arrêt, avant import) et restauration en un clic.
+- **Sauvegardes** automatiques (démarrage, arrêt, avant import) et restauration en un clic, avec **chiffrement AES-256 facultatif** par mot de passe.
+- **Attestation de réussite** en PDF pour les évaluations réussies (logo, signataire réglable, sans la note).
+- **Effacement des anciennes données personnelles** (6 à 36 mois), avec aperçu, confirmation et sauvegarde préalable.
 
 ### Côté salle
 - Lanceur Windows **à double-cliquer** (Apache de WAMP + PHP 8.4), page **Salle** avec adresse et QR code à projeter.
@@ -110,6 +113,22 @@ Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'a
 - Scripts de **diagnostic réseau** et d'**autorisation du pare-feu**.
 
 ---
+
+## Sondages et sessions en direct
+
+Un module **séparé du QCM** (nouvelles tables, aucune convocation ni tentative concernée) pour interroger une salle, façon Slido, sans rien installer : le participant saisit un **code à 6 caractères** ou scanne un QR code.
+
+- **Questionnaire rapide** : chacun répond à son rythme, résultats visibles « à la fermeture », « dès qu'on a terminé » ou jamais.
+- **Session en direct** : l'animateur ouvre les questions une par une, affiche les résultats, passe à la suivante ; un **écran de projection** (plein écran, QR code inclus) suit en temps réel.
+- **Types de questions** : choix unique, choix multiple, échelle de 1 à 5, réponse libre, nuage de mots.
+- **Q&R du public** : questions des participants, votes, validation préalable facultative, mise à l'écran, filtre de mots interdits.
+- **Anonymat réglable** (anonyme, prénom, nom) ; aucun compte, l'appareil est reconnu par un jeton aléatoire dont seule l'empreinte est conservée.
+- **Résultats** à l'écran, **export Excel** et **PDF**, suppression avec sauvegarde automatique préalable.
+- **Temps réel sans WebSocket** : relevés courts dont **le serveur fixe le rythme** selon l'affluence (téléphones : 3 à 10 s ; projection : 2 s), réponse « inchangé » quasi gratuite ; l'interface `LiveChannel` permettrait de passer à Reverb plus tard.
+- Mesuré sur la pile réelle (Apache + PHP 8.4) : **200 téléphones simulés, 0 erreur, p99 ≈ 125 ms** (voir [docs/RAPPORT-CHARGE.md](docs/RAPPORT-CHARGE.md#sondages-et-sessions-en-direct)). Guide pas à pas : [chapitre 25 du guide](GUIDE-INSTALLATION.md#25-sondages-et-sessions-en-direct).
+
+---
+- **Frein au vote répété** : 3 participations au maximum depuis une même adresse réseau (`QCM_SURVEY_MAX_PER_IP`, désactivable par sondage).
 
 ## Démarrage rapide (salle de formation)
 
@@ -219,6 +238,7 @@ Détails, latences p50/p95/p99 et réglages du PC : [docs/RAPPORT-CHARGE.md](doc
 | `php artisan qcm:rescore [--apply]` | Recalcule les scores (simulation par défaut). |
 | `php artisan qcm:close-expired` | Clôture les tentatives dont le temps est écoulé (planifiée). |
 | `php artisan qcm:loadtest --url=… --users=100 --scenario=all` | Test de charge (jamais pendant une vraie session). |
+| `php artisan qcm:loadtest-survey --url=… --users=100` | Test de charge des sondages (crée puis supprime son propre sondage ; jamais pendant une vraie session). |
 | `php artisan qcm:warm-views` | Précompile les vues Blade. |
 | `deploy\windows\construire-portable.ps1 [-Zip] [-AvecDonnees] [-Force]` | Fabrique la version portable (Apache + PHP inclus). |
 

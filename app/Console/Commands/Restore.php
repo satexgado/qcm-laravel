@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class Restore extends Command
 {
-    protected $signature = 'qcm:restore {file? : Nom de la sauvegarde (qcm-AAAA-MM-JJ_HH-MM-SS-….zip) ; sans nom : liste les sauvegardes} {--yes : Ne pas demander confirmation}';
+    protected $signature = 'qcm:restore {file? : Nom de la sauvegarde (qcm-AAAA-MM-JJ_HH-MM-SS-….zip) ; sans nom : liste les sauvegardes} {--yes : Ne pas demander confirmation} {--password= : Mot de passe d\'une sauvegarde chiffrée sur un autre poste}';
 
     protected $description = "Restaure une sauvegarde (à chaud, tout ou rien). L'état actuel est sauvegardé juste avant.";
 
@@ -26,7 +26,7 @@ class Restore extends Command
             return self::FAILURE;
         }
         try {
-            $r = $backups->restore($file);
+            $r = $backups->restore($file, $this->option('password'));
         } catch (BackupException $e) {
             $this->error($e->getMessage());
 

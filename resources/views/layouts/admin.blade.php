@@ -2,7 +2,7 @@
 
 @section('body')
 @php
-    $tabs = ['admin.results' => 'Résultats', 'admin.live' => 'En direct', 'admin.invitations' => 'Convocations', 'admin.stats' => 'Statistiques', 'admin.bank' => 'Banque de questions', 'admin.backups' => 'Sauvegardes', 'admin.accounts' => 'Comptes', 'admin.journal' => 'Journal', 'admin.settings' => 'Réglages'];
+    $tabs = ['admin.results' => 'Résultats', 'admin.live' => 'En direct', 'admin.invitations' => 'Convocations', 'admin.surveys' => 'Sondages', 'admin.stats' => 'Statistiques', 'admin.bank' => 'Banque de questions', 'admin.backups' => 'Sauvegardes', 'admin.accounts' => 'Comptes', 'admin.journal' => 'Journal', 'admin.settings' => 'Réglages'];
 @endphp
 <header class="bg-navy text-white">
     <div class="mx-auto flex max-w-[1280px] flex-wrap items-center gap-3 p-4">
@@ -20,9 +20,9 @@
             </form>
         </div>
     </div>
-    <nav role="tablist" class="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-4">
+    <nav role="tablist" class="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-4 min-[700px]:flex-wrap min-[700px]:overflow-visible">
         @foreach ($tabs as $route => $label)
-            @php $on = request()->routeIs($route) || ($route === 'admin.results' && request()->routeIs('admin.results.show')); @endphp
+            @php $on = request()->routeIs($route) || ($route === 'admin.surveys' && request()->routeIs('admin.surveys.*')) || ($route === 'admin.results' && request()->routeIs('admin.results.show')); @endphp
             <a href="{{ route($route) }}" role="tab" aria-selected="{{ $on ? 'true' : 'false' }}"
                class="flex min-h-12 flex-none items-center rounded-t-[10px] px-4 text-[15px] font-bold no-underline {{ $on ? 'bg-page text-navy' : 'text-[#dce5f5] hover:bg-white/10' }}">{{ $label }}</a>
         @endforeach
@@ -30,7 +30,7 @@
 </header>
 <div x-data="roomWatch" x-show="changed" x-cloak role="alert" class="bg-bad px-4 py-3 text-center text-[15px] font-bold text-white">
     ⚠ L'adresse du serveur a changé : les participants déjà connectés peuvent perdre la connexion. Nouvelle adresse : <span x-text="url" class="underline"></span>
-    <a href="{{ route('room') }}" target="_blank" class="ml-3 underline">Ouvrir la page Salle</a>
+    <a href="{{ route('room') }}" target="_blank" class="ml-3 text-white underline">Ouvrir la page Salle</a>
     <button type="button" @click="ack()" class="ml-3 rounded-lg border border-white/70 px-3 py-1 text-sm">C'est noté</button>
 </div>
 <main class="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 pb-12 pt-5">

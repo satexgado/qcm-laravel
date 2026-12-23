@@ -36,6 +36,12 @@ class Attempt extends Model
         return $this->belongsTo(Invitation::class);
     }
 
+    /** Attestation : évaluation terminée et réussie d'un candidat identifié (jamais un entraînement). */
+    public function canHaveCertificate(): bool
+    {
+        return $this->isDone() && $this->admis && ! $this->type->isTraining() && $this->participant_id !== null;
+    }
+
     /** Candidat (prénom nom) ou « Anonyme » pour un entraînement. */
     public function holderName(): string
     {

@@ -1,0 +1,51 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # Windows : la plateforme visée par l'application (PC de la salle, version portable).
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3, mbstring, zip, gd, intl, curl, fileinfo, openssl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dépendances PHP
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Vulnérabilités connues (PHP)
+        run: composer audit --locked
+
+      - name: Configuration
+        shell: bash
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Dépendances et build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Tests PHP
+        run: php artisan test
+
+      - name: Tests JavaScript
+        run: npm test

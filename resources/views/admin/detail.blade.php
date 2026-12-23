@@ -25,6 +25,9 @@
         @endif
         @if ($done)
             <a href="{{ route('admin.results.pdf', $attempt) }}" class="btn-outline">Télécharger le PDF</a>
+            @if ($attempt->canHaveCertificate())
+                <a href="{{ route('admin.results.certificate', $attempt) }}" class="btn-outline">Attestation de réussite</a>
+            @endif
             @if (! $attempt->type->isTraining() && $p)
                 <form method="POST" action="{{ route('admin.results.reinvite', $attempt) }}">@csrf
                     <button class="btn-primary">Nouvelle convocation</button>

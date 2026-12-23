@@ -29,7 +29,7 @@ class AdminAccessTest extends QcmTestCase
 
     private function adminUrls(): array
     {
-        return ['/admin', '/admin/login', '/admin/results', '/admin/invitations', '/admin/stats', '/admin/bank', '/admin/backups', '/admin/settings', '/admin/export.xlsx'];
+        return ['/admin', '/admin/login', '/admin/results', '/admin/invitations', '/admin/stats', '/admin/bank', '/admin/backups', '/admin/settings', '/admin/export.xlsx', '/admin/surveys', '/admin/surveys/create'];
     }
 
     public function test_a_phone_cannot_reach_any_admin_page_by_default(): void

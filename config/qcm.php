@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Sondages : participations acceptées depuis une même adresse réseau (frein au vote répété en navigation privée). 0 = sans limite.
+    'survey_max_per_ip' => (int) env('QCM_SURVEY_MAX_PER_IP', 3),
+
     // Dossier des sauvegardes (null = storage/app/backups). Surchargé par les tests.
     'backup_dir' => env('QCM_BACKUP_DIR'),
 

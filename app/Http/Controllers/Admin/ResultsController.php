@@ -84,6 +84,13 @@ class ResultsController extends Controller
         return $pdf->download($attempt);
     }
 
+    public function certificate(Attempt $attempt, \App\Services\CertificatePdf $pdf)
+    {
+        abort_unless($attempt->canHaveCertificate(), 404);
+
+        return $pdf->download($attempt);
+    }
+
     /** « Nouvelle convocation » : crée une convocation en attente pour ce candidat et ce type, puis affiche son code. */
     public function reinvite(Request $request, Attempt $attempt, InvitationService $invitations)
     {

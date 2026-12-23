@@ -116,6 +116,17 @@
             </div>
             <a href="{{ route('room') }}" target="_blank" class="text-sm font-semibold underline">Ouvrir la page Salle (à projeter)</a>
         </fieldset>
+        <fieldset class="flex flex-col gap-3 rounded-xl border border-line p-4">
+            <legend class="px-1.5 text-base font-extrabold text-navy">Attestation de réussite</legend>
+            <p class="text-[13px] leading-snug text-muted">Signataire imprimé sous la ligne de signature. Sans saisie, seule la mention « Signature » apparaît.</p>
+            @foreach ([['signer_name', 'Nom du signataire', 60, $signerName], ['signer_title', 'Fonction', 80, $signerTitle]] as [$f, $lab, $max, $val])
+                <div class="flex flex-col gap-1.5">
+                    <label for="s-{{ $f }}" class="text-[13px] font-semibold">{{ $lab }}</label>
+                    <input id="s-{{ $f }}" name="{{ $f }}" maxlength="{{ $max }}" value="{{ old($f, $val) }}" class="input-sm">
+                    @error($f)<div role="alert" class="field-err">{{ $message }}</div>@enderror
+                </div>
+            @endforeach
+        </fieldset>
         <p class="text-[13px] leading-normal text-muted">Les nouveaux réglages s'appliquent aux tentatives démarrées après l'enregistrement.</p>
         <button type="submit" class="btn-primary min-h-[52px] text-base">Enregistrer</button>
     </form>

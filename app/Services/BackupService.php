@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Setting;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PDO;
@@ -81,6 +83,32 @@ class BackupService
         return $p;
     }
 
+    // ------------------------------------------------------------------ chiffrement (facultatif)
+
+    public function hasPassword(): bool
+    {
+        return (string) Setting::get('backup.password', '') !== '';
+    }
+
+    /** Le mot de passe est gardé chiffré avec la clé de CE poste : les sauvegardes automatiques en ont besoin sans saisie. */
+    public function setPassword(?string $password): void
+    {
+        Setting::set('backup.password', $password === null || $password === '' ? null : Crypt::encryptString($password));
+    }
+
+    private function password(): ?string
+    {
+        if (! $this->hasPassword()) {
+            return null;
+        }
+        try {
+            return Crypt::decryptString((string) Setting::get('backup.password'));
+        } catch (DecryptException) {
+            // Surtout pas d'archive en clair à la place : on échoue, et l'écran Sauvegardes l'affiche.
+            throw new BackupException('Le mot de passe des sauvegardes est illisible sur ce poste : saisissez-le à nouveau dans Sauvegardes.');
+        }
+    }
+
     // ------------------------------------------------------------------ sauvegarde
 
     /**
@@ -110,6 +138,7 @@ class BackupService
     {
         $reason = preg_replace('/[^a-z-]+/', '-', strtolower($reason)) ?: 'manuelle';
         try {
+            $password = $this->password();
             $fingerprint = $this->fingerprint();
             if ($reason === 'auto' && Setting::get('backup.fingerprint') === $fingerprint && $this->list() !== []) {
                 return null;   // rien n'a changé depuis la dernière sauvegarde
@@ -138,6 +167,7 @@ class BackupService
                     'app' => 'qcm', 'format' => self::FORMAT, 'created_at' => $now->toIso8601String(), 'reason' => $reason,
                     'db_sha256' => hash_file('sha256', $snapshot), 'db_bytes' => filesize($snapshot), 'migrations' => $migrations,
                     'counts' => $counts, 'logos' => array_keys($logos), 'php' => PHP_VERSION, 'laravel' => app()->version(),
+                    'encrypted' => $password !== null,
                 ];
 
                 $name = 'qcm-'.$now->format('Y-m-d_H-i-s').'-'.$reason.'.zip';
@@ -148,6 +178,10 @@ class BackupService
                     throw new BackupException("Impossible de créer l'archive de sauvegarde.");
                 }
                 $zip->addFile($snapshot, 'database.sqlite');
+                // Seule la base contient des données personnelles ; manifeste (compteurs) et logos restent lisibles.
+                if ($password !== null && ! $zip->setEncryptionName('database.sqlite', ZipArchive::EM_AES_256, $password)) {
+                    throw new BackupException('Le chiffrement de la sauvegarde a échoué : aucune archive créée.');
+                }
                 foreach ($logos as $entry => $file) {
                     $zip->addFile($file, $entry);
                 }
@@ -226,7 +260,7 @@ class BackupService
             $m = $this->readManifest($f);
             $out[] = [
                 'name' => $name, 'bytes' => filesize($f), 'at' => self::timestampOf($name), 'reason' => self::reasonOf($name),
-                'counts' => $m['counts'] ?? null, 'valid' => $m !== null,
+                'counts' => $m['counts'] ?? null, 'valid' => $m !== null, 'encrypted' => (bool) ($m['encrypted'] ?? false),
             ];
         }
         usort($out, fn ($a, $b) => $b['at'] <=> $a['at']);
@@ -260,7 +294,7 @@ class BackupService
         $i = 0;
         $hours = [];
         $days = [];
-        $kinds = ['avant-restauration' => 0, 'manuelle' => 0];
+        $kinds = ['avant-restauration' => 0, 'avant-purge' => 0, 'manuelle' => 0];
         foreach ($files as $name => $ts) {
             $age = $now - $ts;
             if ($i++ < 24) {
@@ -333,7 +367,7 @@ class BackupService
      *
      * @return array<string, mixed>
      */
-    public function verify(string $zipPath, ?string $extractDbTo = null): array
+    public function verify(string $zipPath, ?string $extractDbTo = null, ?string $password = null): array
     {
         $zip = new ZipArchive;
         if (! is_file($zipPath) || $zip->open($zipPath) !== true) {
@@ -345,7 +379,28 @@ class BackupService
             $zip->close();
             throw new BackupException("Ce fichier n'est pas une sauvegarde du QCM (manifeste absent ou d'un autre format).");
         }
-        $db = $zip->getFromName('database.sqlite');
+        $encrypted = (($zip->statName('database.sqlite') ?: [])['encryption_method'] ?? 0) !== 0;
+        if (! $encrypted) {
+            $db = $zip->getFromName('database.sqlite');
+        } else {
+            // Le mot de passe saisi d'abord, sinon celui de ce poste (cas courant : on restaure ses propres sauvegardes).
+            $stored = null;
+            try {
+                $stored = $this->password();
+            } catch (BackupException) {
+            }
+            $db = false;
+            foreach (array_filter([$password, $stored], fn ($p) => $p !== null && $p !== '') as $candidate) {
+                $zip->setPassword($candidate);
+                if (($db = @$zip->getFromName('database.sqlite')) !== false) {
+                    break;
+                }
+            }
+            if ($db === false) {
+                $zip->close();
+                throw new BackupException('Sauvegarde chiffrée : mot de passe manquant ou incorrect.');
+            }
+        }
         $zip->close();
         if ($db === false || hash('sha256', $db) !== ($m['db_sha256'] ?? null)) {
             throw new BackupException('La sauvegarde est corrompue ou a été modifiée (empreinte incorrecte).');
@@ -386,7 +441,7 @@ class BackupService
      *
      * @return array<string, mixed> manifeste restauré + nom de la sauvegarde de sécurité
      */
-    public function restore(string $name): array
+    public function restore(string $name, ?string $password = null): array
     {
         $zipPath = $this->path($name);
         $work = $this->dir().DIRECTORY_SEPARATOR.'.tmp-'.bin2hex(random_bytes(4));
@@ -396,7 +451,9 @@ class BackupService
 
         try {
             $backupDb = $work.DIRECTORY_SEPARATOR.'database.sqlite';
-            $manifest = $this->verify($zipPath, $backupDb);
+            $manifest = $this->verify($zipPath, $backupDb, $password);
+            // Le mot de passe des sauvegardes reste celui de CE poste (celui de l'archive est chiffré avec la clé d'un autre).
+            $keepPassword = Setting::get('backup.password');
 
             // 1) filet de sécurité : l'état actuel est sauvegardé avant tout
             $safety = $this->create('avant-restauration');
@@ -413,6 +470,7 @@ class BackupService
             $this->restoreLogos($zipPath);
             Cache::forget('qcm.settings');
             Setting::set('backup.last_error', null);
+            Setting::set('backup.password', $keepPassword);
 
             return $manifest + ['safety' => $safety['name'] ?? null];
         } finally {
@@ -507,9 +565,9 @@ class BackupService
     // ------------------------------------------------------------------ téléversement
 
     /** Range un fichier téléversé dans le dossier des sauvegardes après l'avoir vérifié. Retourne son nom. */
-    public function import(string $uploadedPath): string
+    public function import(string $uploadedPath, ?string $password = null): string
     {
-        $m = $this->verify($uploadedPath);
+        $m = $this->verify($uploadedPath, null, $password);
         $ts = isset($m['created_at']) ? \Illuminate\Support\Carbon::parse($m['created_at']) : now();
         for ($i = 0; ; $i++) {   // deux imports de la même seconde : on décale d'une seconde
             $name = 'qcm-'.$ts->copy()->addSeconds($i)->format('Y-m-d_H-i-s').'-importee.zip';
