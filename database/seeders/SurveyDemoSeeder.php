@@ -27,10 +27,10 @@ class SurveyDemoSeeder extends Seeder
     private function questionnaire(): Survey
     {
         $s = Survey::create(['title' => 'Avis sur la formation (démo)', 'mode' => Survey::MODE_QUESTIONNAIRE, 'status' => Survey::OPEN]);
-        $this->item($s, 1, SurveyItem::SINGLE, 'Comment avez-vous trouvé le rythme ?', ['Trop lent', 'Adapté', 'Trop rapide']);
-        $this->item($s, 2, SurveyItem::MULTIPLE, 'Quels sujets vous ont servi ?', ['Sécurité', 'Réseau', 'Bases de données', 'Développement'], ['max_choices' => 2]);
-        $this->item($s, 3, SurveyItem::SCALE, 'Votre satisfaction globale', [], ['low_label' => 'Faible', 'high_label' => 'Excellente']);
-        $this->item($s, 4, SurveyItem::TEXT, 'Un commentaire ?');
+        $this->item($s, 0, SurveyItem::SINGLE, 'Comment avez-vous trouvé le rythme ?', ['Trop lent', 'Adapté', 'Trop rapide']);
+        $this->item($s, 1, SurveyItem::MULTIPLE, 'Quels sujets vous ont servi ?', ['Sécurité', 'Réseau', 'Bases de données', 'Développement'], ['max_choices' => 2]);
+        $this->item($s, 2, SurveyItem::SCALE, 'Votre satisfaction globale', [], ['low_label' => 'Faible', 'high_label' => 'Excellente']);
+        $this->item($s, 3, SurveyItem::TEXT, 'Un commentaire ?');
 
         return $s;
     }
@@ -38,8 +38,8 @@ class SurveyDemoSeeder extends Seeder
     private function direct(): Survey
     {
         $s = Survey::create(['title' => 'Session en direct (démo)', 'mode' => Survey::MODE_DIRECT, 'status' => Survey::OPEN, 'qa_enabled' => true]);
-        $one = $this->item($s, 1, SurveyItem::SINGLE, 'Quel outil utilisez-vous le plus ?', ['Excel', 'Word', 'Un navigateur']);
-        $this->item($s, 2, SurveyItem::WORDS, 'Un mot pour décrire cette journée', [], ['max_words' => 3]);
+        $one = $this->item($s, 0, SurveyItem::SINGLE, 'Quel outil utilisez-vous le plus ?', ['Excel', 'Word', 'Un navigateur']);
+        $this->item($s, 1, SurveyItem::WORDS, 'Un mot pour décrire cette journée', [], ['max_words' => 3]);
 
         $people = [];
         foreach (range(1, 6) as $i) {

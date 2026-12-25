@@ -247,4 +247,27 @@ class SurveyAdminTest extends SurveyTestCase
         $this->assertContains('Nom', $rows[0]);
         $this->assertSame('Awa Ndiaye', $rows[1][1]);
     }
+
+    public function test_la_mention_brouillon_ne_s_affiche_que_pour_un_brouillon(): void
+    {
+        $this->actingAs(\App\Models\User::factory()->create());
+        $s = $this->makeSurvey(['status' => \App\Models\Survey::DRAFT]);
+        $page = fn () => $this->get("/admin/surveys/{$s->id}/edit")->assertOk();
+
+        $page()->assertSee('reste en brouillon');
+        $s->update(['status' => \App\Models\Survey::OPEN]);
+        $page()->assertSee('Le sondage est ouvert')->assertDontSee('reste en brouillon');
+        $s->update(['status' => \App\Models\Survey::CLOSED]);
+        $page()->assertSee('Le sondage est fermé')->assertDontSee('reste en brouillon');
+    }
+
+    public function test_le_jeu_de_demonstration_numerote_les_questions_comme_l_editeur(): void
+    {
+        $this->seed(\Database\Seeders\SurveyDemoSeeder::class);
+
+        foreach (\App\Models\Survey::all() as $survey) {
+            $positions = $survey->items()->orderBy('position')->pluck('position')->all();
+            $this->assertSame(range(0, count($positions) - 1), $positions, $survey->title);
+        }
+    }
 }

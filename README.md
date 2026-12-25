@@ -76,6 +76,48 @@ Le formateur double-clique sur **« Lancer le QCM »**, projette la page qui s'a
   </tr>
 </table>
 
+### Sondages et sessions en direct
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/sondages-pilotage.png" alt="Pilotage d’une session : question en cours, résultats et questions du public"><br><sub>Pilotage : question en cours et questions du public</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/sondages-projection.png" alt="Écran projeté : résultats, QR code et code pour rejoindre"><br><sub>Projection dans la salle</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/sondages-liste.png" alt="Liste des sondages avec leurs actions"><br><sub>Liste des sondages</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/sondages-resultats.png" alt="Résultats d’un questionnaire"><br><sub>Résultats, export Excel et PDF</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/sondages-editeur.png" alt="Éditeur de sondage : réglages et questions" width="560"><br><sub>Création d’un sondage</sub></p>
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/participant-questionnaire.png" alt="Questionnaire sur téléphone" width="260"><br><sub>Questionnaire</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/participant-sondage-direct.png" alt="Question en direct sur téléphone avec résultats" width="260"><br><sub>Question en direct</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/participant-questions-public.png" alt="Questions du public et votes sur téléphone" width="260"><br><sub>Questions du public</sub></td>
+  </tr>
+</table>
+
+### Attestation et protection des données
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/formateur-attestation.png" alt="Bouton Attestation dans la liste des résultats"><br><sub>Attestation depuis les résultats</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/attestation.png" alt="Attestation de réussite en PDF"><br><sub>Le document à signer</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/sauvegardes-mot-de-passe.png" alt="Sauvegardes protégées par mot de passe"><br><sub>Sauvegardes chiffrées</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/purge-anciennes-donnees.png" alt="Aperçu avant effacement des anciennes données"><br><sub>Effacement des anciennes données</sub></td>
+  </tr>
+</table>
+
 ### Version portable (Windows)
 
 **Un double-clic sur « Lancer le QCM.bat »** : le lanceur vérifie l'installation, démarre Apache et PHP fournis dans le dossier, puis affiche l'adresse et le QR code à donner aux participants. [Télécharger](https://github.com/satexgado/qcm-laravel/releases/latest/download/QCM-portable.zip)
@@ -123,12 +165,12 @@ Un module **séparé du QCM** (nouvelles tables, aucune convocation ni tentative
 - **Types de questions** : choix unique, choix multiple, échelle de 1 à 5, réponse libre, nuage de mots.
 - **Q&R du public** : questions des participants, votes, validation préalable facultative, mise à l'écran, filtre de mots interdits.
 - **Anonymat réglable** (anonyme, prénom, nom) ; aucun compte, l'appareil est reconnu par un jeton aléatoire dont seule l'empreinte est conservée.
+- **Frein au vote répété** : 3 participations au maximum depuis une même adresse réseau (`QCM_SURVEY_MAX_PER_IP`, désactivable par sondage).
 - **Résultats** à l'écran, **export Excel** et **PDF**, suppression avec sauvegarde automatique préalable.
 - **Temps réel sans WebSocket** : relevés courts dont **le serveur fixe le rythme** selon l'affluence (téléphones : 3 à 10 s ; projection : 2 s), réponse « inchangé » quasi gratuite ; l'interface `LiveChannel` permettrait de passer à Reverb plus tard.
 - Mesuré sur la pile réelle (Apache + PHP 8.4) : **200 téléphones simulés, 0 erreur, p99 ≈ 125 ms** (voir [docs/RAPPORT-CHARGE.md](docs/RAPPORT-CHARGE.md#sondages-et-sessions-en-direct)). Guide pas à pas : [chapitre 25 du guide](GUIDE-INSTALLATION.md#25-sondages-et-sessions-en-direct).
 
 ---
-- **Frein au vote répété** : 3 participations au maximum depuis une même adresse réseau (`QCM_SURVEY_MAX_PER_IP`, désactivable par sondage).
 
 ## Démarrage rapide (salle de formation)
 

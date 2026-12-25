@@ -139,7 +139,15 @@
 
         <div class="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-line bg-page/95 py-3">
             <button class="btn-primary min-h-[48px] px-6">Enregistrer</button>
-            <span class="text-sm text-muted">Le sondage reste en brouillon tant que vous ne l'ouvrez pas depuis la liste{{ $survey->isDirect() ? ' (ou en démarrant la session)' : '' }}.</span>
+            <span class="text-sm text-muted">
+                @if ($survey->status === \App\Models\Survey::OPEN)
+                    Le sondage est ouvert : vos changements apparaissent chez les participants après l'enregistrement.
+                @elseif ($survey->status === \App\Models\Survey::CLOSED)
+                    Le sondage est fermé : enregistrer ne le rouvre pas.
+                @else
+                    Le sondage reste en brouillon tant que vous ne l'ouvrez pas depuis la liste{{ $survey->isDirect() ? ' (ou en démarrant la session)' : '' }}.
+                @endif
+            </span>
         </div>
     </form>
 </div>
